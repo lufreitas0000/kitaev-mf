@@ -1,0 +1,77 @@
+\begin{tikzpicture}[
+  font=\small,
+  >=Stealth,
+  stepbox/.style={draw=#1, fill=#1!8, rounded corners=3pt, line width=0.9pt, inner sep=5pt, align=center, minimum height=1.75cm},
+  gatebox/.style={draw=#1, fill=#1!7, rounded corners=3pt, line width=0.85pt, inner sep=5pt, align=center, minimum height=1.75cm}
+]
+  \definecolor{navy}{HTML}{1A365D}
+  \definecolor{tealc}{HTML}{1B6B5A}
+  \definecolor{crim}{HTML}{9B1B30}
+  \definecolor{slatec}{HTML}{4A5568}
+  \definecolor{warmbg}{HTML}{F7F3EA}
+
+  % ==================== TOP ROW: Primal-Dual Self-Consistent Loop ====================
+  \node[anchor=west, font=\bfseries\small, text=navy] at (0, 6.75) {(a) Self-Consistent Primal--Dual Fixed-Point Architecture ($X = \Phi(X)$)};
+
+  \node[stepbox=navy, text width=2.85cm] (state) at (1.58, 5.15) {%
+    {\footnotesize\textbf{1. State Vector}}\\[2.5pt]
+    {\scriptsize $X^{(k)} = (\mathsf{U},\mathsf{V},\boldsymbol{\lambda})$\\skew retract $\mathsf{V}_i^T=-\mathsf{V}_i$}};
+
+  \node[stepbox=navy, text width=3.10cm] (ham) at (5.30, 5.15) {%
+    {\footnotesize\textbf{2. Skew Assembly}}\\[2.5pt]
+    {\scriptsize $\mathbf{A}(X^{(k)}) \in \mathfrak{so}(4N)$\\or Bloch $\mathcal{H}(\mathbf{k}; X^{(k)})$}};
+
+  \node[stepbox=tealc, text width=4.65cm] (extract) at (10.02, 5.15) {%
+    {\footnotesize\textbf{3. Covariance Extraction}}\\[2.5pt]
+    {\scriptsize \emph{Track A:} Real Skew-Schur / Bloch\\
+    \emph{Track B:} Cold-Reset NS or Pad\'e $[3/2]$\\
+    $\Omega = \mathrm{i}\operatorname{sgn}(\mathrm{i}\mathbf{A})$ (or $\Omega_T$)}};
+
+  \node[stepbox=crim, text width=3.15cm] (accel) at (14.72, 5.15) {%
+    {\footnotesize\textbf{4. Primal--Dual Step}}\\[2.5pt]
+    {\scriptsize DIIS / Broyden / L-Broyden\\+ Lehmann $\mathbf{H}_{\lambda\lambda}^{-1}\mathbf{g}$}};
+
+  \draw[->, navy, line width=1pt] (state.east) -- (ham.west);
+  \draw[->, navy, line width=1pt] (ham.east) -- (extract.west);
+  \draw[->, tealc, line width=1pt] (extract.east) -- (accel.west);
+
+  % Feedback loop arrow with generous vertical clearance below all boxes
+  \draw[->, slatec, line width=0.95pt, rounded corners=4pt]
+    (accel.south) -- (14.72, 3.45) -- (1.58, 3.45) -- (state.south);
+  \node[fill=warmbg, inner sep=3pt, font=\scriptsize\bfseries, text=slatec] at (8.15, 3.45)
+    {Iterate until residual $R(X^{(k)}) = \Phi(X^{(k)}) - X^{(k)} \to 0$};
+
+  % Exit arrow to certification funnel
+  \draw[->, navy, line width=1.1pt] (10.02, 3.45) -- (10.02, 2.75);
+
+  % ==================== BOTTOM ROW: Four-Gate Certification Funnel ====================
+  \node[anchor=west, font=\bfseries\small, text=navy] at (0, 2.48) {(b) Deterministic Four-Gate Convergence \& Admissibility Certification};
+
+  \node[gatebox=navy, text width=3.55cm] (g1) at (1.95, 1.05) {%
+    {\footnotesize\textbf{Gate 1: Stationarity}}\\[2.5pt]
+    {\scriptsize $\|R(X)\|_\infty \le \epsilon_{\mathrm{fp}}$\\
+    \emph{Rebuilt} commutator\\
+    $\|[\mathbf{A}(\Phi(X)), \Omega]\|_F \le \epsilon_{\mathrm{c}}$}};
+
+  \node[gatebox=crim, text width=3.55cm] (g2) at (6.08, 1.05) {%
+    {\footnotesize\textbf{Gate 2: KKT Dual}}\\[2.5pt]
+    {\scriptsize Gauge neutrality\\
+    $\max_{i,\alpha}\lvert\langle G_i^\alpha\rangle\rvert \le \epsilon_g$\\
+    Dual $\mathbf{H}_{\lambda\lambda} \succeq 0$ check}};
+
+  \node[gatebox=tealc, text width=3.75cm] (g3) at (10.30, 1.05) {%
+    {\footnotesize\textbf{Gate 3: Representability}}\\[2.5pt]
+    {\scriptsize $\mathds{1}+\mathrm{i}\Omega \succeq 0$, $\|\Omega^2+\mathds{1}\|$\\
+    Bloch--gauge sphere:\\
+    $\|2\mathbf{m}_i\|^2 + \|2\mathbf{g}_i\|^2 \le 1$}};
+
+  \node[gatebox=slatec, text width=3.60cm] (g4) at (14.55, 1.05) {%
+    {\footnotesize\textbf{Gate 4: Parity \& Flux}}\\[2.5pt]
+    {\scriptsize Global $\operatorname{Pf}(\Omega) = \pm 1$\\
+    12-Majorana plaquette\\
+    $\mathcal{W}_p = +\operatorname{Pf}(\Omega|_{\partial p})$}};
+
+  \draw[->, navy, line width=0.9pt] (g1.east) -- (g2.west);
+  \draw[->, crim, line width=0.9pt] (g2.east) -- (g3.west);
+  \draw[->, tealc, line width=0.9pt] (g3.east) -- (g4.west);
+\end{tikzpicture}

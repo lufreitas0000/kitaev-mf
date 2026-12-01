@@ -1,0 +1,79 @@
+\begin{tikzpicture}[
+  font=\small,
+  >=Stealth
+]
+  \definecolor{navy}{HTML}{1A365D}
+  \definecolor{tealc}{HTML}{1B6B5A}
+  \definecolor{crim}{HTML}{9B1B30}
+  \definecolor{slatec}{HTML}{4A5568}
+  \definecolor{warmbg}{HTML}{F7F3EA}
+
+  % ==================== LEFT PANEL: Single-Spin Feasibility Disks ====================
+  \node[anchor=west, font=\bfseries\small, text=navy] at (0, 5.40) {(a) Single-Spin Feasibility Disks $\lvert\boldsymbol{\lambda} - \eta\mathbf{h}\rvert < \lvert\mathbf{h}\rvert$};
+
+  \coordinate (O) at (3.70, 2.55);
+  \def\R{1.22}
+
+  % Axes
+  \draw[->, slatec, line width=0.8pt] (0.55, 2.55) -- (6.95, 2.55) node[right, font=\scriptsize\bfseries, text=slatec] {$\lambda_\parallel / h$};
+  \draw[->, slatec, line width=0.8pt] (3.70, 0.70) -- (3.70, 4.75) node[above, font=\scriptsize\bfseries, text=slatec] {$\lambda_\perp / h$};
+
+  % eta = -1 disk (Kitaev)
+  \draw[crim, line width=1.1pt, fill=crim!10, fill opacity=0.7]
+    ($(O)+(-\R,0)$) circle (\R);
+  \fill[crim] ($(O)+(-\R,0)$) circle (2.2pt);
+  \node[font=\scriptsize\bfseries, text=crim, align=center] at ($(O)+(-1.60*\R, 1.48*\R)$) {$\eta = -1$ (Kitaev)\\center $\boldsymbol{\lambda} = -\mathbf{h}$};
+  \draw[->, crim, line width=0.65pt] ($(O)+(-1.35*\R, 1.15*\R)$) -- ($(O)+(-1.08*\R, 0.62*\R)$);
+
+  % eta = +1 disk (SO(3))
+  \draw[navy, line width=1.1pt, dashed, fill=navy!7, fill opacity=0.6]
+    ($(O)+(\R,0)$) circle (\R);
+  \fill[navy] ($(O)+(\R,0)$) circle (2.2pt);
+  \node[font=\scriptsize\bfseries, text=navy, align=center] at ($(O)+(1.58*\R, 1.48*\R)$) {$\eta = +1$ ($\mathrm{SO}(3)$)\\center $\boldsymbol{\lambda} = +\mathbf{h}$};
+  \draw[->, navy, line width=0.65pt] ($(O)+(1.32*\R, 1.15*\R)$) -- ($(O)+(1.05*\R, 0.62*\R)$);
+
+  % eta = 0 disk (SO(4) chiral)
+  \draw[tealc, line width=1.35pt, fill=tealc!14, fill opacity=0.55]
+    (O) circle (\R);
+  \fill[tealc] (O) circle (2.6pt);
+  \node[font=\scriptsize\bfseries, text=tealc, align=center] at (3.70, 0.12) {$\eta = 0$ ($\mathrm{SO}(4)$ chiral): centered at $\boldsymbol{\lambda} = \mathbf{0}$\\(zero $D=-1$ leakage)};
+  \draw[->, tealc, line width=0.75pt] (3.70, 0.50) -- (3.70, 1.38);
+
+  % Tick labels
+  \node[font=\scriptsize, text=slatec, below=2pt] at ($(O)+(-2*\R,0)$) {$-2$};
+  \node[font=\scriptsize, text=crim, below=2pt] at ($(O)+(-\R,0)$) {$-1$};
+  \node[font=\scriptsize, text=tealc, below right=1pt] at (O) {$0$};
+  \node[font=\scriptsize, text=navy, below=2pt] at ($(O)+(\R,0)$) {$+1$};
+  \node[font=\scriptsize, text=slatec, below=2pt] at ($(O)+(2*\R,0)$) {$+2$};
+
+  % ==================== RIGHT PANEL: KKT Min-Max Saddle Geometry ====================
+  \node[anchor=west, font=\bfseries\small, text=navy] at (8.25, 5.40) {(b) KKT Min--Max Saddle $\min_\Omega \max_{\boldsymbol{\lambda}} \mathcal{L}(\Omega,\boldsymbol{\lambda})$};
+
+  % Saddle schematic frame
+  \draw[slatec, line width=0.75pt, rounded corners=4pt, fill=warmbg] (8.25, 0.72) rectangle (15.85, 4.95);
+
+  % Concave curve along lambda (dual maximization)
+  \draw[crim, line width=1.45pt]
+    (8.95, 1.50) .. controls (10.45, 3.45) and (13.65, 3.45) .. (15.15, 1.50);
+  \node[font=\scriptsize\bfseries, text=crim, anchor=west] at (8.55, 1.05) {Dual $\boldsymbol{\lambda}$: concave ($\mathbf{H}_{\lambda\lambda} = -\partial\mathbf{g}/\partial\boldsymbol{\lambda} \succeq 0$)};
+
+  % Convex valley along Omega (primal minimization)
+  \draw[tealc, line width=1.45pt]
+    (10.15, 4.30) .. controls (11.25, 2.82) and (12.85, 2.82) .. (13.95, 4.30);
+  \node[font=\scriptsize\bfseries, text=tealc, align=center] at (12.05, 4.62) {Primal $\Omega \in \mathrm{Gr}$: energy minimum};
+
+  % Saddle point
+  \coordinate (Saddle) at (12.05, 2.98);
+  \fill[navy] (Saddle) circle (3.2pt);
+  \node[font=\scriptsize\bfseries, text=navy, fill=warmbg, inner sep=2pt, anchor=south] at (12.05, 3.22) {KKT saddle $(\Omega^*, \boldsymbol{\lambda}^*)$};
+  \node[font=\scriptsize, text=navy, fill=warmbg, inner sep=1.5pt] at (12.05, 2.52) {$\langle \mathbf{G}_i\rangle = \mathbf{0}$, $[\mathbf{A},\Omega^*]=0$};
+
+  % Unconverged off-ridge pitfall
+  \coordinate (Bad) at (14.62, 2.02);
+  \fill[crim] (Bad) circle (2.5pt);
+  \draw[<-, crim, line width=0.8pt, dashed] (14.50, 2.04) -- (13.15, 1.82);
+  \node[font=\scriptsize, text=crim, align=left, anchor=east] at (13.10, 1.80) {Unconverged $\langle\mathbf{G}_i\rangle \neq \mathbf{0}$:\\fake sub-variational dip!};
+
+  % Footer note strictly under Panel (b)
+  \node[font=\scriptsize, text=slatec, align=center] at (12.05, 0.12) {Constrained sc-MFT is a \textbf{saddle}, not a joint minimum:\\dual feasibility $\langle\mathbf{G}_i\rangle=\mathbf{0}$ is mandatory.};
+\end{tikzpicture}

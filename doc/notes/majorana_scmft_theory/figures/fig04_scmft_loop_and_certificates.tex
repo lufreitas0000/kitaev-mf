@@ -1,0 +1,6 @@
+\begin{figure}[htbp]
+  \centering
+  \resizebox{\textwidth}{!}{\input{figures/fig04_scmft_loop_and_certificates_tikz}}
+  \caption{Methodological blueprint for self-consistent Majorana mean-field solvers and deterministic solution certification. \textbf{(a)}~One evaluation of $\Phi(X)$ assembles the real skew-symmetric matrix $\mathbf{A}(X)$ (or momentum fibers $\mathcal{H}(\mathbf{k};X)$), extracts the covariance matrix $\Omega$ either via canonical real skew-Schur decomposition or cold-reset BLAS-3 matrix-sign purification, and updates primal covariances and dual Lagrange multipliers jointly. \textbf{(b)}~A small fixed-point increment $\|R(X)\|_\infty$ is necessary but never sufficient: every accepted solution must clear all four independent algebraic and physical certification gates.}
+  \label{fig:scmft-loop-certs}
+\end{figure}
