@@ -1,5 +1,7 @@
 """Pure physics service for Gaussian spin observables, correlations, and Wilson loops."""
 
+from typing import Literal
+
 import numpy as np
 
 from kitaev_mf.domain.constants import N_MATRICES
@@ -107,3 +109,26 @@ def compute_plaquette_fluxes(
         fluxes[p] = prod_val
 
     return fluxes
+
+
+def classify_mean_field_branch(
+    state: MeanFieldState,
+    cell: UnitCell,
+    *,
+    bond_norm_tol: float = 1e-6,
+    polarized_mag_min: float = 0.9,
+) -> Literal["qsl", "polarized"]:
+    """Classify a mean-field state into ``'polarized'`` or ``'qsl'`` by physical order parameters.
+
+    A factorized polarized product state has vanishing inter-site Majorana bond
+    correlator norm (``||U||_F < bond_norm_tol``) and nearly saturated on-site spin
+    polarization (``mean_s ||<sigma_s>||_2 >= polarized_mag_min``). Non-factorized
+    Kitaev spin-liquid states retain O(1) inter-site bond amplitudes and unsaturated
+    magnetization below the spinodal.
+    """
+    bond_frob_norm = float(np.linalg.norm(state.U))
+    sigma_mag, _ = compute_sublattice_magnetizations(state, cell)
+    mean_mag_norm = float(np.mean(np.linalg.norm(sigma_mag, axis=1)))
+    if bond_frob_norm < bond_norm_tol and mean_mag_norm >= polarized_mag_min:
+        return "polarized"
+    return "qsl"

@@ -18,7 +18,7 @@
     "vmc_chains": 50
   },
   "schema_version": 1,
-  "sha256": "94e99ef5f0e9af1a9f66670f907ead83c2015455a84c726304e218c9ae52c150",
+  "sha256": "f0f589ed749c493349e877dcc8eb17af4c8bc9ed5cc02c77a1d38a7d2eaf2ca7",
   "source_repo": "kitaev-mf",
   "unit_convention": "pauli_k_minus_one_field_111"
 }

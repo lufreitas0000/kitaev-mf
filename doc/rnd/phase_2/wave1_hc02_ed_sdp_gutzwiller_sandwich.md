@@ -12,7 +12,7 @@ depends_on:
 
 # Wave 1 `HC-02`: Variational `scMFT` vs Exact ED and Certified `Clarabel` SDP Sandwich
 
-**Provenance:** `scripts/wave1/run_hc02_variational_sandwich.py` @ commit `44692e54e8baf400e6b20ea3c2e0f064b607c9c0` (`data/processed/benchmarks/wave1/hc02_ed_sdp_scmft_sandwich.{dat,meta.json}`, SHA-256 `94e99ef5f0e9af1a9f66670f907ead83c2015455a84c726304e218c9ae52c150`). External ED & SDP datasets ingested via `data/external/kitaev_numerics/`.
+**Provenance:** `scripts/wave1/run_hc02_variational_sandwich.py` @ commit `44692e54e8baf400e6b20ea3c2e0f064b607c9c0` (with 2026-12-02 `KMF-2` physical order-parameter branch relabeling on the 3 collapsed $h = 0.5000$ rows; `data/processed/benchmarks/wave1/hc02_ed_sdp_scmft_sandwich.{dat,meta.json}`, SHA-256 `f0f589ed749c493349e877dcc8eb17af4c8bc9ed5cc02c77a1d38a7d2eaf2ca7`). External ED & SDP datasets ingested via `data/external/kitaev_numerics/`.
 
 ## 1. Local Constraint Orientation & Exact Zero-Variance Principle
 
