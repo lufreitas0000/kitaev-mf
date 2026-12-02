@@ -1,4 +1,7 @@
 SHELL := /bin/bash -o pipefail
+OPENBLAS_NUM_THREADS ?= 1
+OMP_NUM_THREADS ?= 1
+export OPENBLAS_NUM_THREADS OMP_NUM_THREADS
 VENV := .venv
 PYTHON := $(if $(wildcard $(VENV)/bin/python3),$(VENV)/bin/python3,$(if $(wildcard $(VENV)/bin/python),$(VENV)/bin/python,python3))
 PIP := $(VENV)/bin/pip
