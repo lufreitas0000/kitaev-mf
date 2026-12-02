@@ -1,0 +1,9 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/lu/Projects/research/qsl/kitaev-mf/.worktrees/audit-exact-pt-20261202
+configfile: pyproject.toml
+collected 5 items / 3 deselected / 2 selected
+
+test/unit/test_phase_stability_klein_and_rpa.py ..                       [100%]
+
+======================= 2 passed, 3 deselected in 5.15s ========================
