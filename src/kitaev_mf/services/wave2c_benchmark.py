@@ -92,7 +92,7 @@ def export_wave2c_vison_binding_benchmark(repo_root: Path) -> tuple[Path, Path]:
         [r.v_proj for r in proj_rows if r.resonance_class == "3!|L" and r.L >= 5],
     )
 
-    # Section B: Chiral kappa_static in {0.04, 0.06, 0.10} oscillatory MZM & binding sweep (L=8..16)
+    # Section B: Chiral kappa_static in {0.04, 0.06, 0.10} oscillatory MZM & binding sweep (L=8..15; L=20 pending)
     chiral_cache: dict[
         tuple[int, float, float], tuple[float, float, InhomogeneousMeanFieldState]
     ] = {}
@@ -176,19 +176,25 @@ def export_wave2c_vison_binding_benchmark(repo_root: Path) -> tuple[Path, Path]:
             "n_proj_rows": len(proj_rows),
             "n_chiral_rows": len(chiral_rows),
             "deconfinement_proj_L8": {
+                "null_model_description": deconf_proj_l8.null_model_description,
+                "sigma_conf_null": deconf_proj_l8.sigma_conf_null,
+                "sigma_sensitivity_null": deconf_proj_l8.sigma_sensitivity_null,
                 "v_inf_plateau": deconf_proj_l8.v_inf_plateau,
                 "delta_v_extracted": deconf_proj_l8.delta_v_extracted,
                 "delta_v_rel_err_vs_kitaev": deconf_proj_l8.delta_v_rel_err_vs_kitaev,
                 "sigma_eff_unconstrained": deconf_proj_l8.sigma_eff_unconstrained,
                 "delta_bic_deconf_over_conf": deconf_proj_l8.delta_bic_deconf_over_conf,
-                "bayes_factor_10": deconf_proj_l8.bayes_factor_10,
+                "delta_bic_vs_sensitivity_null": deconf_proj_l8.delta_bic_vs_sensitivity_null,
+                "bayes_factor_10_bic_approx": deconf_proj_l8.bayes_factor_10_bic_approx,
             },
             "deconfinement_proj_nonresonant_L5_L7_L8": {
+                "null_model_description": deconf_proj_nonres.null_model_description,
                 "n_points": deconf_proj_nonres.n_points,
                 "v_inf_plateau": deconf_proj_nonres.v_inf_plateau,
                 "delta_v_extracted": deconf_proj_nonres.delta_v_extracted,
                 "sigma_eff_unconstrained": deconf_proj_nonres.sigma_eff_unconstrained,
                 "delta_bic_deconf_over_conf": deconf_proj_nonres.delta_bic_deconf_over_conf,
+                "delta_bic_vs_sensitivity_null": deconf_proj_nonres.delta_bic_vs_sensitivity_null,
             },
             "oscillatory_mzm_by_kappa": osc_summaries,
         },

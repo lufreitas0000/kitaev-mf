@@ -37,6 +37,7 @@ from kitaev_mf.services.vison_binding_wave2c import (
     compare_oscillatory_mzm_scaling,
     evaluate_deconfinement_vs_confinement,
     evaluate_exact_projected_two_vison_h0,
+    probe_h0_zero_variance,
 )
 from kitaev_mf.services.vortex_pair_scaling import TwoVisonPointResult
 
@@ -156,6 +157,8 @@ def test_exact_projected_two_vison_restores_lieb_positivity_and_deconfinement() 
         for r in (1, 2, 3)
     ]
     assert all(p.zero_var_probe_std < 1e-12 for p in pts_l6)
+    assert all(p.zero_var_certified for p in pts_l6)
+    assert all(p.max_zero_weight_leakage < 1e-10 for p in pts_l6)
     assert all(p.v_proj > 0.20 for p in pts_l6)
     assert pts_l6[1].v_scmft < 0.0 and pts_l6[2].v_scmft < 0.0
 
@@ -168,6 +171,8 @@ def test_exact_projected_two_vison_restores_lieb_positivity_and_deconfinement() 
         for r in range(1, L // 2 + 1)
     ]
     assert all(p.zero_var_probe_std < 1e-12 for p in pts_nr)
+    assert all(p.zero_var_certified for p in pts_nr)
+    assert all(p.max_zero_weight_leakage < 1e-10 for p in pts_nr)
 
     # Synthetic deconfined plateau test (V ~ 0.3072 across N_cut = 1..6) vs sigma_0 = 0.20 string
     deconf = evaluate_deconfinement_vs_confinement(
@@ -275,6 +280,7 @@ def test_vacancy_p0_pfaffian_parity_positivity_diamond_and_wcm_flux_binding() ->
 
     # 3. Lakatosian counterexample: deterministic bulk-state C_3 scan shows T=0 KKT crossing at lam ~ 2h_gamma
     cross = probe_single_vacancy_kkt_level_crossing(L=4, h_field=0.10, delta_lambda=0.01)
+    assert cross.probe_scope == "fixed_bulk_c3_symmetric_multiplier_slice"
     assert cross.g_z_below < -0.35 and cross.g_z_above > 0.35
     assert cross.gauge_jump > 0.85
     assert 1e-6 < cross.min_active_sv < 1e-4
@@ -349,3 +355,113 @@ def test_wave2c_exported_benchmarks_acid_provenance_and_invariants() -> None:
             assert int(r[5]) == 1 and float(r[7]) < 1e-10
     for r in bind_rows:
         assert int(r[5]) == 1 and float(r[11]) < 0.0  # negative vacancy flux binding
+
+
+def test_w5_02_h0_probe_catches_product_state_zero_weight_leakage_and_exact_var_0125() -> None:
+    """W5-02b regression: product state has zero bitstring-restricted spread but exact Var(H/N)=0.125."""
+    ref8 = np.zeros(8, dtype=np.int8)
+    z8 = np.zeros((16, 16), dtype=np.complex128)
+    probe8 = probe_h0_zero_variance(2, 2, ref8, z8, n_probes=4, seed=202605)
+    assert probe8.eloc_probe_std == 0.0
+    assert probe8.n_distinct_probes == 1
+    assert probe8.n_zero_weight_neighbors == 8
+    assert probe8.max_zero_weight_leakage == pytest.approx(1.0, abs=1e-12)
+    assert probe8.exact_variance_per_site_sq == pytest.approx(0.125, abs=1e-14)
+    assert not probe8.zero_var_certified
+    assert probe8.certificate_scope == "exact_2n_variance_and_leakage"
+
+    # Larger cluster (N=32 > 12): leakage guard still fails closed without 2^N enumeration
+    ref32 = np.zeros(32, dtype=np.int8)
+    z32 = np.zeros((64, 64), dtype=np.complex128)
+    probe32 = probe_h0_zero_variance(4, 4, ref32, z32, n_probes=4, seed=202605)
+    assert probe32.eloc_probe_std == 0.0
+    assert probe32.n_distinct_probes == 1
+    assert probe32.exact_variance_per_site_sq is None
+    assert probe32.n_zero_weight_neighbors == 32
+    assert probe32.max_zero_weight_leakage == pytest.approx(1.0, abs=1e-12)
+    assert not probe32.zero_var_certified
+    assert probe32.certificate_scope == "probed_eloc_and_zero_weight_neighbor_leakage"
+
+
+def test_w5_05_oscillatory_mzm_verifies_convergence_trapping_and_tracks_zero_splittings() -> None:
+    """W5-05 regression: reject unconverged/untrapped rows and record exact-zero splitting drops."""
+    from dataclasses import replace
+
+    w1_path = REPO_ROOT / "data/processed/benchmarks/wave1/hc03_multi_l_vison_scaling.dat"
+    raw_rows = [
+        ln.split()
+        for ln in w1_path.read_text(encoding="utf-8").splitlines()
+        if ln.strip() and not ln.startswith("#")
+    ]
+    pts = [
+        TwoVisonPointResult(
+            L=int(r[0]),
+            resonance_class=r[1],
+            separation=int(r[2]),
+            kappa_static=float(r[3]),
+            h_field=float(r[4]),
+            converged=bool(int(r[5])),
+            iterations=int(r[6]),
+            max_gauge_residual=float(r[7]),
+            defect_count=int(r[8]),
+            min_abs_pfaffian_wp=float(r[9]),
+            e_total=float(r[10]),
+            v_pair=float(r[11]),
+            omega_mzm_can=float(r[12]),
+            delta_bulk_can=float(r[13]),
+            e0_over_delta=float(r[14]),
+            omega_over_delta=float(r[15]),
+            mzm_core_weight=float(r[16]),
+            bulk_core_weight=float(r[17]),
+        )
+        for r in raw_rows
+        if abs(float(r[3]) - 0.06) < 1e-6 and float(r[4]) == 0.0
+    ]
+    base = compare_oscillatory_mzm_scaling(pts)
+    assert base.all_inputs_converged_and_trapped
+    assert base.n_zero_splitting_dropped == 0
+    assert not base.has_dropped_zero_splittings
+    assert base.l_min == 8 and base.l_max == 20
+
+    idx_ge2 = next(i for i, row in enumerate(pts) if row.separation >= 2)
+    bad_conv = list(pts)
+    bad_conv[idx_ge2] = replace(pts[idx_ge2], converged=False)
+    with pytest.raises(ValueError, match="unconverged=1"):
+        compare_oscillatory_mzm_scaling(bad_conv)
+
+    bad_flux = list(pts)
+    bad_flux[idx_ge2] = replace(pts[idx_ge2], defect_count=0)
+    with pytest.raises(ValueError, match="untrapped_or_flux_drift=1"):
+        compare_oscillatory_mzm_scaling(bad_flux)
+
+    bad_gauge = list(pts)
+    bad_gauge[idx_ge2] = replace(pts[idx_ge2], max_gauge_residual=1e-3)
+    with pytest.raises(ValueError, match="gauge_residual_exceeded=1"):
+        compare_oscillatory_mzm_scaling(bad_gauge)
+
+    with_zero = list(pts)
+    with_zero[idx_ge2] = replace(pts[idx_ge2], omega_over_delta=0.0)
+    comp_z = compare_oscillatory_mzm_scaling(with_zero)
+    assert comp_z.n_zero_splitting_dropped == 1
+    assert comp_z.has_dropped_zero_splittings
+    with pytest.raises(ValueError, match="exact-zero splitting"):
+        compare_oscillatory_mzm_scaling(with_zero, allow_zero_splitting_drops=False)
+
+
+def test_w5_06_deconfinement_records_fixed_null_sensitivity_and_bic_bf_approx() -> None:
+    """W5-06 regression: L=8 4-point fit rules out sigma_0=0.20 but not weak sigma_0=0.02."""
+    res = evaluate_deconfinement_vs_confinement(
+        [1, 2, 3, 4],
+        [1, 2, 3, 4],
+        [0.2511, 0.2947, 0.2727, 0.3148],
+    )
+    assert res.null_model_description == "fixed_linear_tension_sigma0=0.2"
+    assert res.delta_bic_deconf_over_conf == pytest.approx(17.24, abs=0.05)
+    assert res.rules_out_primary_null
+    assert res.sigma_sensitivity_null == pytest.approx(0.02, abs=1e-12)
+    assert res.delta_bic_vs_sensitivity_null == pytest.approx(-3.75, abs=0.05)
+    assert not res.rules_out_sensitivity_null
+    assert res.bayes_factor_10_bic_approx == pytest.approx(
+        float(np.exp(0.5 * res.delta_bic_deconf_over_conf)), rel=1e-12
+    )
+    assert res.bayes_factor_10 == res.bayes_factor_10_bic_approx

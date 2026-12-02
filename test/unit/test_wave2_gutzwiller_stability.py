@@ -17,7 +17,10 @@ from kitaev_mf.domain.qsl_bridge import SO4_L
 from kitaev_mf.domain.solver import SolverConfig
 from kitaev_mf.domain.state import MeanFieldState
 from kitaev_mf.services.gutzwiller_projection import (
+    _exact_spin_observables,
+    _run_vmc_from_thouless,
     bca_confidence_interval,
+    exact_wavefunction_from_thouless,
     torus_bonds,
     torus_plaquettes,
     torus_site,
@@ -31,6 +34,7 @@ from kitaev_mf.services.gutzwiller_stability import (
     evaluate_n_decoupling_su2_breaking,
     evaluate_su2_gauge_stability,
     make_staggered_su2_patterns,
+    probe_bitstring_invariance,
     verify_thouless_su2_block_diagonality,
 )
 from kitaev_mf.services.seeds import make_qsl_seed
@@ -144,12 +148,17 @@ def test_staggered_su2_r_gutzwiller_exact_and_vmc_invariance_n8_and_n18_h025() -
         assert r.cond_rel_diff < 1e-12
         assert r.max_probe_amp_diff < 1e-12
         assert r.max_probe_eloc_diff < 1e-12
+        assert r.probe_verified
+        assert r.probe_witnesses >= 2
         assert r.exact_fidelity is not None
         assert abs(1.0 - r.exact_fidelity) < 1e-13
         assert r.delta_e_exact is not None and r.delta_e_exact < 1e-13
         assert r.delta_m111_exact is not None and r.delta_m111_exact < 1e-13
         assert r.delta_wp_exact is not None and r.delta_wp_exact < 1e-13
         assert r.diagnostics.split_rhat < 1.05
+        assert r.diagnostics.mixing_verified
+        assert r.diagnostics.mixing_status == "verified"
+        assert r.diagnostics.n_unique_configs is not None and r.diagnostics.n_unique_configs > 10
         assert r.diagnostics.acc_rate_1flip > 0.1
         assert r.diagnostics.acc_rate_2flip > 0.1
         assert r.diagnostics.tau_int_wolff == pytest.approx(0.5 * r.diagnostics.g_sokal, abs=1e-14)
@@ -177,6 +186,8 @@ def test_staggered_su2_r_gutzwiller_exact_and_vmc_invariance_n8_and_n18_h025() -
     assert res18[1].cond_rel_diff < 1e-12
     assert res18[1].max_probe_amp_diff < 1e-11
     assert res18[1].max_probe_eloc_diff < 1e-11
+    assert res18[1].probe_verified
+    assert res18[1].probe_witnesses >= 2
 
 
 def test_n_decoupling_breaks_continuous_su2_r_while_preserving_z2_and_pure_spin_r() -> None:
@@ -202,6 +213,10 @@ def test_flux_sector_zero_variance_ed_recovery_and_2x3_pi_flux_parity_repair() -
     assert res8_pi.plaquette_flux_exact == pytest.approx(-1.0, abs=1e-12)
     assert res8_pi.exact_energy_variance is not None and res8_pi.exact_energy_variance < 1e-13
     assert res8_pi.vmc_e_loc_std < 1e-12
+    assert np.isnan(res8_pi.diagnostics.split_rhat)
+    assert not res8_pi.diagnostics.mixing_verified
+    assert res8_pi.diagnostics.mixing_status == "unverified_zero_variance_energy"
+    assert res8_pi.diagnostics.acc_rate_2flip > 0.05
     assert (
         res8_pi.vmc_e_ci_low
         == res8_pi.vmc_e_ci_high
@@ -322,3 +337,73 @@ def test_wave2b_exported_benchmark_provenance_and_invariants() -> None:
             assert e_loc_std < 1e-12
         elif row[11] != "nan":
             assert abs(1.0 - float(row[11])) < 1e-6
+
+
+def test_w5_01_disconnected_8site_cyclic_thouless_flags_unverified_mixing() -> None:
+    """W5-01 regression: 8-site cyclic Thouless cat state (support {0, 255}) cannot certify rhat=1."""
+    n_sites = 8
+    ref = np.zeros(n_sites, dtype=np.int8)
+    z_eff = np.zeros((2 * n_sites, 2 * n_sites), dtype=np.complex128)
+    for s in range(n_sites):
+        p = 2 * s + 1
+        q = 2 * ((s + 1) % n_sites)
+        z_eff[p, q] = 1.0
+        z_eff[q, p] = -1.0
+
+    psi = exact_wavefunction_from_thouless(ref, z_eff)
+    assert psi is not None
+    nonzero = np.where(np.abs(psi) > 1e-12)[0]
+    assert nonzero.tolist() == [0, 255]
+    assert abs(psi[0]) == pytest.approx(1.0 / np.sqrt(2.0), abs=1e-14)
+    assert abs(psi[255]) == pytest.approx(1.0 / np.sqrt(2.0), abs=1e-14)
+
+    e_exact, _, _, _ = _exact_spin_observables(2, 2, 0.25, psi)
+    assert e_exact == pytest.approx(-0.5, abs=1e-14)
+
+    batch = _run_vmc_from_thouless(
+        2, 2, 0.25, ref, z_eff, n_chains=50, burn_in_sweeps=12, samples_per_chain=40, seed_base=900
+    )
+    biased_expected = -0.5 + 0.25 / float(np.sqrt(3.0))
+    assert float(np.mean(batch.chain_e_means)) == pytest.approx(biased_expected, abs=1e-12)
+    assert batch.acc_rate_1flip == 0.0
+    assert batch.acc_rate_2flip == 0.0
+    assert batch.n_unique_configs == 1
+    ci_lo, ci_hi = bca_confidence_interval(batch.chain_e_means, seed=900)
+    assert ci_lo == ci_hi == pytest.approx(biased_expected, abs=1e-12)
+
+    diag = compute_chain_diagnostics(
+        batch.all_e_samples,
+        acc_rate_1flip=batch.acc_rate_1flip,
+        acc_rate_2flip=batch.acc_rate_2flip,
+        n_unique_configs=batch.n_unique_configs,
+    )
+    assert not diag.mixing_verified
+    assert diag.mixing_status == "unverified_zero_acceptance"
+    assert np.isnan(diag.split_rhat)
+    assert not (diag.split_rhat <= 1.05)
+    assert diag.n_eff_sokal == 0.0
+    assert diag.n_eff_ips == 0.0
+
+
+def test_w5_02_gauge_probe_rejects_orthogonal_18site_product_states_and_single_witness() -> None:
+    """W5-02a regression: orthogonal 18-site product states and single-witness probes cannot pass."""
+    n_sites = 18
+    ref0 = np.zeros(n_sites, dtype=np.int8)
+    ref1 = np.ones(n_sites, dtype=np.int8)
+    z0 = np.zeros((2 * n_sites, 2 * n_sites), dtype=np.complex128)
+    z1 = np.zeros((2 * n_sites, 2 * n_sites), dtype=np.complex128)
+
+    orth = probe_bitstring_invariance(3, 3, 0.25, ref0, z0, ref1, z1, n_probes=16, seed=777)
+    assert not orth.verified
+    assert orth.n_witnesses == 0
+    assert orth.n_support_mismatches >= 2
+    assert np.isinf(orth.max_amp_diff)
+    assert np.isinf(orth.max_eloc_diff)
+
+    # Identical single-bitstring product state has only 1 nonzero witness (< default min_witnesses=2)
+    single = probe_bitstring_invariance(3, 3, 0.25, ref0, z0, ref0, z0, n_probes=16, seed=777)
+    assert not single.verified
+    assert single.n_witnesses == 1
+    assert single.n_support_mismatches == 0
+    assert np.isnan(single.max_amp_diff)
+    assert np.isnan(single.max_eloc_diff)

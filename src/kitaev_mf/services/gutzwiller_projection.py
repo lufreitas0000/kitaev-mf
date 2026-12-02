@@ -14,6 +14,10 @@ from scipy.special import ndtr, ndtri
 from kitaev_mf.domain.lattice import make_honeycomb_2site
 from kitaev_mf.domain.parameters import ModelParameters
 from kitaev_mf.domain.state import MeanFieldState
+from kitaev_mf.services.gutzwiller_diagnostics import (
+    _integrated_autocorr as _integrated_autocorr,
+)
+from kitaev_mf.services.gutzwiller_diagnostics import compute_chain_diagnostics
 from kitaev_mf.services.hamiltonian import build_bond_hopping_matrices, build_on_site_matrices
 
 
@@ -57,6 +61,12 @@ class VMCGutzwillerResult:
     magnetization_111_mean: float
     magnetization_111_ci_low: float
     magnetization_111_ci_high: float
+    acc_rate_1flip: float = 0.0
+    acc_rate_2flip: float = 0.0
+    n_unique_configs: int = 0
+    split_rhat: float = float("nan")
+    mixing_verified: bool = False
+    mixing_status: str = "unverified"
 
 
 def bca_confidence_interval(
@@ -644,25 +654,6 @@ class _ThoulessStateEvaluator:
         return (-complex(w)) * complex(schur2[0, 1])
 
 
-def _integrated_autocorr(series: NDArray[np.float64], *, max_lag: int | None = None) -> float:
-    """Positive initial-sequence Sokal inefficiency g = 1 + 2 sum rho_k = 2 * tau_int_wolff."""
-    n = series.size
-    if n < 8:
-        return 1.0
-    var = float(np.var(series))
-    if var <= 1e-24:
-        return 1.0
-    centered = series - float(np.mean(series))
-    lag_cap = max(1, n // 4) if max_lag is None else min(n - 1, max(1, max_lag))
-    tau_int = 1.0
-    for lag in range(1, lag_cap + 1):
-        rho = float(np.dot(centered[:-lag], centered[lag:]) / ((n - lag) * var))
-        if rho <= 0.0:
-            break
-        tau_int += 2.0 * rho
-    return max(1.0, tau_int)
-
-
 def select_admissible_twist(
     nx: int,
     ny: int,
@@ -704,6 +695,7 @@ class VMCRawSampleBatch:
     all_m_samples: NDArray[np.float64]
     acc_rate_1flip: float
     acc_rate_2flip: float
+    n_unique_configs: int = 0
 
 
 def _run_vmc_from_thouless(
@@ -732,6 +724,7 @@ def _run_vmc_from_thouless(
     acc_1 = 0
     prop_2 = 0
     acc_2 = 0
+    visited_configs: set[bytes] = set()
 
     for cid in range(n_chains):
         rng = np.random.default_rng(seed_base + cid)
@@ -792,6 +785,7 @@ def _run_vmc_from_thouless(
                         acc_1 += 1
 
             if sw >= burn_in_sweeps:
+                visited_configs.add(tau.tobytes())
                 m_idx = sw - burn_in_sweeps
                 # Local observables in |01>, |10> basis: sigma_x=-Z, sigma_z=X, sigma_y=Y (<1|Y|0>=+i, <0|Y|1>=-i)
                 sx_vals = np.where(tau == 1, 1.0, -1.0)
@@ -837,6 +831,7 @@ def _run_vmc_from_thouless(
         all_m_samples=all_m_samples,
         acc_rate_1flip=float(acc_1) / float(max(1, prop_1)),
         acc_rate_2flip=float(acc_2) / float(max(1, prop_2)),
+        n_unique_configs=len(visited_configs),
     )
 
 
@@ -866,11 +861,14 @@ def evaluate_vmc_gutzwiller(
         samples_per_chain=samples_per_chain,
         seed_base=seed_base,
     )
-    taus = [_integrated_autocorr(batch.all_e_samples[cid]) for cid in range(n_chains)]
     e_lo, e_hi = bca_confidence_interval(batch.chain_e_means, seed=seed_base)
     m_lo, m_hi = bca_confidence_interval(batch.chain_m_means, seed=seed_base + 1)
-    tau_mean = float(np.mean(taus))
-    n_eff = float(n_chains * samples_per_chain) / tau_mean
+    diag = compute_chain_diagnostics(
+        batch.all_e_samples,
+        acc_rate_1flip=batch.acc_rate_1flip,
+        acc_rate_2flip=batch.acc_rate_2flip,
+        n_unique_configs=batch.n_unique_configs,
+    )
 
     return VMCGutzwillerResult(
         nx=nx,
@@ -884,9 +882,15 @@ def evaluate_vmc_gutzwiller(
         e_proj_ci_low=e_lo,
         e_proj_ci_high=e_hi,
         e_loc_std=float(np.std(batch.all_e_samples)),
-        tau_int_energy=tau_mean,
-        n_eff_total=n_eff,
+        tau_int_energy=diag.g_sokal,
+        n_eff_total=diag.n_eff_sokal,
         magnetization_111_mean=float(np.mean(batch.chain_m_means)),
         magnetization_111_ci_low=m_lo,
         magnetization_111_ci_high=m_hi,
+        acc_rate_1flip=batch.acc_rate_1flip,
+        acc_rate_2flip=batch.acc_rate_2flip,
+        n_unique_configs=batch.n_unique_configs,
+        split_rhat=diag.split_rhat,
+        mixing_verified=diag.mixing_verified,
+        mixing_status=diag.mixing_status,
     )

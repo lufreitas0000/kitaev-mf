@@ -144,7 +144,12 @@ class VacancyFluxBindingRow:
 
 @dataclass(frozen=True, slots=True)
 class SingleVacancyCrossingDiagnostic:
-    """Lakatosian diagnostic of pure-state T=0 KKT jump discontinuity on an unpaired vacancy."""
+    """Fixed-bulk C_3-symmetric multiplier-slice diagnostic of a single-vacancy T=0 gauge jump.
+
+    Scoped strictly to the non-degenerate sign projector along the symmetric three-neighbor
+    multiplier slice with clean bulk correlators held fixed (not a general proof over the full
+    unconstrained self-consistent KKT problem with degenerate pure occupations).
+    """
 
     L: int
     h_field: float
@@ -153,6 +158,7 @@ class SingleVacancyCrossingDiagnostic:
     g_z_above: float
     gauge_jump: float
     min_active_sv: float
+    probe_scope: str = "fixed_bulk_c3_symmetric_multiplier_slice"
 
 
 def _active_gauge_residual_tensor(v_tensor: np.ndarray, active_mask: np.ndarray) -> np.ndarray:
@@ -695,17 +701,23 @@ def probe_single_vacancy_kkt_level_crossing(
     h_field: float = 0.10,
     delta_lambda: float = 0.01,
 ) -> SingleVacancyCrossingDiagnostic:
-    """Demonstrate pure-state T=0 KKT discontinuity across ``lambda_gamma ~ 2 h / sqrt(3)`` on a single vacancy.
+    """Probe the fixed-bulk C_3-symmetric multiplier-slice gauge jump near ``lambda ~ 2 h / sqrt(3)``.
 
-    Evaluates a deterministic, BLAS-independent C_3-symmetric 3-neighbor multiplier scan directly
-    on the converged translationally invariant bulk ``scMFT`` state replicated onto an ``L x L``
-    torus with single A-site vacancy ``s = 0`` (zero unconverged DIIS iterations, avoiding chaotic
+    Evaluates a deterministic, BLAS-independent C_3-symmetric 3-neighbor multiplier slice directly
+    on the converged translationally invariant bulk ``scMFT`` correlators ``(U, V)`` held fixed on
+    an ``L x L`` torus with single A-site vacancy ``s = 0`` (zero DIIS iterations, avoiding chaotic
     amplification of ``C_3``-degenerate ``sv = 0`` eigenspace perturbations). Removing ``s = 0``
-    leaves three dangling neighbor gauge Majoranas ``(b_1^z, b_{x}^x, b_{y}^y)`` coupled to the
-    localized Lieb ``c^0`` mode near ``lambda_{j_gamma}^gamma = 2 h_gamma + delta_Hartree``. On
-    gapped non-resonant (``3 !| L``) clusters at ``h > 0``, ``<G_1^z>(lambda)`` jumps discontinuously
-    across zero (``-0.378 -> +0.597``, jump ``+0.975`` at ``L=4, h=0.10``), forbidding any pure
-    ``T = 0`` Gaussian KKT solution (``Omega^2 = -I``) without finite-``T`` mixed-quartet occupation.
+    leaves three dangling neighbor gauge Majoranas ``(b_1^z, b_x^x, b_y^y)`` coupled to the
+    localized Lieb ``c^0`` mode near ``lambda_{j_gamma}^gamma = 2 h_gamma + delta_Hartree``. Along
+    this fixed-bulk symmetric slice on ``L = 4, h = 0.10``, the non-degenerate sign projector
+    ``Omega = i sgn(i A)`` exhibits a discontinuous jump in ``<G_1^z>(lambda)`` across zero
+    (``-0.3779 -> +0.5968``, jump ``+0.9748``).
+
+    Scope caveat (``W5-07``): this diagnostic characterizes the fixed-bulk symmetric multiplier
+    slice and motivates finite-``T`` mixed-quartet regularization; establishing whether any pure
+    ``T = 0`` solution exists over the full self-consistent KKT problem (allowing inhomogeneous
+    ``(U, V)`` relaxation, symmetry-breaking multipliers, or pure-state occupation choices at
+    degeneracy) requires a separate global analysis.
     """
     if L < 2:
         raise ValueError(f"L must be >= 2 for single-vacancy crossing probe, got {L}")

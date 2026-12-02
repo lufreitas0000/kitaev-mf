@@ -28,6 +28,7 @@ from kitaev_mf.services.energetics import (
 from kitaev_mf.services.gutzwiller_benchmark import export_wave2b_gutzwiller_stability_benchmark
 from kitaev_mf.services.gutzwiller_stability import (
     AutocorrelationDiagnostics,
+    BitstringInvarianceProbeResult,
     FluxSectorStabilityResult,
     NDecouplingBreakingResult,
     SU2GaugeStabilityResult,
@@ -41,6 +42,7 @@ from kitaev_mf.services.gutzwiller_stability import (
     exact_energy_variance,
     holonomy_matched_ref,
     make_staggered_su2_patterns,
+    probe_bitstring_invariance,
     verify_thouless_su2_block_diagonality,
 )
 from kitaev_mf.services.hamiltonian import (
@@ -80,6 +82,7 @@ from kitaev_mf.services.vison_binding_wave2c import (
     KITAEV_ANALYTICAL_VISON_GAP,
     PANIGRAHI_ADJACENT_PAIR_GAP,
     DeconfinementComparisonResult,
+    H0ZeroVarianceProbeResult,
     OscillatoryMZMComparisonResult,
     ProjectedTwoVisonPoint,
     build_torus_dual_cut,
@@ -87,6 +90,7 @@ from kitaev_mf.services.vison_binding_wave2c import (
     compute_inhomogeneous_disordered_energy,
     evaluate_deconfinement_vs_confinement,
     evaluate_exact_projected_two_vison_h0,
+    probe_h0_zero_variance,
 )
 from kitaev_mf.services.wave2c_benchmark import (
     export_wave2c_disorder_vacancy_benchmark,
@@ -98,9 +102,11 @@ __all__ = [
     "KITAEV_ANALYTICAL_VISON_GAP",
     "PANIGRAHI_ADJACENT_PAIR_GAP",
     "AutocorrelationDiagnostics",
+    "BitstringInvarianceProbeResult",
     "DeconfinementComparisonResult",
     "DisorderedVisonEnsembleRow",
     "FluxSectorStabilityResult",
+    "H0ZeroVarianceProbeResult",
     "HellmannFeynmanResult",
     "InhomogeneousDisorderSolveResult",
     "JointAndersonSolver",
@@ -158,6 +164,8 @@ __all__ = [
     "make_staggered_su2_patterns",
     "midpoint_convergence",
     "midpoint_form_factor_average",
+    "probe_bitstring_invariance",
+    "probe_h0_zero_variance",
     "probe_single_vacancy_kkt_level_crossing",
     "purify_newton_schulz",
     "purify_pade_sign",

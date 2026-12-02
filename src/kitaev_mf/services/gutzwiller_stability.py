@@ -31,10 +31,13 @@ from kitaev_mf.domain.lattice import make_honeycomb_2site
 from kitaev_mf.domain.parameters import ModelParameters
 from kitaev_mf.domain.qsl_bridge import SO4_L, SO4_R
 from kitaev_mf.domain.state import MeanFieldState
+from kitaev_mf.services.gutzwiller_diagnostics import (
+    AutocorrelationDiagnostics,
+    compute_chain_diagnostics,
+)
 from kitaev_mf.services.gutzwiller_projection import (
     _build_physical_ref_bdg_transform,
     _exact_spin_observables,
-    _integrated_autocorr,
     _run_vmc_from_thouless,
     _ThoulessStateEvaluator,
     assemble_torus_majorana_matrix,
@@ -51,25 +54,14 @@ FluxSectorName = Literal["zero_flux", "two_vison", "pi_flux"]
 
 
 @dataclass(frozen=True, slots=True)
-class AutocorrelationDiagnostics:
-    """Multi-chain MCMC autocorrelation, equilibration, and acceptance diagnostics.
+class BitstringInvarianceProbeResult:
+    """Witness-gated bitstring-by-bitstring amplitude & local-energy invariance probe (``W5-02``)."""
 
-    Convention reconciliation with ``contracts/qsl_metrology_guidelines.md``:
-    - ``g_sokal = 1 + 2 sum_{k>=1} rho(k) = 2 * tau_int_wolff`` (statistical inefficiency >= 1).
-    - ``tau_int_wolff = g_sokal / 2`` so ``n_eff_sokal = N_tot / (2 * tau_int_wolff) = N_tot / g_sokal``.
-    - ``g_ips_geyer`` uses Geyer's Initial Positive Sequence on the grand-mean PSD autocovariance.
-    """
-
-    g_sokal: float
-    tau_int_wolff: float
-    g_ips_geyer: float
-    n_eff_sokal: float
-    n_eff_ips: float
-    split_rhat: float
-    mcse_chains: float
-    mcse_autocorr: float
-    acc_rate_1flip: float
-    acc_rate_2flip: float
+    max_amp_diff: float
+    max_eloc_diff: float
+    n_witnesses: int
+    n_support_mismatches: int
+    verified: bool
 
 
 @dataclass(frozen=True, slots=True)
@@ -114,6 +106,8 @@ class SU2GaugeStabilityResult:
     vmc_m111_ci_low: float
     vmc_m111_ci_high: float
     diagnostics: AutocorrelationDiagnostics
+    probe_witnesses: int = 0
+    probe_verified: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -153,95 +147,6 @@ class FluxSectorStabilityResult:
     vmc_e_ci_high: float
     vmc_e_loc_std: float
     diagnostics: AutocorrelationDiagnostics
-
-
-def compute_chain_diagnostics(
-    samples_2d: NDArray[np.float64],
-    *,
-    acc_rate_1flip: float = 0.0,
-    acc_rate_2flip: float = 0.0,
-) -> AutocorrelationDiagnostics:
-    """Compute Sokal/Wolff/Geyer-IPS autocorrelation, split-Rhat, and MCSE diagnostics."""
-    arr = np.asarray(samples_2d, dtype=np.float64)
-    if arr.ndim != 2 or arr.shape[0] < 1 or arr.shape[1] < 2:
-        raise ValueError(f"Expected 2D array (n_chains >= 1, n_samples >= 2), got {arr.shape}")
-    if not np.all(np.isfinite(arr)):
-        raise ValueError("Chain sample array must contain finite values.")
-
-    n_chains, n_samples = arr.shape
-    n_tot = float(n_chains * n_samples)
-    grand_mean = float(np.mean(arr))
-    overall_std = float(np.std(arr))
-
-    if overall_std <= 1e-13 * max(1.0, abs(grand_mean)):
-        return AutocorrelationDiagnostics(
-            g_sokal=1.0,
-            tau_int_wolff=0.5,
-            g_ips_geyer=1.0,
-            n_eff_sokal=n_tot,
-            n_eff_ips=n_tot,
-            split_rhat=1.0,
-            mcse_chains=0.0,
-            mcse_autocorr=0.0,
-            acc_rate_1flip=float(acc_rate_1flip),
-            acc_rate_2flip=float(acc_rate_2flip),
-        )
-
-    g_sokal = float(np.mean([_integrated_autocorr(arr[c]) for c in range(n_chains)]))
-    tau_wolff = 0.5 * g_sokal
-
-    # Grand-mean multi-chain 1/L PSD autocovariance + Geyer Initial Positive Sequence (IPS)
-    centered = arr - grand_mean
-    gamma0 = float(np.mean(centered * centered))
-    max_lag = min(n_samples - 1, max(2, n_samples // 2))
-    rho_psd = np.empty(max_lag + 1, dtype=np.float64)
-    rho_psd[0] = 1.0
-    for lag in range(1, max_lag + 1):
-        cov_lag = float(np.mean(np.sum(centered[:, :-lag] * centered[:, lag:], axis=1) / n_samples))
-        rho_psd[lag] = cov_lag / gamma0
-
-    gamma_sum = 0.0
-    m_pair = 0
-    while 2 * m_pair + 1 <= max_lag:
-        pair_val = float(rho_psd[2 * m_pair] + rho_psd[2 * m_pair + 1])
-        if pair_val <= 0.0:
-            break
-        gamma_sum += pair_val
-        m_pair += 1
-    g_ips = max(1.0, -1.0 + 2.0 * gamma_sum)
-
-    half = n_samples // 2
-    if half >= 2:
-        split_chains = np.vstack([arr[:, :half], arr[:, n_samples - half :]])
-        m_split = split_chains.shape[0]
-        w_var = float(np.mean(np.var(split_chains, axis=1, ddof=1)))
-        b_var = float(half * np.var(np.mean(split_chains, axis=1), ddof=1)) if m_split > 1 else 0.0
-        if w_var <= 1e-28:
-            split_rhat = 1.0 if b_var <= 1e-28 else float("inf")
-        else:
-            var_plus = ((half - 1.0) / float(half)) * w_var + b_var / float(half)
-            split_rhat = float(sqrt(max(1.0, var_plus / w_var)))
-    else:
-        split_rhat = 1.0
-
-    chain_means = np.mean(arr, axis=1)
-    mcse_chains = (
-        float(np.std(chain_means, ddof=1) / sqrt(float(n_chains))) if n_chains > 1 else 0.0
-    )
-    n_eff_sokal = n_tot / g_sokal
-    n_eff_ips = n_tot / g_ips
-    return AutocorrelationDiagnostics(
-        g_sokal=g_sokal,
-        tau_int_wolff=tau_wolff,
-        g_ips_geyer=g_ips,
-        n_eff_sokal=n_eff_sokal,
-        n_eff_ips=n_eff_ips,
-        split_rhat=split_rhat,
-        mcse_chains=mcse_chains,
-        mcse_autocorr=overall_std / sqrt(max(1.0, n_eff_ips)),
-        acc_rate_1flip=float(acc_rate_1flip),
-        acc_rate_2flip=float(acc_rate_2flip),
-    )
 
 
 def build_site_su2_gauge_orthogonal(thetas: NDArray[np.float64]) -> NDArray[np.float64]:
@@ -366,7 +271,7 @@ def exact_energy_variance(nx: int, ny: int, h: float, psi: NDArray[np.complex128
     return max(0.0, e2_mean - e_mean * e_mean)
 
 
-def _probe_bitstring_invariance(
+def probe_bitstring_invariance(
     nx: int,
     ny: int,
     h: float,
@@ -376,9 +281,19 @@ def _probe_bitstring_invariance(
     z_rot: NDArray[np.complex128],
     *,
     n_probes: int = 24,
+    min_witnesses: int = 2,
+    tol: float = 1e-9,
     seed: int = 777,
-) -> tuple[float, float]:
-    """Check bitstring-by-bitstring normalized amplitude and local-energy invariance for any N (incl. N=18)."""
+) -> BitstringInvarianceProbeResult:
+    """Check bitstring-by-bitstring amplitude & local-energy invariance with witness guards (``W5-02``).
+
+    Requires at least ``min_witnesses`` distinct bitstrings with jointly nonzero weight
+    (``|psi_0(tau)| >= 1e-6`` and ``|psi_1(tau)| >= 1e-6``) and zero support mismatches across
+    probed candidates (``ref_base``, ``ref_rot``, 1-spin flips, and random draws). Never silently
+    returns ``0.0`` drift when orthogonal or sparse states yield insufficient witnesses.
+    """
+    if min_witnesses < 1:
+        raise ValueError(f"min_witnesses must be >= 1, got {min_witnesses}")
     n_sites = 2 * nx * ny
     comp = h / sqrt(3.0)
     bonds = torus_bonds(nx, ny)
@@ -386,8 +301,7 @@ def _probe_bitstring_invariance(
     ev1 = _ThoulessStateEvaluator(ref_rot, z_rot)
     rng = np.random.default_rng(seed)
 
-    def _local_e(ev: _ThoulessStateEvaluator, tau: NDArray[np.int8]) -> tuple[complex, float]:
-        pf = ev.amplitude(tau)
+    def _local_e(ev: _ThoulessStateEvaluator, tau: NDArray[np.int8], pf: complex) -> float:
         sx = np.where(tau == 1, 1.0, -1.0)
         ph_y = np.where(tau == 1, 1.0j, -1.0j)
         m_tot = 0.0
@@ -406,27 +320,84 @@ def _probe_bitstring_invariance(
                 t2[v] = 1 - t2[v]
                 r2 = ev.amplitude(t2) / pf
                 e_k -= float(r2.real if ax == "z" else (ph_y[u] * ph_y[v] * r2).real)
-        return pf, (e_k - comp * m_tot) / float(n_sites)
+        return (e_k - comp * m_tot) / float(n_sites)
 
+    candidates: list[NDArray[np.int8]] = [ref_base.copy(), ref_rot.copy()]
+    yz_bonds = [(u, v) for u, v, ax in bonds if ax != "x"]
+    for base_ref in (ref_base, ref_rot):
+        for s in range(min(n_sites, max(4, min_witnesses))):
+            t_flip = base_ref.copy()
+            t_flip[s] = 1 - t_flip[s]
+            candidates.append(t_flip)
+        for u, v in yz_bonds[: max(4, min_witnesses)]:
+            t_pair = base_ref.copy()
+            t_pair[u] = 1 - t_pair[u]
+            t_pair[v] = 1 - t_pair[v]
+            candidates.append(t_pair)
+    for _ in range(max(n_probes * 4, 16)):
+        candidates.append(rng.integers(0, 2, size=n_sites, dtype=np.int8))
+
+    seen: set[bytes] = set()
     ratios: list[complex] = []
     e_diffs: list[float] = []
-    for _ in range(n_probes * 4):
-        if len(ratios) >= n_probes:
+    n_mismatches = 0
+    for tau in candidates:
+        if len(ratios) >= max(n_probes, min_witnesses) and n_mismatches > 0:
             break
-        tau = rng.integers(0, 2, size=n_sites, dtype=np.int8)
-        pf0 = ev0.amplitude(tau)
-        if abs(pf0) < 1e-6:
+        key = tau.tobytes()
+        if key in seen:
             continue
-        pf0_v, e0 = _local_e(ev0, tau)
-        pf1_v, e1 = _local_e(ev1, tau)
-        ratios.append(pf1_v / pf0_v)
+        seen.add(key)
+        pf0 = ev0.amplitude(tau)
+        pf1 = ev1.amplitude(tau)
+        a0, a1 = abs(pf0), abs(pf1)
+        if a0 >= 1e-6 and a1 < 1e-12:
+            n_mismatches += 1
+            continue
+        if a1 >= 1e-6 and a0 < 1e-12:
+            n_mismatches += 1
+            continue
+        if a0 < 1e-6 or a1 < 1e-6:
+            continue
+        if len(ratios) >= max(n_probes, min_witnesses):
+            continue
+        e0 = _local_e(ev0, tau, pf0)
+        e1 = _local_e(ev1, tau, pf1)
+        ratios.append(pf1 / pf0)
         e_diffs.append(abs(e1 - e0))
 
-    if not ratios:
-        return 0.0, 0.0
+    if n_mismatches > 0:
+        return BitstringInvarianceProbeResult(
+            max_amp_diff=float("inf"),
+            max_eloc_diff=float("inf"),
+            n_witnesses=len(ratios),
+            n_support_mismatches=n_mismatches,
+            verified=False,
+        )
+    if len(ratios) < min_witnesses:
+        return BitstringInvarianceProbeResult(
+            max_amp_diff=float("nan"),
+            max_eloc_diff=float("nan"),
+            n_witnesses=len(ratios),
+            n_support_mismatches=0,
+            verified=False,
+        )
     r_arr = np.asarray(ratios, dtype=np.complex128)
     rel_amp = float(np.max(np.abs(r_arr - r_arr[0])) / max(1e-12, float(abs(r_arr[0]))))
-    return rel_amp, float(max(e_diffs))
+    max_ediff = float(max(e_diffs))
+    verified = bool(
+        np.isfinite(rel_amp) and np.isfinite(max_ediff) and rel_amp <= tol and max_ediff <= tol
+    )
+    return BitstringInvarianceProbeResult(
+        max_amp_diff=rel_amp,
+        max_eloc_diff=max_ediff,
+        n_witnesses=len(ratios),
+        n_support_mismatches=0,
+        verified=verified,
+    )
+
+
+_probe_bitstring_invariance = probe_bitstring_invariance
 
 
 def evaluate_su2_gauge_stability(
@@ -470,9 +441,10 @@ def evaluate_su2_gauge_stability(
                 f"Thouless construction failed under SU(2)_R gauge pattern {name!r}."
             )
         ref_rot, z_rot, cond_rot = tdata
-        amp_diff, eloc_diff = _probe_bitstring_invariance(
+        probe = probe_bitstring_invariance(
             nx, ny, h, ref_base, z_base, ref_rot, z_rot, n_probes=16, seed=777 + p_idx
         )
+        amp_diff, eloc_diff = probe.max_amp_diff, probe.max_eloc_diff
 
         exact_fid: float | None = None
         d_e_ex: float | None = None
@@ -511,6 +483,7 @@ def evaluate_su2_gauge_stability(
             batch.all_e_samples,
             acc_rate_1flip=batch.acc_rate_1flip,
             acc_rate_2flip=batch.acc_rate_2flip,
+            n_unique_configs=batch.n_unique_configs,
         )
 
         results.append(
@@ -542,6 +515,8 @@ def evaluate_su2_gauge_stability(
                 vmc_m111_ci_low=m_lo,
                 vmc_m111_ci_high=m_hi,
                 diagnostics=diag,
+                probe_witnesses=probe.n_witnesses,
+                probe_verified=probe.verified,
             )
         )
     return results
@@ -794,6 +769,7 @@ def evaluate_flux_sector_gutzwiller(
         batch.all_e_samples,
         acc_rate_1flip=batch.acc_rate_1flip,
         acc_rate_2flip=batch.acc_rate_2flip,
+        n_unique_configs=batch.n_unique_configs,
     )
 
     return FluxSectorStabilityResult(
@@ -821,6 +797,7 @@ def evaluate_flux_sector_gutzwiller(
 
 __all__ = [
     "AutocorrelationDiagnostics",
+    "BitstringInvarianceProbeResult",
     "FluxSectorName",
     "FluxSectorStabilityResult",
     "NDecouplingBreakingResult",
@@ -835,5 +812,6 @@ __all__ = [
     "exact_energy_variance",
     "holonomy_matched_ref",
     "make_staggered_su2_patterns",
+    "probe_bitstring_invariance",
     "verify_thouless_su2_block_diagonality",
 ]

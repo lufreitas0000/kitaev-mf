@@ -577,7 +577,7 @@ verified_physics_invariants:
     domain_wall_surface_tension: 0.042
 - id: K-024
   name: Feshbach-Schur cubic Dirac gap activation via KKT counter-field and Hartree PQ screening (HC-01)
-  equation: Delta_can^MF(h) = 10.641666 h^3 (p=2.999694); delta_bare_Zeeman <= 1.60e-15; delta_Hartree_no_lambda <= 4.04e-15; Q-space lambda* G recovers 100% of dressed 3rd-order gap
+  equation: Auxiliary scMFT continuum 1/N_k extrapolation Delta_can^MF(h) ~ 10.641666 h^3 (p=2.999694; microscopic C_phys open in MF#12/KWG#16); delta_bare_Zeeman <= 1.60e-15; delta_Hartree_no_lambda <= 4.04e-15; Q-space lambda* G recovers 100% of dressed 3rd-order gap
   status: verified_wave1_feshbach_schur
   provenance:
     analytical: doc/rnd/phase_2/wave1_hc01_cubic_gap_kkt_reconciliation.md
@@ -641,7 +641,7 @@ verified_physics_invariants:
     vmc_max_split_rhat: 1.016
 - id: K-029
   name: Exact projected two-vison deconfinement V_proj(R,L), oscillatory MZM envelope, disorder trapping & single-vacancy KKT boundary (Wave-2C)
-  equation: 'L=8 V_proj deconfinement Delta_BIC = +17.24 (B_10 = 5531); Lahtinen osc MZM Delta_BIC in [+18.70, +64.24]; 58/58 bond-disordered 2v trapping (delta <= 0.20); single-vacancy bulk C_3 KKT jump Delta<G_1^z> = +0.9748 (resolved at finite T as rank-4 mixed quartet S_vN = 1.968 ln 2)'
+  equation: 'L=8 V_proj plateau vs fixed sigma_0=0.20 null Delta_BIC = +17.24 (BIC-approx exp(dBIC/2) ~ 5531; weak-tension sigma_0=0.02 sensitivity Delta_BIC = -3.75); pooled L<=15 Lahtinen osc MZM Delta_BIC in [+18.70, +64.24] (L=20 & 1/kappa pending); 58/58 bond-disordered 2v trapping (delta <= 0.20); fixed-bulk C_3-slice single-vacancy jump Delta<G_1^z> = +0.9748 (L=4, h=0.10)'
   status: verified_w5_science_and_rc_prep
   provenance:
     analytical: doc/rnd/phase_2/wave2c_vison_binding_and_disorder_stability.md

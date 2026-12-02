@@ -3,16 +3,20 @@
 Implements:
 1. Exact dual-graph shortest branch-cut construction on ``HoneycombTorus(nx, ny)`` matching
    ``torus_plaquettes`` and ``torus_bonds``.
-2. Exact Zero-Variance Gutzwiller-projected many-body spin two-vison potential
+2. Exact Gutzwiller-projected many-body spin two-vison potential
    ``V_proj(R, L) = E_2v^proj(R, L) - E_0^proj(L)`` at ``h = 0`` up to ``L = 8`` (``N = 128`` spins)
    using deterministic 1D ``yz``-loop holonomy references, ``3 | L`` zero-mode parity pairing, and
-   matter-filtered 1-QP repair, directly contrasted against unprojected ``scMFT`` ``V_scMFT(R, L)``
-   (reproducing Pedrocchi-Chesi-Loss finite-size parity oscillations and restoring Lieb positivity on
+   matter-filtered 1-QP repair, with distinct-bitstring local-energy probes plus explicit
+   zero-weight neighbor leakage (and exact ``2^N`` spin-energy variance for ``N <= 12``),
+   contrasted against unprojected ``scMFT`` ``V_scMFT(R, L)`` (restoring Lieb positivity on
    resonant ``3 | L`` tori).
-3. Pre-registered Bayesian deconfinement vs. linear-confinement comparison for ``V(R, L)`` and
-   Lahtinen oscillatory Majorana envelope model selection
-   ``omega_MZM / Delta = A |cos(2*pi*R/3 + phi)| exp(-R / xi_M)`` resolving the Wave-1 HC-03
-   monotone-fit ambiguity with ``Delta_BIC >> 10`` and two-sided ``leave_lmin`` / ``leave_lmax`` holdouts.
+3. Fixed-null Bayesian plateau vs. linear-string-tension comparison for ``V(R, L)`` (explicitly
+   recording the primary fixed null ``sigma_0``, weak-tension sensitivity null ``0.02``, and
+   BIC-based Bayes-factor approximation ``exp(Delta_BIC / 2)``) and Lahtinen oscillatory Majorana
+   envelope model selection ``omega_MZM / Delta = A |cos(2*pi*R/3 + phi)| exp(-R / xi_M)`` with
+   convergence/flux-trapping verification and explicit zero-splitting tracking. Wave-2C chiral
+   benchmarks cover ``L <= 15``; the registered ``HC-03`` ``L = 20`` multi-point comparison and
+   quantitative ``1/kappa`` scaling law remain unestablished / pending larger-``L`` runs.
 4. Exact inhomogeneous Hartree-Fock energy evaluation supporting quenched bond disorder
    ``(1 + delta_b)`` and dilute non-magnetic site vacancies.
 """
@@ -35,11 +39,12 @@ from kitaev_mf.services.gutzwiller_projection import (
     assemble_torus_majorana_matrix,
     build_thouless_data,
     complex_pfaffian,
+    exact_wavefunction_from_thouless,
     torus_bonds,
     torus_plaquettes,
     torus_site,
 )
-from kitaev_mf.services.gutzwiller_stability import holonomy_matched_ref
+from kitaev_mf.services.gutzwiller_stability import exact_energy_variance, holonomy_matched_ref
 from kitaev_mf.services.real_space import RealSpaceTorusCluster
 from kitaev_mf.services.vortex_pair_scaling import (
     TwoVisonPointResult,
@@ -49,6 +54,31 @@ from kitaev_mf.services.vortex_pair_scaling import (
 _DISP_RSPACE: tuple[tuple[int, int, int], ...] = ((0, 0, 3), (0, -1, 1), (-1, 0, 2))
 KITAEV_ANALYTICAL_VISON_GAP = 0.1536
 PANIGRAHI_ADJACENT_PAIR_GAP = 0.263313
+
+
+@dataclass(frozen=True, slots=True)
+class H0ZeroVarianceProbeResult:
+    """Explicit h=0 eigenstate / variance diagnostic distinguishing local spread from true variance.
+
+    - ``eloc_probe_std`` is the bitstring-restricted spread of ``E_loc(tau)`` across
+      ``n_distinct_probes`` distinct nonzero-weight bitstrings; alone it cannot detect
+      Hamiltonian leakage ``<tau'|H|psi>`` into zero-weight bitstrings ``psi(tau') = 0``.
+    - ``max_zero_weight_leakage`` records ``max |<tau'|H|psi> / psi(tau)|`` over all zero-weight
+      ``y,z``-bond neighbors encountered on the probed configurations.
+    - ``exact_variance_per_site_sq`` evaluates exact ``<(H/N)^2> - <H/N>^2`` on ``2^N`` Hilbert
+      space whenever ``N <= 12`` (``None`` for larger clusters where exact enumeration is infeasible).
+    - ``zero_var_certified`` is ``True`` only when distinct witnesses, zero-weight leakage, and
+      (for ``N <= 12``) exact ``2^N`` variance all pass.
+    """
+
+    e_loc_mean: float
+    eloc_probe_std: float
+    n_distinct_probes: int
+    n_zero_weight_neighbors: int
+    max_zero_weight_leakage: float
+    exact_variance_per_site_sq: float | None
+    zero_var_certified: bool
+    certificate_scope: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -73,11 +103,24 @@ class ProjectedTwoVisonPoint:
     e2v_scmft: float
     v_scmft: float
     parity_shift_v: float
+    max_zero_weight_leakage: float = 0.0
+    exact_variance_per_site_sq: float | None = None
+    zero_var_certified: bool = False
 
 
 @dataclass(frozen=True, slots=True)
 class DeconfinementComparisonResult:
-    """Bayesian comparison of deconfined vison plateau V_inf vs. linear string confinement."""
+    """BIC comparison of a flat plateau V_inf against a specific fixed string-tension null sigma_0.
+
+    Note (``W5-06``):
+    - ``delta_bic_deconf_over_conf`` tests ``M1: V = V_inf`` specifically against the fixed linear
+      tension null ``M0: V = sigma_conf_null * N_cut + V0`` (named in ``null_model_description``),
+      not against all positive tensions; ``delta_bic_vs_sensitivity_null`` records the same test
+      against a weak positive tension ``sigma_sensitivity_null`` (default ``0.02``).
+    - ``bayes_factor_10_bic_approx`` (aliased by ``bayes_factor_10`` for backward compatibility) is
+      the Kass-Raftery BIC-based Bayes-factor approximation ``exp(Delta_BIC / 2)``, not an exact
+      marginal-likelihood Bayes factor.
+    """
 
     n_points: int
     sigma_conf_null: float
@@ -91,11 +134,22 @@ class DeconfinementComparisonResult:
     delta_aicc_deconf_over_conf: float
     bayes_factor_10: float
     asymptotic_flatness: float
+    null_model_description: str = ""
+    bayes_factor_10_bic_approx: float = 1.0
+    sigma_sensitivity_null: float = 0.02
+    delta_bic_vs_sensitivity_null: float = 0.0
+    rules_out_primary_null: bool = False
+    rules_out_sensitivity_null: bool = False
 
 
 @dataclass(frozen=True, slots=True)
 class OscillatoryMZMComparisonResult:
-    """Oscillatory Majorana envelope |cos(k_K R + phi)| exp(-R/xi_M) model selection and holdouts."""
+    """Oscillatory Majorana envelope |cos(k_K R + phi)| exp(-R/xi_M) model selection and holdouts.
+
+    Records sampled size range ``[l_min, l_max]``, explicit dropped exact-zero splitting counts
+    (``n_zero_splitting_dropped``, ``has_dropped_zero_splittings``), and input convergence /
+    flux-trapping verification status (``W5-05``).
+    """
 
     kappa_static: float
     n_points: int
@@ -117,6 +171,11 @@ class OscillatoryMZMComparisonResult:
     leave_lmax_rel_err_osc: float
     leave_lmin_rel_err_mono: float
     leave_lmax_rel_err_mono: float
+    l_min: int = 0
+    l_max: int = 0
+    n_zero_splitting_dropped: int = 0
+    has_dropped_zero_splittings: bool = False
+    all_inputs_converged_and_trapped: bool = True
 
 
 def build_torus_dual_cut(
@@ -167,7 +226,7 @@ def build_torus_dual_cut(
     raise RuntimeError(f"Dual graph disconnected between {src} and {dst} on ({nx}, {ny}).")
 
 
-def _exact_h0_eloc_with_zero_var_probes(
+def probe_h0_zero_variance(
     nx: int,
     ny: int,
     ref: NDArray[np.int8],
@@ -175,13 +234,39 @@ def _exact_h0_eloc_with_zero_var_probes(
     *,
     n_probes: int = 4,
     seed: int = 202605,
-) -> tuple[float, float, int]:
-    """Evaluate exact h=0 Kitaev local energy at ``ref`` and certify Zero Variance on ``y,z`` flips."""
+    check_zero_weight_leakage: bool = True,
+) -> H0ZeroVarianceProbeResult:
+    """Evaluate h=0 Kitaev local energy, zero-weight neighbor leakage, and exact variance (``N<=12``).
+
+    Explicitly separates bitstring-restricted local-energy spread (``eloc_probe_std``) from true
+    spin-energy variance by auditing Hamiltonian action ``<tau'|H|psi>`` into zero-weight
+    ``y,z``-bond neighbors (``psi(tau') = 0``), deduplicating distinct probes, and computing exact
+    ``<(H/N)^2> - <H/N>^2`` on ``2^N`` Hilbert space whenever ``N <= 12`` (``W5-02``).
+    """
     n_sites = 2 * nx * ny
     bonds = torus_bonds(nx, ny)
     ev = _ThoulessStateEvaluator(ref, z_eff)
+    checked_zero_nbrs: set[bytes] = set()
+    max_leak = 0.0
+
+    def _leakage_at_zero_nbr(tau_nbr: NDArray[np.int8], pf_scale: float) -> float:
+        sx_n = np.where(tau_nbr == 1, 1.0, -1.0)
+        ph_y_n = np.where(tau_nbr == 1, 1.0j, -1.0j)
+        pf_nbr = ev.amplitude(tau_nbr)
+        h_psi_nbr = 0.0 + 0.0j
+        for u2, v2, ax2 in bonds:
+            if ax2 == "x":
+                h_psi_nbr -= (sx_n[u2] * sx_n[v2]) * pf_nbr
+            else:
+                t_back = tau_nbr.copy()
+                t_back[u2] = 1 - t_back[u2]
+                t_back[v2] = 1 - t_back[v2]
+                amp_back = ev.amplitude(t_back)
+                h_psi_nbr -= amp_back if ax2 == "z" else (ph_y_n[u2] * ph_y_n[v2]) * amp_back
+        return float(abs(h_psi_nbr) / max(pf_scale, 1e-30))
 
     def _eloc(tau: NDArray[np.int8]) -> float:
+        nonlocal max_leak
         act = [s for s in range(n_sites) if int(tau[s]) != int(ref[s])]
         pm = {s: idx_a for idx_a, s in enumerate(act)}
         j_idx = [m for s in act for m in (2 * s, 2 * s + 1)]
@@ -201,24 +286,94 @@ def _exact_h0_eloc_with_zero_var_probes(
             else:
                 r2 = ev.two_flip_ratio_with_inv(act, pm, j_idx, z_inv, pf_val, u, v)
                 ek -= float(r2.real if ax == "z" else (ph_y[u] * ph_y[v] * r2).real)
+                if check_zero_weight_leakage and abs(r2) <= 1e-10:
+                    tau_nbr = tau.copy()
+                    tau_nbr[u] = 1 - tau_nbr[u]
+                    tau_nbr[v] = 1 - tau_nbr[v]
+                    nbr_key = tau_nbr.tobytes()
+                    if nbr_key not in checked_zero_nbrs:
+                        checked_zero_nbrs.add(nbr_key)
+                        max_leak = max(max_leak, _leakage_at_zero_nbr(tau_nbr, abs(pf_val)))
         return ek
 
+    seen_taus: set[bytes] = {ref.tobytes()}
     vals = [_eloc(ref)]
     if n_probes > 1:
         rng = np.random.default_rng(seed)
         yz_bonds = [(u, v) for u, v, ax in bonds if ax != "x"]
         attempts = 0
-        while len(vals) < n_probes and attempts < 6 * n_probes:
+        while len(vals) < n_probes and attempts < 8 * n_probes:
             attempts += 1
             tau = ref.copy()
             for _ in range(2):
                 u, v = yz_bonds[int(rng.integers(0, len(yz_bonds)))]
                 tau[u] = 1 - tau[u]
                 tau[v] = 1 - tau[v]
+            tkey = tau.tobytes()
+            if tkey in seen_taus:
+                continue
             if abs(ev.amplitude(tau)) > 1e-7:
+                seen_taus.add(tkey)
                 vals.append(_eloc(tau))
+
     arr = np.asarray(vals, dtype=np.float64)
-    return float(np.mean(arr)), float(np.std(arr)), int(arr.size)
+    eloc_mean = float(np.mean(arr))
+    eloc_std = float(np.std(arr))
+    n_distinct = int(arr.size)
+
+    exact_var: float | None = None
+    if check_zero_weight_leakage and n_sites <= 12:
+        psi = exact_wavefunction_from_thouless(ref, z_eff)
+        if psi is not None:
+            exact_var = exact_energy_variance(nx, ny, 0.0, psi)
+
+    if exact_var is not None:
+        certified = bool(
+            n_distinct >= 1 and eloc_std <= 1e-10 and max_leak <= 1e-10 and exact_var <= 1e-12
+        )
+        scope = "exact_2n_variance_and_leakage"
+    else:
+        certified = bool(
+            check_zero_weight_leakage
+            and n_distinct >= 2
+            and eloc_std <= 1e-10
+            and max_leak <= 1e-10
+        )
+        scope = "probed_eloc_and_zero_weight_neighbor_leakage"
+
+    return H0ZeroVarianceProbeResult(
+        e_loc_mean=eloc_mean,
+        eloc_probe_std=eloc_std,
+        n_distinct_probes=n_distinct,
+        n_zero_weight_neighbors=len(checked_zero_nbrs),
+        max_zero_weight_leakage=max_leak,
+        exact_variance_per_site_sq=exact_var,
+        zero_var_certified=certified,
+        certificate_scope=scope,
+    )
+
+
+def _exact_h0_eloc_with_zero_var_probes(
+    nx: int,
+    ny: int,
+    ref: NDArray[np.int8],
+    z_eff: NDArray[np.complex128],
+    *,
+    n_probes: int = 4,
+    seed: int = 202605,
+    check_zero_weight_leakage: bool = True,
+) -> tuple[float, float, int]:
+    """Backward-compatible wrapper returning ``(e_loc_mean, eloc_probe_std, n_distinct_probes)``."""
+    probe = probe_h0_zero_variance(
+        nx,
+        ny,
+        ref,
+        z_eff,
+        n_probes=n_probes,
+        seed=seed,
+        check_zero_weight_leakage=check_zero_weight_leakage,
+    )
+    return probe.e_loc_mean, probe.eloc_probe_std, probe.n_distinct_probes
 
 
 def _solve_exact_projected_sector_h0(
@@ -228,7 +383,7 @@ def _solve_exact_projected_sector_h0(
     *,
     n_zero_var_probes: int = 4,
     seed: int = 202605,
-) -> tuple[float, tuple[int, int], int, float, float, int]:
+) -> tuple[float, tuple[int, int], int, float, H0ZeroVarianceProbeResult]:
     """Find true ground topological twist & exact Zero-Variance projected spin energy at h=0."""
     n_sites = 2 * L * L
     params0 = ModelParameters(K=-1.0)
@@ -253,7 +408,9 @@ def _solve_exact_projected_sector_h0(
             if tdata is None:
                 continue
             ref, z_eff, cond = tdata
-            e_ref, _, _ = _exact_h0_eloc_with_zero_var_probes(L, L, ref, z_eff, n_probes=1)
+            e_ref = probe_h0_zero_variance(
+                L, L, ref, z_eff, n_probes=1, check_zero_weight_leakage=False
+            ).e_loc_mean
             if (
                 best is None
                 or e_ref < best[0] - 1e-12
@@ -266,10 +423,8 @@ def _solve_exact_projected_sector_h0(
     if best is None:
         raise RuntimeError(f"No parity-admissible projected sector found on L={L}.")
     _, bc_sel, qp_exc, cond_sel, ref_sel, z_sel = best
-    e_mean, e_std, n_pr = _exact_h0_eloc_with_zero_var_probes(
-        L, L, ref_sel, z_sel, n_probes=n_zero_var_probes, seed=seed
-    )
-    return e_mean, bc_sel, qp_exc, cond_sel, e_std, n_pr
+    probe = probe_h0_zero_variance(L, L, ref_sel, z_sel, n_probes=n_zero_var_probes, seed=seed)
+    return probe.e_loc_mean, bc_sel, qp_exc, cond_sel, probe
 
 
 def evaluate_exact_projected_two_vison_h0(
@@ -286,14 +441,14 @@ def evaluate_exact_projected_two_vison_h0(
     if e0_proj_cache is not None and L in e0_proj_cache:
         e0_p, bc0_p = e0_proj_cache[L]
     else:
-        e0_p, bc0_p, _, _, _, _ = _solve_exact_projected_sector_h0(
+        e0_p, bc0_p, _, _, _ = _solve_exact_projected_sector_h0(
             L, state_h0, (), n_zero_var_probes=max(2, n_zero_var_probes), seed=seed
         )
         if e0_proj_cache is not None:
             e0_proj_cache[L] = (e0_p, bc0_p)
 
     cut_proj = build_torus_dual_cut(L, L, (0, 0), (r_sep % L, 0))
-    e2v_p, bc2v_p, qp_exc, cond_2v, zv_std, n_pr = _solve_exact_projected_sector_h0(
+    e2v_p, bc2v_p, qp_exc, cond_2v, probe = _solve_exact_projected_sector_h0(
         L, state_h0, cut_proj, n_zero_var_probes=n_zero_var_probes, seed=seed + 17 * r_sep
     )
 
@@ -335,12 +490,15 @@ def evaluate_exact_projected_two_vison_h0(
         bc_2v_proj=bc2v_p,
         qp_exc_2v=qp_exc,
         cond_2v=cond_2v,
-        zero_var_probe_std=zv_std,
-        n_zero_var_probes=n_pr,
+        zero_var_probe_std=probe.eloc_probe_std,
+        n_zero_var_probes=probe.n_distinct_probes,
         e0_scmft=e0_mf,
         e2v_scmft=e2v_mf,
         v_scmft=v_mf,
         parity_shift_v=v_proj - v_mf,
+        max_zero_weight_leakage=probe.max_zero_weight_leakage,
+        exact_variance_per_site_sq=probe.exact_variance_per_site_sq,
+        zero_var_certified=probe.zero_var_certified,
     )
 
 
@@ -350,9 +508,17 @@ def evaluate_deconfinement_vs_confinement(
     v_pairs: Sequence[float],
     *,
     sigma_conf_null: float = 0.20,
+    sigma_sensitivity_null: float = 0.02,
     analytical_delta_v: float = KITAEV_ANALYTICAL_VISON_GAP,
 ) -> DeconfinementComparisonResult:
-    """Compare linear string confinement M0 against deconfined vison plateau M1 (Rule 08 BIC/AICc)."""
+    """Compare flat plateau M1 against a fixed linear string-tension null M0 (``W5-06``).
+
+    Explicitly records which fixed string tension ``sigma_conf_null`` is tested (default ``0.20``),
+    computes sensitivity against a weak positive tension ``sigma_sensitivity_null`` (default ``0.02``),
+    and labels ``exp(Delta_BIC / 2)`` as a Kass-Raftery BIC-based Bayes-factor approximation.
+    Physical deconfinement of ``h = 0`` Kitaev visons is anchored in Kitaev's exact static-flux
+    solution rather than a small-``L`` 4-point plateau score alone.
+    """
     r_arr = np.asarray(separations, dtype=np.float64)
     c_arr = np.asarray(n_cuts, dtype=np.float64)
     v_arr = np.asarray(v_pairs, dtype=np.float64)
@@ -375,7 +541,12 @@ def evaluate_deconfinement_vs_confinement(
     # Equal parameter count (k_eff = 2 including noise variance): Delta_BIC == Delta_AICc
     delta_bic = float(n * np.log(max(rss_conf, 1e-30) / max(rss_deconf, 1e-30)))
     delta_aicc = delta_bic
-    bf10 = float(np.exp(min(0.5 * delta_bic, 500.0)))
+    bf10_bic_approx = float(np.exp(min(0.5 * delta_bic, 500.0)))
+
+    # Sensitivity check against weak positive string tension (e.g. sigma_0 = 0.02)
+    v0_sens = float(np.mean(v_arr - sigma_sensitivity_null * c_arr))
+    rss_sens = float(np.sum((v_arr - (sigma_sensitivity_null * c_arr + v0_sens)) ** 2))
+    delta_bic_sens = float(n * np.log(max(rss_sens, 1e-30) / max(rss_deconf, 1e-30)))
 
     # Unconstrained linear slope sigma_eff = Cov(N_cut, V) / Var(N_cut)
     c_centered = c_arr - float(np.mean(c_arr))
@@ -398,8 +569,14 @@ def evaluate_deconfinement_vs_confinement(
         rss_deconf=rss_deconf,
         delta_bic_deconf_over_conf=delta_bic,
         delta_aicc_deconf_over_conf=delta_aicc,
-        bayes_factor_10=bf10,
+        bayes_factor_10=bf10_bic_approx,
         asymptotic_flatness=flatness,
+        null_model_description=f"fixed_linear_tension_sigma0={sigma_conf_null:.4g}",
+        bayes_factor_10_bic_approx=bf10_bic_approx,
+        sigma_sensitivity_null=float(sigma_sensitivity_null),
+        delta_bic_vs_sensitivity_null=delta_bic_sens,
+        rules_out_primary_null=bool(delta_bic > 10.0),
+        rules_out_sensitivity_null=bool(delta_bic_sens > 10.0),
     )
 
 
@@ -494,16 +671,64 @@ def compare_oscillatory_mzm_scaling(
     rows: Sequence[TwoVisonPointResult],
     *,
     k_intervalley: float = 2.0 * pi / 3.0,
+    require_converged_trapped: bool = True,
+    max_gauge_tol: float = 1e-8,
+    min_pfaffian_wp: float = 1.0 - 1e-6,
+    allow_zero_splitting_drops: bool = True,
 ) -> OscillatoryMZMComparisonResult:
-    """Evaluate Lahtinen oscillatory Majorana envelope vs. monotone and power-law nulls (HC-03)."""
-    valid = [row for row in rows if row.separation >= 2 and row.omega_over_delta > 0.0]
+    """Evaluate Lahtinen oscillatory Majorana envelope vs. monotone and power-law nulls (HC-03).
+
+    Verifies solver convergence, two-vison flux trapping (``defect_count == 2``,
+    ``|W_p^Pf| >= min_pfaffian_wp``), and KKT gauge neutrality (``max_gauge_residual <= max_gauge_tol``)
+    before scoring, and explicitly records dropped exact-zero splittings rather than silently
+    discarding them (``W5-05``). Note: Wave-2C datasets span ``L <= 15``; the registered ``HC-03``
+    ``L = 20`` comparison and quantitative ``1/kappa`` scaling remain pending larger-``L`` sweeps.
+    """
+    r_ge2 = [row for row in rows if row.separation >= 2]
+    n_unconverged = sum(1 for row in r_ge2 if not row.converged)
+    n_untrapped = sum(
+        1
+        for row in r_ge2
+        if row.defect_count != 2
+        or not np.isfinite(row.min_abs_pfaffian_wp)
+        or row.min_abs_pfaffian_wp < min_pfaffian_wp
+    )
+    n_gauge_bad = sum(
+        1
+        for row in r_ge2
+        if not np.isfinite(row.max_gauge_residual) or row.max_gauge_residual > max_gauge_tol
+    )
+    all_ok = n_unconverged == 0 and n_untrapped == 0 and n_gauge_bad == 0
+    if require_converged_trapped and not all_ok:
+        raise ValueError(
+            "Oscillatory MZM scoring rejected unverified input rows "
+            f"(unconverged={n_unconverged}, untrapped_or_flux_drift={n_untrapped}, "
+            f"gauge_residual_exceeded={n_gauge_bad})."
+        )
+    if any(not np.isfinite(row.omega_over_delta) or row.omega_over_delta < 0.0 for row in r_ge2):
+        raise ValueError("Oscillatory MZM scoring requires finite non-negative omega_over_delta.")
+
+    zero_rows = [row for row in r_ge2 if row.omega_over_delta == 0.0]
+    n_zero_dropped = len(zero_rows)
+    if n_zero_dropped > 0 and not allow_zero_splitting_drops:
+        raise ValueError(
+            f"Encountered {n_zero_dropped} exact-zero splitting row(s) at R >= 2 "
+            "(set allow_zero_splitting_drops=True to drop and record explicitly)."
+        )
+
+    valid = [row for row in r_ge2 if row.omega_over_delta > 0.0]
     if len(valid) < 6:
         raise ValueError(
-            f"Oscillatory MZM model selection requires >= 6 valid points, got {len(valid)}"
+            f"Oscillatory MZM model selection requires >= 6 valid positive points, got {len(valid)}"
         )
     r = np.array([float(row.separation) for row in valid], dtype=np.float64)
     y = np.array([row.omega_over_delta for row in valid], dtype=np.float64)
     ls = np.array([row.L for row in valid], dtype=np.int64)
+    l_min, l_max = int(np.min(ls)), int(np.max(ls))
+    if l_min == l_max:
+        raise ValueError(
+            f"Two-sided leave-L holdout requires >= 2 distinct torus sizes, got only L={l_min}."
+        )
     n = int(r.size)
 
     _, _, rss_mono = _fit_monotone_exp_linear(r, y)
@@ -526,8 +751,6 @@ def compare_oscillatory_mzm_scaling(
     alpha_log, _, rss_log_p = _fit_oscillatory_log(r, y, k_val=k_intervalley, decay="pow")
     dbic_log = _bic(rss_log_p, 4) - _bic(rss_log_e, 4)
     daicc_log = _aicc(rss_log_p, 4) - _aicc(rss_log_e, 4)
-
-    l_min, l_max = int(np.min(ls)), int(np.max(ls))
 
     def _holdout(mask_train: NDArray[np.bool_], use_osc: bool) -> float:
         r_tr, y_tr = r[mask_train], y[mask_train]
@@ -563,6 +786,11 @@ def compare_oscillatory_mzm_scaling(
         leave_lmax_rel_err_osc=_holdout(ls != l_max, True),
         leave_lmin_rel_err_mono=_holdout(ls != l_min, False),
         leave_lmax_rel_err_mono=_holdout(ls != l_max, False),
+        l_min=l_min,
+        l_max=l_max,
+        n_zero_splitting_dropped=n_zero_dropped,
+        has_dropped_zero_splittings=bool(n_zero_dropped > 0),
+        all_inputs_converged_and_trapped=all_ok,
     )
 
 
@@ -644,6 +872,7 @@ __all__ = [
     "KITAEV_ANALYTICAL_VISON_GAP",
     "PANIGRAHI_ADJACENT_PAIR_GAP",
     "DeconfinementComparisonResult",
+    "H0ZeroVarianceProbeResult",
     "OscillatoryMZMComparisonResult",
     "ProjectedTwoVisonPoint",
     "build_torus_dual_cut",
@@ -651,4 +880,5 @@ __all__ = [
     "compute_inhomogeneous_disordered_energy",
     "evaluate_deconfinement_vs_confinement",
     "evaluate_exact_projected_two_vison_h0",
+    "probe_h0_zero_variance",
 ]
