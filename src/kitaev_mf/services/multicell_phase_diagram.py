@@ -42,8 +42,10 @@ from kitaev_mf.services.solver import solve_self_consistent_mean_field
 
 OrderClassification = Literal[
     "qsl",
+    "nematic_qsl",
     "dimer_vbs_physical",
     "dimer_ghost_w0",
+    "plaquette_ghost_w0",
     "kekule_bond",
     "fm",
     "neel",
@@ -274,25 +276,42 @@ def make_120deg_seed(
 def make_kekule_bond_seed(
     cell: UnitCell,
     *,
-    pattern: Literal["o", "y"] = "o",
+    pattern: Literal["o", "y", "nematic_z"] = "o",
     delta: float = 0.30,
     u_matter: float = -0.52,
 ) -> MeanFieldState:
-    """Build K-point Fock-channel Kekule-O or Kekule-Y bond-modulated QSL seed on 6-site / 3x3."""
-    cosets = _sqrt3_coset_indices(cell)
+    """Build C3-preserving Kekule-O/Y or C3-breaking bond-nematic QSL seed on 6-site / 3x3."""
     base = MeanFieldState.from_pure_kitaev(cell, u_gauge=1.0, u_matter=u_matter)
     u_mod = base.U.copy()
-    for b_idx, bond in enumerate(cell.bonds):
-        ci = cosets[bond.sublattice_i]
-        cj = cosets[bond.sublattice_j]
-        if pattern == "o":
-            # Strengthen inter-coset hexagon rings vs intra-coset bonds
-            scale = 1.0 + delta if ci != cj else 1.0 - delta
+    if pattern == "o":
+        # True C3-preserving Kekule-O: strengthen the 6 perimeter bonds of one hexagon plaquette
+        # (2 strong + 1 weak per bond type on hexagonal_6site_sqrt3; periodic ring tiling on 3x3).
+        if cell.name == "hexagonal_6site_sqrt3" and len(cell.plaquettes) >= 1:
+            ring_bonds = set(cell.plaquettes[0].bond_indices)
         else:
-            # Kekule-Y: strengthen all 3 bonds radiating from coset-0 A vertices
-            scale = 1.0 + delta if ci == 0 else 1.0 - 0.5 * delta
-        u_mod[b_idx, 0, 0] *= scale
-        u_mod[b_idx, bond.bond_type, bond.bond_type] *= min(1.0, scale)
+            # Select 1/3 of plaquettes forming the Kekule-O superlattice on 3x3 (m1 - m2 == 0 mod 3)
+            ring_bonds = set()
+            for p_idx, plaq in enumerate(cell.plaquettes):
+                m2, m1 = divmod(p_idx, 3)
+                if (m1 - m2) % 3 == 0:
+                    ring_bonds.update(plaq.bond_indices)
+        for b_idx, bond in enumerate(cell.bonds):
+            scale = 1.0 + delta if b_idx in ring_bonds else 1.0 - delta
+            u_mod[b_idx, 0, 0] *= scale
+            u_mod[b_idx, bond.bond_type, bond.bond_type] *= min(1.0, scale)
+    elif pattern == "y":
+        # True C3-preserving Kekule-Y: strengthen all 3 bonds radiating from coset-0 A vertices.
+        cosets = _sqrt3_coset_indices(cell)
+        for b_idx, bond in enumerate(cell.bonds):
+            scale = 1.0 + delta if cosets[bond.sublattice_i] == 0 else 1.0 - 0.5 * delta
+            u_mod[b_idx, 0, 0] *= scale
+            u_mod[b_idx, bond.bond_type, bond.bond_type] *= min(1.0, scale)
+    else:
+        # C3-breaking uniform bond-nematic QSL (z-bonds vs x,y-bonds).
+        for b_idx, bond in enumerate(cell.bonds):
+            scale = 1.0 + delta if bond.bond_type == 3 else 1.0 - 0.5 * delta
+            u_mod[b_idx, 0, 0] *= scale
+            u_mod[b_idx, bond.bond_type, bond.bond_type] *= min(1.0, scale)
     return MeanFieldState(U=u_mod, V=base.V.copy(), lambdas=base.lambdas.copy())
 
 
@@ -366,6 +385,9 @@ def make_multicell_seed_suite(
         seeds["120deg_afm"] = make_120deg_seed(cell, params=params, staggered_ab=True)
         seeds["kekule_o_fm"] = make_kekule_bond_seed(cell, pattern="o", delta=0.30, u_matter=-0.52)
         seeds["kekule_y_fm"] = make_kekule_bond_seed(cell, pattern="y", delta=0.30, u_matter=-0.52)
+        seeds["nematic_z_fm"] = make_kekule_bond_seed(
+            cell, pattern="nematic_z", delta=0.30, u_matter=-0.52
+        )
         if include_extended_seeds and has_offdiag:
             seeds["120deg_cant"] = make_120deg_seed(
                 cell, params=params, staggered_ab=True, cant_111=0.25
@@ -374,13 +396,70 @@ def make_multicell_seed_suite(
     return seeds
 
 
+def _within_bond_type_anisotropy(
+    bond_norms: NDArray[np.float64],
+    cell: UnitCell,
+) -> float:
+    """Measure translation-breaking bond spread *within* identical bond types (x, y, z)."""
+    spreads: list[float] = []
+    for bt in (1, 2, 3):
+        vals = [float(bond_norms[i]) for i, b in enumerate(cell.bonds) if b.bond_type == bt]
+        if len(vals) >= 2:
+            m = float(np.mean(vals))
+            if m > 1e-8:
+                spreads.append((max(vals) - min(vals)) / m)
+    return max(spreads, default=0.0)
+
+
+def _decoupled_6site_plaquette_weight(
+    state: MeanFieldState,
+    cell: UnitCell,
+    params: ModelParameters,
+    bond_norms: NDArray[np.float64],
+) -> float | None:
+    """Compute exact 6-site Gutzwiller weight w = <Phi|P_G|Phi> for a decoupled Kekule-O hexagon."""
+    adj: dict[int, list[int]] = {s: [] for s in range(cell.num_sublattices)}
+    for b_idx, bond in enumerate(cell.bonds):
+        if bond_norms[b_idx] > 0.5:
+            adj[bond.sublattice_i].append(bond.sublattice_j)
+            adj[bond.sublattice_j].append(bond.sublattice_i)
+    if any(len(nbrs) != 2 for nbrs in adj.values()):
+        return None
+    # BFS one 6-site connected ring component
+    comp: list[int] = [0]
+    seen = {0}
+    idx = 0
+    while idx < len(comp):
+        cur = comp[idx]
+        idx += 1
+        for nb in adj[cur]:
+            if nb not in seen:
+                seen.add(nb)
+                comp.append(nb)
+    if len(comp) != 6:
+        return None
+    comp.sort()
+    h0 = build_bloch_hamiltonian(np.array([[0.0, 0.0]], dtype=np.float64), cell, params, state)[
+        0
+    ].numpy()
+    idxs = [4 * s + a for s in comp for a in range(4)]
+    h_sub = h0[np.ix_(idxs, idxs)]
+    evals, evecs = np.linalg.eigh(h_sub)
+    occ = evecs[:, evals < 0.0]
+    p_occ = occ @ occ.conj().T
+    om = np.real(-1j * (2.0 * p_occ - np.eye(24)))
+    om = 0.5 * (om - om.T)
+    return float(compute_gaussian_physical_weight_pfaffian(om))
+
+
 def classify_multicell_order(
     state: MeanFieldState,
     cell: UnitCell,
     *,
+    params: ModelParameters | None = None,
     mag_tol: float = 1e-2,
 ) -> tuple[OrderClassification, float, float | None]:
-    """Classify order, bond anisotropy, and isolated-dimer physical weight (detecting w=0 ghosts)."""
+    """Classify order, bond anisotropy, and decoupled dimer/plaquette physical weight (w=0 ghosts)."""
     bond_norms = np.array(
         [float(np.linalg.norm(state.U[b])) for b in range(len(cell.bonds))], dtype=np.float64
     )
@@ -388,13 +467,20 @@ def classify_multicell_order(
     max_bn = float(np.max(bond_norms))
     min_bn = float(np.min(bond_norms))
     aniso = float((max_bn - min_bn) / max(1e-12, mean_bn)) if max_bn > 1e-8 else 0.0
+    within_aniso = _within_bond_type_anisotropy(bond_norms, cell)
 
     sigma_mag, _ = compute_sublattice_magnetizations(state, cell)
     mag_norms = np.linalg.norm(sigma_mag, axis=1)
     max_mag = float(np.max(mag_norms))
 
-    # Isolated dimer covering check (e.g. ||U_z||_F = 2.0, ||U_x||_F = ||U_y||_F = 0)
-    if max_mag < mag_tol and max_bn > 1.5 and min_bn < 1e-2:
+    # Isolated 2-site dimer covering (e.g. ||U_z||_F = 2.0, ||U_x||_F = ||U_y||_F = 0)
+    n_strong = int(np.sum(bond_norms > 0.5))
+    if (
+        max_mag < mag_tol
+        and max_bn > 1.5
+        and min_bn < 1e-2
+        and n_strong == cell.num_sublattices // 2
+    ):
         b_strong = int(np.argmax(bond_norms))
         b_obj = cell.bonds[b_strong]
         u_strong = state.U[b_strong]
@@ -408,17 +494,35 @@ def classify_multicell_order(
             return "dimer_ghost_w0", aniso, w_dimer
         return "dimer_vbs_physical", aniso, w_dimer
 
+    # Isolated 6-site Kekule-O hexagon covering (degree-2 strong bonds, zero inter-ring bonds)
+    if (
+        params is not None
+        and cell.num_sublattices % 6 == 0
+        and max_mag < mag_tol
+        and max_bn > 1.0
+        and min_bn < 1e-2
+        and n_strong == cell.num_sublattices
+    ):
+        w_hex = _decoupled_6site_plaquette_weight(state, cell, params, bond_norms)
+        if w_hex is not None:
+            if w_hex <= 1e-14:
+                return "plaquette_ghost_w0", aniso, w_hex
+            return "kekule_bond", aniso, w_hex
+
     if max_mag < mag_tol:
-        if aniso > 1e-3:
+        if within_aniso > 0.03:
             return "kekule_bond", aniso, None
+        if aniso > 0.20:
+            return "nematic_qsl", aniso, None
         return "qsl", aniso, None
 
     collinear = classify_magnetic_order(state, cell, mag_tol=mag_tol)
     if collinear == "fm":
         # Consistent with HC-02 KMF-2: a field-polarized entangled QSL retains O(1) Majorana bond
         # pairing (mean ||U_b||_F >= 0.25) and unsaturated magnetization (< 0.85), unlike factorized FM.
+        # Inter-bond-type anisotropy under [110]/[001] fields is explicit C3 breaking, not Kekule order.
         if mean_bn >= 0.25 and float(np.mean(mag_norms)) < 0.85:
-            return ("kekule_bond" if aniso > 1e-2 else "qsl"), aniso, None
+            return ("kekule_bond" if within_aniso > 0.03 else "qsl"), aniso, None
         return "fm", aniso, None
     if collinear in ("neel", "stripy", "zigzag"):
         return collinear, aniso, None
@@ -468,7 +572,7 @@ def solve_single_seed_kkt(
             best_st, best_met = st_p, met_p
 
     energy = compute_gaussian_energy(best_st, cell, params).per_site
-    order_lbl, aniso, w_dimer = classify_multicell_order(best_st, cell)
+    order_lbl, aniso, w_dimer = classify_multicell_order(best_st, cell, params=params)
     sigma_mag, _ = compute_sublattice_magnetizations(best_st, cell)
     mean_mag = float(np.mean(np.linalg.norm(sigma_mag, axis=1)))
     u_norm = float(np.linalg.norm(best_st.U))

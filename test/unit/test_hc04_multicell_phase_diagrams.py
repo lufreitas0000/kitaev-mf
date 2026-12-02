@@ -297,6 +297,49 @@ def test_positive_weight_projection_sandwich_and_reversals() -> None:
     assert aud_b3.projected_winner_order == "qsl"
 
 
+def test_six_site_kekule_ghost_plaquette_and_field_qsl_classification() -> None:
+    """Verify decoupled 6-site Kekule-O ghost (w=0) is rejected and [110] QSL stays 'qsl'."""
+    cell6 = make_honeycomb_6site_sqrt3()
+    cell2 = make_honeycomb_2site()
+    cfg6 = SolverConfig(
+        k_grid_shape=(6, 6),
+        max_iterations=75,
+        tol_correlator=1e-10,
+        tol_gauge=1e-10,
+        method="diis",
+        mixing_alpha=0.5,
+    )
+    p_gam = ModelParameters(K=-1.0, Gamma=0.60)
+    r6 = solve_multicell_competition(cell6, p_gam, cfg6)
+    ghosts = [b for b in r6.branches if b.order_label == "plaquette_ghost_w0"]
+    qsl6 = [b for b in r6.branches if b.seed_name == "qsl_fm"]
+    assert len(ghosts) >= 1 and len(qsl6) == 1
+    assert ghosts[0].is_dimer_zero_weight is True
+    assert ghosts[0].dimer_physical_weight is not None and ghosts[0].dimer_physical_weight <= 1e-14
+    # Without the #27 positive-weight gate, the 6-site ghost beats uniform QSL by ~0.074/site
+    assert ghosts[0].energy_per_site < qsl6[0].energy_per_site - 0.05
+    assert r6.physical_unprojected_winner.order_label != "plaquette_ghost_w0"
+    assert r6.physical_unprojected_winner.order_label == "dimer_vbs_physical"
+    assert np.isclose(r6.physical_unprojected_winner.energy_per_site, -1.1, atol=1e-10)
+
+    # Field along [110] breaks C3 explicitly without enlarging the unit cell -> stays 'qsl'
+    h110 = 0.20 / math.sqrt(2.0)
+    p_f = ModelParameters(K=-1.0, Gamma=0.30, Gamma_prime=-0.10, h=(h110, h110, 0.0))
+    r2 = solve_multicell_competition(
+        cell2,
+        p_f,
+        SolverConfig(
+            k_grid_shape=(10, 10),
+            max_iterations=100,
+            tol_correlator=1e-10,
+            tol_gauge=1e-10,
+            method="diis",
+            mixing_alpha=0.5,
+        ),
+    )
+    assert r2.physical_unprojected_winner.order_label == "qsl"
+
+
 def test_hc04_contract_and_acid_benchmark_provenance() -> None:
     """Verify locked HC-04.yaml contract schema and Wave-3 ACID .dat/.meta.json integrity."""
     hc_path = REPO_ROOT / "doc/hypotheses/HC-04.yaml"

@@ -27,6 +27,7 @@ from kitaev_mf.services.cluster_ed_oracle import (
     make_torus_spin_cluster,
 )
 from kitaev_mf.services.cluster_projection_audit import (
+    ClusterProjectionAuditResult,
     ClusterProjectionBranch,
     audit_cluster_projection_competition,
 )
@@ -382,6 +383,7 @@ def _run_cut_b1_k_gamma(repo_root: Path) -> None:
         "ord_4site",
         "e_6site_best",
         "ord_6site",
+        "e_6site_ghost_w0",
         "e_18site_3x3",
         "ord_18site",
         "n6_e_ed",
@@ -413,6 +415,7 @@ def _run_cut_b1_k_gamma(repo_root: Path) -> None:
         r4 = solve_multicell_competition(cell4, p, cfg4)
         r6 = solve_multicell_competition(cell6, p, cfg6)
         e2_q = _branch_energy_by_order(r2.branches, {"qsl"})
+        e6_gh = _branch_energy_by_order(r6.branches, {"plaquette_ghost_w0"})
 
         e18: float | None = None
         ord18 = "not_run"
@@ -448,9 +451,10 @@ def _run_cut_b1_k_gamma(repo_root: Path) -> None:
             f"{rpa_s.min_fluct_eig_global:11.5f} {rpa_s.instability_class:24s} "
             f"{rpa_f.min_fluct_eig_global:11.5f} {rpa_f.instability_class:24s} "
             f"{fmt_opt(e2_q)} {r2.physical_unprojected_winner.energy_per_site:12.6f} {r2.physical_unprojected_winner.order_label:16s} "
-            f"{r4.physical_unprojected_winner.energy_per_site:12.6f} {r4.physical_unprojected_winner.order_label:16s} "
-            f"{r6.physical_unprojected_winner.energy_per_site:12.6f} {r6.physical_unprojected_winner.order_label:16s} "
-            f"{fmt_opt(e18)} {ord18:16s} "
+            f"{r4.physical_unprojected_winner.energy_per_site:12.6f} {r4.physical_unprojected_winner.order_label:18s} "
+            f"{r6.physical_unprojected_winner.energy_per_site:12.6f} {r6.physical_unprojected_winner.order_label:18s} "
+            f"{fmt_opt(e6_gh)} "
+            f"{fmt_opt(e18)} {ord18:18s} "
             f"{fmt_opt(n6_ed)} {fmt_opt(n6_2s)} {fmt_opt(n6_best)} {fmt_opt(n6_vap)} {n6_win:16s} "
             f"{fmt_opt(n8_ed)} {fmt_opt(n8_best)} {fmt_opt(n8_vap)} {n8_rev:2d}"
         )
@@ -529,6 +533,7 @@ def _run_cut_b2_rucl3_ray(repo_root: Path) -> None:
         "e_4site_zigzag",
         "e_6site_best",
         "ord_6site",
+        "e_6site_ghost_w0",
         "e_18site_3x3",
         "n6_e_ed",
         "n6_e_pav_best",
@@ -561,6 +566,7 @@ def _run_cut_b2_rucl3_ray(repo_root: Path) -> None:
         r4 = solve_multicell_competition(cell4, p, cfg4)
         r6 = solve_multicell_competition(cell6, p, cfg6)
         e2_q = _branch_energy_by_order(r2.branches, {"qsl"})
+        e6_gh = _branch_energy_by_order(r6.branches, {"plaquette_ghost_w0"})
         e4_zz = _branch_energy_by_order(r4.branches, {"zigzag"})
 
         e18: float | None = None
@@ -625,9 +631,9 @@ def _run_cut_b2_rucl3_ray(repo_root: Path) -> None:
             f"{gam:10.4f} {4.0 * gam:10.4f} "
             f"{rpa_s.min_fluct_eig_global:11.5f} {rpa_s.instability_class:24s} "
             f"{rpa_f.min_fluct_eig_global:11.5f} {rpa_f.instability_class:24s} "
-            f"{fmt_opt(e2_q)} {r4.physical_unprojected_winner.energy_per_site:12.6f} {r4.physical_unprojected_winner.order_label:14s} "
-            f"{fmt_opt(e4_zz)} {r6.physical_unprojected_winner.energy_per_site:12.6f} {r6.physical_unprojected_winner.order_label:14s} "
-            f"{fmt_opt(e18)} {a6.ed.e_ed_per_site:12.6f} {fmt_opt(a6.e_pav_best_per_site)} "
+            f"{fmt_opt(e2_q)} {r4.physical_unprojected_winner.energy_per_site:12.6f} {r4.physical_unprojected_winner.order_label:18s} "
+            f"{fmt_opt(e4_zz)} {r6.physical_unprojected_winner.energy_per_site:12.6f} {r6.physical_unprojected_winner.order_label:18s} "
+            f"{fmt_opt(e6_gh)} {fmt_opt(e18)} {a6.ed.e_ed_per_site:12.6f} {fmt_opt(a6.e_pav_best_per_site)} "
             f"{a8.ed.e_ed_per_site:12.6f} {fmt_opt(min(qsl8) if qsl8 else None)} {fmt_opt(min(zz8) if zz8 else None)} "
             f"{fmt_opt(a8.e_vap_per_site)} {int(a8.projection_reversal):1d} "
             f"{fmt_opt(n12_ed)} {fmt_opt(n12_q)} {fmt_opt(n12_z)} {fmt_opt(n12_v)} {n12_rev:2d}"
@@ -702,6 +708,9 @@ def _run_cut_b3_field_angles(repo_root: Path) -> None:
     n8_revs = 0
     n12_revs = 0
 
+    h0_cache_8: dict[str, ClusterProjectionAuditResult] = {}
+    h0_cache_12: dict[str, ClusterProjectionAuditResult] = {}
+
     for m_name, k_v, g_v, gp_v in models:
         for a_name, u_vec in angles:
             for h_mag in fields:
@@ -721,15 +730,20 @@ def _run_cut_b3_field_angles(repo_root: Path) -> None:
                         p, st_q, k_grid_shape=(10, 10), q_grid_shape=(6, 6), include_fock=False
                     ).min_fluct_eig_global
 
-                a8 = audit_cluster_projection_competition(
-                    cl8,
-                    p,
-                    seed_branches=("qsl_fm", "fm_kkt")
-                    if m_name == "pure_kitaev"
-                    else ("qsl_fm", "fm_kkt", "zigzag_ac"),
-                    run_vap=True,
-                    vap_maxiter=20,
-                )
+                if h_mag == 0.0 and m_name in h0_cache_8:
+                    a8 = h0_cache_8[m_name]
+                else:
+                    a8 = audit_cluster_projection_competition(
+                        cl8,
+                        p,
+                        seed_branches=("qsl_fm", "fm_kkt")
+                        if m_name == "pure_kitaev"
+                        else ("qsl_fm", "fm_kkt", "zigzag_ac"),
+                        run_vap=True,
+                        vap_maxiter=20,
+                    )
+                    if h_mag == 0.0:
+                        h0_cache_8[m_name] = a8
                 if a8.projection_reversal:
                     n8_revs += 1
                 max_g8 = max(
@@ -739,14 +753,19 @@ def _run_cut_b3_field_angles(repo_root: Path) -> None:
                 n12_ed = n12_pav = n12_vap = None
                 n12_rev = n12_ok = -1
                 if h_mag in n12_fields:
-                    a12 = audit_cluster_projection_competition(
-                        cl12,
-                        p,
-                        seed_branches=("qsl_fm", "fm_kkt"),
-                        twists=((-1, -1), (1, -1)),
-                        run_vap=True,
-                        vap_maxiter=15,
-                    )
+                    if h_mag == 0.0 and m_name in h0_cache_12:
+                        a12 = h0_cache_12[m_name]
+                    else:
+                        a12 = audit_cluster_projection_competition(
+                            cl12,
+                            p,
+                            seed_branches=("qsl_fm", "fm_kkt"),
+                            twists=((-1, -1), (1, -1)),
+                            run_vap=True,
+                            vap_maxiter=15,
+                        )
+                        if h_mag == 0.0:
+                            h0_cache_12[m_name] = a12
                     n12_ed = a12.ed.e_ed_per_site
                     n12_pav = a12.e_pav_best_per_site
                     n12_vap = a12.e_vap_per_site
