@@ -142,7 +142,7 @@ We begin by keeping the microscopic physical algebra strictly distinct from the 
 \end{equation}
 where lowercase Latin indices $a, b, c \in \{x, y, z\} \equiv \{1, 2, 3\}$ denote Cartesian spin components and repeated indices are summed when unambiguous. On $\mathcal{H}_{\mathrm{spin}} = \mathbb{C}^2$, the faithful representation is $\mathbf{S} = \frac{1}{2}\bm{\sigma}$ with Pauli matrices $\sigma^a\sigma^b = \delta_{ab}\Id_2 + \ii\epsilon_{abc}\sigma^c$.
 
-While $\mathbf{S} = \frac{1}{2}\bm{\sigma}$ is direct and economical for exact diagonalization of small clusters, it provides no natural quadratic decoupling channel for magnetically disordered \emph{quantum spin liquids} (QSLs), where $\langle\mathbf{S}_i\rangle = \mathbf{0}$ yet long-range entanglement and emergent gauge fluxes govern low-energy physics~\cite{Kitaev2006,LeeNagaosaWen2006,Trebst2022}. To build variational states with fractionalized excitations, one embeds $\mathcal{H}_{\mathrm{spin}}$ inside an enlarged auxiliary Fock space built from canonical \emph{partons}. Different parton schemes (Holstein--Primakoff bosons, Schwinger bosons, Abrikosov complex fermions, or Majorana fermions) are unitarily equivalent once local constraints are enforced exactly, \emph{but they are radically inequivalent at the Gaussian mean-field level}~\cite{Coleman2015,Fu2018}. Throughout these notes we work in spin-$\tfrac{1}{2}$ units with upward-indexed Majorana quartets $\gamma_i^\mu$, reserving $S_i^a$ strictly for the microscopic spin operator on $\mathcal{H}_{\mathrm{spin}}$ and using hatted generators $(\Lhat_i^a, \Rhat_i^a)$ on the extended Fock space. Explicit translations to Pauli-normalized and traditional Kitaev literature notation appear in Table~\ref{tab:symbol-bridge} and Appendix~\ref{app:finite-T-pauli}.
+While $\mathbf{S} = \frac{1}{2}\bm{\sigma}$ is direct and economical for exact diagonalization of small clusters, it provides no natural quadratic decoupling channel for magnetically disordered \emph{quantum spin liquids} (QSLs), where $\langle\mathbf{S}_i\rangle = \mathbf{0}$ yet long-range entanglement and emergent gauge fluxes govern low-energy physics~\cite{Kitaev2006,LeeNagaosaWen2006,Trebst2022}. To build variational states with fractionalized excitations, one embeds $\mathcal{H}_{\mathrm{spin}}$ inside an enlarged auxiliary Fock space built from canonical \emph{partons}. Different parton schemes (Holstein--Primakoff bosons, Schwinger bosons, Abrikosov complex fermions, or Majorana fermions) are unitarily equivalent once local constraints are enforced exactly, \emph{but they are radically inequivalent at the Gaussian mean-field level}~\cite{Coleman2015,Fu2018}. Throughout these notes we work in canonical QSL \texttt{conventions-v3.0} spin-$\tfrac{1}{2}$ units (Option~2 + Pairing~2B) with upward-indexed Majorana quartets $\gamma_i^\mu$, reserving $S_i^a$ strictly for the microscopic spin operator on $\mathcal{H}_{\mathrm{spin}}$ and using hatted generators $(\Lhat_i^a, \Rhat_i^a)$ on the extended Fock space. Explicit translations to Pauli-normalized literature, legacy \texttt{kitaev-mf} $(-c, b)$ Python internals, and sibling QSL repositories appear in Table~\ref{tab:symbol-bridge} and Appendix~\ref{app:finite-T-pauli} (synchronized with \texttt{research/qsl/contracts/qsl\_conventions.json} and \texttt{research/qsl/shared/qsl\_macros.tex}).
 
 % ------------------------------------------------------------------------------
 \subsection{Abrikosov Complex Fermions, the \texorpdfstring{$\Fmat$}{F} Matrix, and \texorpdfstring{$\mathrm{SU}(2)$}{SU(2)} Gauge Redundancy}
@@ -1804,7 +1804,7 @@ $\mathrm{Spin}(4)$ (on $\mathcal{F}$) & \textbf{Obstructed} ($w_2 \neq 0$): $\ee
 
 \paragraph{Two Distinct Even--Odd Phenomena: Odd/Even $M$ vs.\ Han Ma's Even--Odd $2S$ Effect.}
 \begin{itemize}[leftmargin=1.5em,itemsep=3pt]
-  \item \textbf{Odd vs.\ Even Dimension $M$ and $\mathrm{SO}(3)$ Descent:} For odd $M = 2n+1$, $-\Id_M \notin \mathrm{SO}(M)$, so $\mathrm{PSO}(2n+1) = \mathrm{SO}(2n+1)$ has trivial center. Note carefully that odd $M$ \emph{can} still host a quaternionic half-integer summand inside a reducible $\mathrm{SU}(2)$ map---for instance $W_{1/2}^{\mathbb{R}} \oplus \mathbb{R} \subset \mathbb{R}^5$, which satisfies $\Phi(-\Id_2) = \diag(-1,-1,-1,-1,+1) \neq +\Id_5$. Requiring the additional condition that $\Phi$ \emph{descend from $\mathrm{SU}(2)$ to $\mathrm{SO}(3)$} (or, equivalently, that $\mathbb{R}^M$ carry an irreducible odd-dimensional action) excludes all half-integer summands and restricts $\mathbb{R}^M$ to integer irreps $W_j^{\mathbb{R}}$ ($\mathrm{FS} = +1$), pushing the projective $\mathbb{Z}_2$ sign strictly one floor up into $\mathrm{Spin}(M)$ via the second Stiefel--Whitney class $w_2(\Phi) \in H^2(\mathrm{SO}(3),\mathbb{Z}_2)$ ($\widetilde{\Phi}(-\Id_2) = (-1)^{j(j+1)/2} = -1$ iff $j \equiv 1, 2 \pmod{4}$---singling out $S = \frac{1}{2}$ and $S = \frac{3}{2}$!). For even $M = 2n$, $-\Id_M \in \mathrm{SO}(M)$ gives $\mathrm{PSO}(2n) = \mathrm{SO}(2n)/\{\pm\Id_{2n}\}$ a nontrivial $\mathbb{Z}_2$ center, allowing projective $\mathrm{SO}(3) \to \mathrm{PSO}(2n)$ maps built from half-integer quaternionic irreps ($W_{1/2}^{\mathbb{R}} = \mathbb{R}^4$) where the $\mathbb{Z}_2$ sign acts directly on $\gamma^\mu$ and $\mathrm{Spin}(4)$ ties $2\pi$ rotations directly to local parity: $\ee^{-2\pi\ii\Lhat^z} = -D$, $\ee^{-2\pi\ii\Rhat^z} = +D$.
+  \item \textbf{Odd vs.\ Even Dimension $M$ and $\mathrm{SO}(3)$ Descent:} For odd $M = 2n+1$, $-\Id_M \notin \mathrm{SO}(M)$, so $\mathrm{PSO}(2n+1) = \mathrm{SO}(2n+1)$ has trivial center. Note carefully that odd $M$ \emph{can} still host a quaternionic half-integer summand inside a reducible $\mathrm{SU}(2)$ map---for instance $W_{1/2}^{\mathbb{R}} \oplus \mathbb{R} \subset \mathbb{R}^5$, which satisfies $\Phi(-\Id_2) = \diag(-1,-1,-1,-1,+1) \neq +\Id_5$. Requiring the additional condition that $\Phi$ \emph{descend from $\mathrm{SU}(2)$ to $\mathrm{SO}(3)$} (or, equivalently, that $\mathbb{R}^M$ carry an irreducible odd-dimensional action) excludes all half-integer summands and restricts $\mathbb{R}^M$ to integer irreps $W_j^{\mathbb{R}}$ ($\mathrm{FS} = +1$), pushing the projective $\mathbb{Z}_2$ sign strictly one floor up into $\mathrm{Spin}(M)$ via the second Stiefel--Whitney class $w_2(\Phi) \in H^2(\mathrm{SO}(3),\mathbb{Z}_2)$ ($\widetilde{\Phi}(-\Id_2) = (-1)^{j(j+1)/2} = -1$ iff $j \equiv 1, 2 \pmod{4}$---singling out $S = \frac{1}{2}$ and $S = \frac{3}{2}$!). For even $M = 2n$, $-\Id_M \in Z(\mathrm{SO}(M))$ gives $\mathrm{SO}(2n)$ itself a central $\mathbb{Z}_2$ subgroup $\{\pm\Id_{2n}\}$ (while its central quotient $\mathrm{PSO}(2n) = \mathrm{SO}(2n)/\{\pm\Id_{2n}\}$ has trivial center for $2n \ge 4$, e.g.\ $\mathrm{PSO}(4) \cong \mathrm{SO}(3)\times\mathrm{SO}(3)$), allowing projective $\mathrm{SO}(3) \to \mathrm{PSO}(2n)$ maps built from half-integer quaternionic irreps ($W_{1/2}^{\mathbb{R}} = \mathbb{R}^4$) whose $2\pi$ sign $-\Id_4$ acts directly on $\gamma^\mu$ inside $\mathrm{SO}(4)$ and whose lift to $\mathrm{Spin}(4)$ ties $2\pi$ rotations directly to local parity: $\ee^{-2\pi\ii\Lhat^z} = -D$, $\ee^{-2\pi\ii\Rhat^z} = +D$.
   \item \textbf{Han Ma's Even--Odd $2S$ Statistics Effect in $M = 8S$~\cite{Ma2023}:} Inside Ma's even-dimensional $M = 8S$ representation~\eqref{eq:han-ma-rep}, the $\mathrm{SO}(2S)$-singlet \emph{giant parton} $\Gamma^\mu \equiv \ii^{S(2S-1)}\prod_{f=1}^{2S}\gamma_f^\mu$ is a degree-$2S$ Clifford monomial satisfying $(\Gamma^\mu)^\dagger = \Gamma^\mu$, $(\Gamma^\mu)^2 = \Id$, and odd transformation under improper $\mathrm{O}(2S)\setminus\mathrm{SO}(2S)$ reflections. Exchanging $\Gamma^\mu$ and $\Gamma^\nu$ ($\mu \neq \nu$, or across distinct sites $i \neq j$) requires $(2S)^2$ pairwise Majorana anticommutations, giving
   \begin{equation}
     \Gamma^\mu \Gamma^\nu = (-1)^{2S}\,\Gamma^\nu \Gamma^\mu
@@ -2272,7 +2272,7 @@ Notice the three physically distinct outputs generated by cutting one propagator
 \section{Finite-Temperature Generalization and Pauli-Normalized Reference Equations}
 \label{app:finite-T-pauli}
 
-This appendix collects two concise reference supplements kept outside the zero-temperature main development: the finite-temperature ($T > 0$) thermal smearing formulas (useful primarily as an analytical regulator for $T = 0$ zero-mode kinks) and a complete translation table into Pauli normalization ($\bm{\sigma}_i = 2\mathbf{S}_i$).
+This appendix collects three concise reference supplements kept outside the zero-temperature main development: the finite-temperature ($T > 0$) thermal smearing formulas (useful primarily as an analytical regulator for $T = 0$ zero-mode kinks), a complete translation table into Pauli normalization ($\bm{\sigma}_i = 2\mathbf{S}_i$), and the cross-repository \texttt{conventions-v3.0} alignment and legacy \texttt{kitaev-mf} boundary adapter.
 
 % ------------------------------------------------------------------------------
 \subsection{Concise Finite-Temperature Formulation (\texorpdfstring{$T > 0$}{T > 0})}
@@ -2323,6 +2323,71 @@ $[111]$ Saturated $f_{\mathrm{pol}}$ & $-\frac{1}{2}|\mathbf{h}| + \frac{1}{8}(3
 \end{tabularx}
 \caption{Direct reference translation between the spin-$\tfrac{1}{2}$ normalization used throughout the main text and the Pauli normalization $\bm{\sigma}_i = 2\mathbf{S}_i$ common in Kitaev-model literature~\cite{Kitaev2006,Freitas2024} (abbreviating $\mathsf{N}^a \equiv \Lgen^a - \Rgen^a$).}
 \label{tab:pauli-bridge}
+\end{table}
+
+\FloatBarrier
+% ------------------------------------------------------------------------------
+\subsection{Canonical \texttt{conventions-v3.0} Cross-Repository and Legacy Adapter Tables}
+\label{app:conventions-v3-bridge}
+
+The spin-$\tfrac{1}{2}$ Option~2 + Pairing~2B formalism developed in these notes is the authoritative basis of the QSL research family standard \textbf{\texttt{conventions-v3.0}} (superseding \texttt{conventions-v2.0}), codified in:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt,topsep=3pt]
+  \item \textbf{Machine-readable contract:} \path{research/qsl/contracts/qsl_conventions.json} (schema version~3);
+  \item \textbf{Unified notation sheet:} \path{research/qsl/docs/QSL_UNIFIED_NOTATION_SHEET.md} (and portrait A4 PDF \texttt{v3.0});
+  \item \textbf{Shared LaTeX macros \& callout sheet:} \path{research/qsl/shared/qsl_macros.tex};
+  \item \textbf{Non-LLM oracle:} \path{research/qsl/contracts/verify_conventions_v3.py} (matrix, Fock, bilayer, adapter, and chiral-$\kappa$ checks verified to $< 10^{-14}$).
+\end{itemize}
+Under the zero-solver-breakage policy (Decision~\texttt{D4}), all Layer-A prose, standalone technical notes, \path{KNOWLEDGE_MAP.md} files, and cross-repository export ports adopt \texttt{conventions-v3.0} verbatim, while verified numerical solver kernels remain untouched behind exact unit-tested boundary adapters.
+
+For \texttt{kitaev-mf} specifically, the certified Python solver kernel operates in the odd-parity quartet $\mathbf{c}_i = (-c_i, b_i^x, b_i^y, b_i^z)^T = P_0\gamma_i$ with Pauli couplings ($K_{\mathrm{P}} = -1$ FM), where the improper $\Oo(4)$ involution $P_0 = \diag(-1, 1, 1, 1)$ ($P_0^T = P_0 = P_0^{-1}$, $\det P_0 = -1$) swaps the self-dual and anti-self-dual ideals:
+\begin{equation}
+  P_0 \Lgen^a P_0 = \Rgen^a,
+  \qquad
+  P_0 \Rgen^a P_0 = \Lgen^a,
+  \qquad
+  \Pf\bigl(P_0^{\oplus N} \mathbf{A} P_0^{\oplus N}\bigr) = (-1)^N \Pf(\mathbf{A}).
+  \label{eq:p0-adapter}
+\end{equation}
+Table~\ref{tab:v3-kmf-adapter} gives the exact symbol-by-symbol boundary adapter implemented in \path{src/kitaev_mf/domain/qsl_bridge.py}, and Table~\ref{tab:v3-cross-repo} aligns all six QSL repositories under the unified chiral three-spin Hamiltonian $H_\kappa = -\kappa_{\mathrm{spin}}\sum_{\langle ijk\rangle} S_i^x S_j^y S_k^z = -\kappa_{\mathrm{Pauli}}\sum_{\langle ijk\rangle}\sigma_i^x\sigma_j^y\sigma_k^z$ (summed over all $3N$ oriented honeycomb corners; $6$ wedges per plaquette), whose Haldane mass $|d_z(\mathbf{k})| = \frac{1}{2}|\kappa_{\mathrm{spin}}|\,|g_H(\mathbf{k})|$ with $|g_H(\mathbf{K})| = \frac{3\sqrt{3}}{2}$ sets the single-particle Dirac edge $\Delta_{\mathrm{sp}} = \frac{3\sqrt{3}}{4}|\kappa_{\mathrm{spin}}|$ and full particle--hole gap $\Delta_K = 2\Delta_{\mathrm{sp}} = \frac{3\sqrt{3}}{2}|\kappa_{\mathrm{spin}}|$.
+
+\begin{table}[htbp]
+\centering
+\renewcommand{\arraystretch}{1.24}
+\small
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}X @{}}
+\toprule
+\textbf{Object} & \textbf{Legacy \texttt{kitaev-mf} Python} & \textbf{Exact Adapter to \texttt{conventions-v3.0}} \\
+\midrule
+Majorana quartet & $\mathbf{c}_i = (-c_i, b_i^x, b_i^y, b_i^z)^T$ & $\gamma_i = P_0 \mathbf{c}_i = (+c_i, b_i^x, b_i^y, b_i^z)^T$, $P_0 = \diag(-1,1,1,1)$ \\
+$\so(4)$ matrices & \texttt{M\_MATRICES[a]}, \texttt{G\_MATRICES[a]}, \texttt{N\_MATRICES[a]} & $+\frac{1}{2}M^a = \Rgen^a$ (spin in $(-c,b)$), $-\frac{1}{2}G^a = \Lgen^a$ (gauge in $(-c,b)$), $N^a = \Rgen^a - \Lgen^a$ \\
+Lagrange multiplier & $\bm{\lambda}_i^{\mathrm{kmf}}$ in $+2\bm{\lambda}_i^{\mathrm{kmf}}\!\cdot\mathbf{T}_i$ & $\bm{\lambda}_i^{\mathrm{v3}} = \bm{\lambda}_i^{\mathrm{v2}} = -2\,\bm{\lambda}_i^{\mathrm{kmf}}$ in $+\bm{\lambda}_i^{\mathrm{v3}}\!\cdot\hat{\mathbf{R}}_i$ \\
+Covariances \& flux & $\Vmat_i^{\mathrm{kmf}}, \Umat_{ij}^{\mathrm{kmf}}, \Omega^{\mathrm{kmf}}$ & $\Vmat_i^{\mathrm{v3}} = P_0\Vmat_i^{\mathrm{kmf}}P_0$, $\Umat_{ij}^{\mathrm{v3}} = P_0\Umat_{ij}^{\mathrm{kmf}}P_0$; $u_{ij}^c, v_{ij}, W_p$ invariant; $\langle D_i\rangle_G = +\Pf(\Vmat_i^{\mathrm{v3}}) = -\Pf(\Vmat_i^{\mathrm{kmf}})$ \\
+Exchange \& Zeeman & Pauli $+K_{\mathrm{P}}$ ($-1$ FM), $\mathbf{h}^{\mathrm{P}}$ & $\Jten_{ij} = 4\Jten_{ij}^{\mathrm{P}}$ ($K = -4$), $\mathbf{h}_i = 2\mathbf{h}_i^{\mathrm{P}}$; Bloch phase $\ee^{-\ii\mathbf{k}\cdot\mathbf{R}}$ \\
+Static chiral $\kappa$ & $\kappa_{\mathrm{static}}$ ($c_{\mathrm{nnn}} = 2\kappa_{\mathrm{static}}$) & $\kappa_{\mathrm{static}} = \kappa_{\mathrm{Pauli}} = \frac{1}{2}\kappa_{\mathrm{KWG}} = \frac{1}{8}\kappa_{\mathrm{spin}}$; $\Delta_{\mathrm{can}}^{\MF} = 4\Delta_K^{\MF} = 12\sqrt{3}|\kappa_{\mathrm{static}}| = \Delta_K = 2\Delta_{\mathrm{sp}}$ \\
+\bottomrule
+\end{tabularx}
+\caption{Exact boundary adapter between verified legacy \texttt{kitaev-mf} $(-c,b)$ Python internals (\texttt{qsl\_bridge.py}) and canonical \texttt{conventions-v3.0} spin-$\tfrac{1}{2}$ notation.}
+\label{tab:v3-kmf-adapter}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\renewcommand{\arraystretch}{1.22}
+\small
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{3.9cm} >{\raggedright\arraybackslash}p{3.9cm} >{\raggedright\arraybackslash}X @{}}
+\toprule
+\textbf{QSL Repository} & \textbf{Internal Coupling Scale} & \textbf{Exact Bridge to \texttt{conventions-v3.0} \& Chiral $\kappa$} \\
+\midrule
+\texttt{kitaev-derivation} & Native spin-$\tfrac{1}{2}$ $\mathbf{S}_i\cdot\Jten_\gamma\cdot\mathbf{S}_j$ & Native \texttt{conventions-v3.0}; Pauli export $\Jten_\gamma^{\mathrm{P}} = \Jten_\gamma/4$ \\
+\texttt{kitaev-mf} & Pauli $+K_{\mathrm{P}}$ ($-1$ FM), $(-c,b)$ & $\Jten = 4\Jten^{\mathrm{P}}$, $\mathbf{h}=2\mathbf{h}^{\mathrm{P}}$, $P_0$ swap; $\kappa_{\mathrm{static}} = \kappa_{\mathrm{spin}}/8$ \\
+\texttt{kitaev-numerics} & Pauli $-\sum\sigma^a\sigma^a - \frac{h}{\sqrt{3}}\sum\sigma^a$ & $K = 4K_{\mathrm{P}} = -4$, $h = 2h_{\mathrm{P}}$; $H = 4H_{\mathrm{src}}$ at $h_{\mathrm{P}} = 2\sqrt{3}\,b_S$ \\
+\texttt{kitaev-walk-geometry} & Pauli FM $J_a = J > 0$ & $K_{\mathrm{P}} = -J$, $K = -4J$; $\kappa_{\mathrm{KWG}} = 2\kappa_{\mathrm{Pauli}} = \kappa_{\mathrm{spin}}/4$; $\Delta_{\mathrm{sp}} = 3\sqrt{3}|\kappa_{\mathrm{KWG}}| = \Delta_K/2$ \\
+\texttt{ksl-sc-bilayer} & Pauli $-K_{\mathrm{bilayer}}$ ($+1$ FM), $(\gamma_i,d_i)$ & $K_{\mathrm{P}} = -K_{\mathrm{bilayer}}$, $K = -4K_{\mathrm{bilayer}}$; $\kappa_{\mathrm{KSLSC}} = \kappa_{\mathrm{KWG}}/2 = \kappa_{\mathrm{spin}}/8$; $\Delta_{\mathrm{KSL}} = \Delta_{\mathrm{sp}}$ \\
+\texttt{kitaev-coherent-\allowbreak spectroscopy} & Pauli $-J_a\sigma^a\sigma^a$ ($J_a=+1$ FM) & $K_{\mathrm{P}} = -J_a$, $K = -4J_a$; $\kappa_{\mathrm{KCS}} = \kappa_{\mathrm{Pauli}} = \kappa_{\mathrm{KWG}}/2 = \kappa_{\mathrm{spin}}/8$ \\
+\bottomrule
+\end{tabularx}
+\caption{Cross-repository \texttt{conventions-v3.0} alignment across all six QSL repositories. Never conflate $\Delta_{\mathrm{sp}} = E_+(\mathbf{K})$ with $\Delta_K = 2\Delta_{\mathrm{sp}}$, nor spectral matching $\kappa_{\mathrm{KSLSC}} = \kappa_{\mathrm{KWG}}/2$ with perturbative field scaling $\kappa_{\mathrm{KSLSC}}(\mathbf{h}) = \kappa_{\mathrm{KWG}}(\mathbf{h})/6$ as $h\to 0$.}
+\label{tab:v3-cross-repo}
 \end{table}
 
 \clearpage
