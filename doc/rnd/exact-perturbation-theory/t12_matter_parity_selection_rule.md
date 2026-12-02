@@ -21,7 +21,7 @@ artifacts:
   - "test/unit/test_parity_selection.py"
 ---
 
-> **W001 Foundation Audit (`W001-FND-02..05`):** Preserved for provenance. Unresolved operator/resolvent, static scalar-gap substitution, and $Y$-Zeeman sign defects are documented in `doc/audits/w001_foundation_review.md` and `doc/rnd/phase_1/m1_10_t1_k019a_second_order_erratum.md`; production integration awaits contract repair.
+> **W001 Foundation Audit (`W001-FND-02..05`) & Track F4-02 Contract Repair (`kitaev-mf#12`):** Original historical text below is preserved for provenance. Two concrete defects in the original draft are repaired in Section 4 (`F4-02` Erratum & Verified Finite-Torus Implementation): (1) the odd $\times$ odd torus sign error $\sigma_{\mathrm{geom}} = (-1)^{N_1 + N_2} \mapsto (-1)^{N_1 N_2 + N_1 + N_2}$ (Pedrocchi–Chesi–Loss 2011 Eq. 31, proven by exact $8N$-Majorana Clifford inversion counting and 12-digit agreement with $N = 8, 12, 18$ exact spin-ED); and (2) the `W001-FND-03` zero-mode state-versus-energy contract separating the $2^{n_0 - 1}$ physical ground states from arbitrary occupation vectors. Production implementation and tests live in `src/kitaev_mf/services/exact_pt_contracts.py` and `test/unit/test_issue12_exact_pt_contracts.py`; bulk perturbative coefficients (`W001-FND-04`) remain gated on `X-05` (`kitaev-walk-geometry#16`).
 
 # T12: Finite-Torus Matter-Parity Selection Rule and Physical State Projector
 
@@ -146,4 +146,26 @@ $$
   |\Psi_{\text{phys}}\rangle = \alpha_1^\dagger |\varnothing; u\rangle, \qquad E_{\text{phys}}[u] = E_{\text{vac}}[u] + s_1(T).
   $$
 - **Zero-Mode Degeneracy ($s_1(T) = 0$):**
-  When a zero mode is present (e.g., at Dirac points on resonant tori $3 \mid L$ or in vortex bound states), $s_1 = 0$, so $E_{\text{vac}} + s_1 = E_{\text{vac}}$. The physical ground-state energy is identically $E_{\text{vac}}$, resolving the unprojected ambiguity smoothly.
+  When a zero mode is present (e.g., at Dirac points on resonant tori $3 \mid L$ or in vortex bound states), $s_1 = 0$, so $E_{\text{vac}} + s_1 = E_{\text{vac}}$. The physical ground-state energy is identically $E_{\text{vac}}$, resolving the unprojected ambiguity smoothly. *(See Section 4.2 for the `W001-FND-03` state-versus-energy repair: energy equality does not make every occupation vector physical.)*
+
+---
+
+## 4. Track F4-02 Erratum & Verified Finite-Torus Repair (`kitaev-mf#12`, `W001-FND-03`)
+
+### 4.1 Correction of $\sigma_{\text{geom}}$ for Odd $\times$ Odd Tori
+
+Section 2.2 above omitted the per-cell phase factor $\mathrm{i}^{3N} (-\mathrm{i})^N = (-1)^N$ (with $N = N_1 N_2$) when collecting the Clifford phases between $\mathbf{D} = \prod_{j=1}^{2N} (b_j^x b_j^y b_j^z c_j)$ and $\mathcal{W}_{\text{gauge}}\,\pi_M = \mathrm{i}^{3N}\prod_e (b_A^\alpha b_B^\alpha)\cdot (-\mathrm{i})^N \prod_m (c_{A_m} c_{B_m})$. Collecting the exact $x$-bond shift $(-1)^{N - N_2}$, $y$-bond shift $(-1)^{N - N_1}$, and phase $(-1)^N$ gives the exact Pedrocchi–Chesi–Loss (2011) geometric parity factor:
+$$
+\sigma_{\text{geom}}(N_1, N_2) = (-1)^{N_1 N_2 + N_1 + N_2} \qquad (\text{NOT } (-1)^{N_1 + N_2}).
+$$
+The two formulas agree whenever $N_1 N_2$ is even, but **disagree on every odd $\times$ odd torus** such as $3 \times 3$ ($N = 18$ sites), where $(-1)^{3\cdot 3 + 3 + 3} = -1 \neq +1 = (-1)^{3+3}$. This correction is independently verified in `src/kitaev_mf/services/exact_pt_contracts.py` by:
+1. Direct $8N$-Majorana Clifford inversion counting (`verify_clifford_sigma_geom`) across $(2,2), (2,3), (3,2), (3,3), (2,4), (3,4), (4,4)$;
+2. Exact 12-digit agreement of exhaustive flux-sector ground energies, degeneracies, and first gaps against full spin-Hilbert ED (`kitaev-numerics#31`, `zero_field_susceptibility_n8_n12_n18.dat`):
+   - $2 \times 2$ ($N = 8$): $e_0 = -0.866025403784$, $g_0 = 1$ (uniform $\pi$-flux, 4 visons), $\Delta_1 = 0.4560672753$;
+   - $2 \times 3$ ($N = 12$): $e_0 = -0.816690225020$, $g_0 = 4$ (1 zero-flux $+$ 3 four-vison states degenerate), $\Delta_1 = 0.4291672597$;
+   - $3 \times 3$ ($N = 18$): $e_0 = -0.793972367896$, $g_0 = 3$ (all 3 in $P_{\mathrm{ff}}$ across twists $(1,-1), (-1,1), (-1,-1)$), $\Delta_1 = 0.2168642461$ (separated 2-vison pair). The legacy $(-1)^{N_1+N_2}$ sign erroneously flips all three $3\times 3$ ground twists to unphysical and fails the $N=18$ ED anchor.
+3. Exact `< 1e-12` parity bridge (`verify_wave2_gutzwiller_parity_bridge`) to Wave-2 Thouless Gutzwiller projection (`src/kitaev_mf/services/gutzwiller_stability.py`), including automatic 1-quasiparticle repair on $2\times 3$ $\pi$-flux.
+
+### 4.2 Zero-Mode State-Versus-Energy Contract (`W001-FND-03`)
+
+When the bipartite matter matrix $T$ has $n_0 > 0$ zero singular values (for example, $n_0 = 2$ at the Dirac points on $3\times 3$ with $\boldsymbol{\tau} = (+1, +1)$), the zero-mode Fock space has dimension $2^{n_0}$, of which **exactly half** ($2^{n_0 - 1}$ states) satisfy $\det(U)\det(V)(-1)^{\sum_k n_k} = \sigma_{\text{geom}}\mathcal{W}_{\text{gauge}}$. Accordingly, `evaluate_torus_parity_sector` sets `vacuum_is_physical = None` and `gs_degeneracy = 2**(n_0 - 1)` rather than returning blanket `True` for every occupation vector, and `is_occupation_vector_physical` enforces the exact fixed-SVD parity test on any explicit occupation string $\mathbf{n} \in \{0, 1\}^N$.
