@@ -1,0 +1,431 @@
+\pdfcompresslevel=9
+\pdfobjcompresslevel=2
+\documentclass[11pt,a4paper,onecolumn]{article}
+
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{lmodern}
+\input{../../shared/preamble}
+\input{../../shared/macros}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{tabularx}
+\usepackage{array}
+
+\IfFileExists{aux/.build_meta.tex}{\input{aux/.build_meta.tex}}{%
+  \newcommand{\noteversion}{v1.0}%
+  \newcommand{\notebuildtime}{\today}%
+}
+
+\warmthemetrue
+\applyprojecttheme
+\setlength{\parskip}{0.52em}
+\setlength{\parindent}{0pt}
+
+\hypersetup{
+    pdftitle={Multi-Cell Translationally Invariant Phase Diagrams of Extended Kitaev Magnets},
+    pdfauthor={Lu Freitas}
+}
+
+% Warm-parchment blackboard palette (matching majorana_scmft_theory v1.2)
+\definecolor{crimson}{HTML}{9B1B30}
+\definecolor{gqbg}{HTML}{F2ECE0}
+\definecolor{auditbg}{HTML}{F7EFEA}
+\definecolor{auditbar}{HTML}{8C3B2B}
+\definecolor{ansbg}{HTML}{EAF3F0}
+\definecolor{ansbar}{HTML}{1B6B5A}
+
+\newtcolorbox{blackboardbox}[1][Blackboard Insight]{
+  enhanced, breakable,
+  colback=gqbg, colframe=labbookaccent,
+  boxrule=0pt, leftrule=3pt, arc=2pt,
+  top=8pt, bottom=8pt, left=11pt, right=10pt,
+  before skip=10pt, after skip=10pt,
+  fonttitle=\normalsize\bfseries, coltitle=labbookaccent,
+  attach title to upper={\par\vspace{4pt}},
+  title={#1}
+}
+
+\newtcolorbox{derivationbox}[1][Step-by-Step Derivation]{
+  enhanced, breakable,
+  colback=labbookbg!65!white, colframe=labbookrule!90!black,
+  boxrule=0.8pt, arc=3pt,
+  top=8pt, bottom=8pt, left=11pt, right=10pt,
+  before skip=10pt, after skip=10pt,
+  fonttitle=\normalsize\bfseries, coltitle=labbookaccent,
+  attach title to upper={\par\vspace{4pt}},
+  title={#1}
+}
+
+\newtcolorbox{pitfallbox}[1][Epistemic \& Methodological Warning]{
+  enhanced, breakable,
+  colback=auditbg, colframe=crimson,
+  boxrule=0pt, leftrule=3pt, arc=2pt,
+  top=8pt, bottom=8pt, left=11pt, right=10pt,
+  before skip=10pt, after skip=10pt,
+  fonttitle=\normalsize\bfseries, coltitle=crimson,
+  attach title to upper={\par\vspace{4pt}},
+  title={#1}
+}
+
+\newtcolorbox{mentalimagebox}[1][Mental Image]{
+  enhanced, breakable,
+  colback=ansbg, colframe=ansbar,
+  boxrule=0pt, leftrule=3pt, arc=2pt,
+  top=8pt, bottom=8pt, left=11pt, right=10pt,
+  before skip=10pt, after skip=10pt,
+  fonttitle=\normalsize\bfseries, coltitle=ansbar,
+  attach title to upper={\par\vspace{4pt}},
+  title={#1}
+}
+
+% Canonical conventions-v3.0 Option 2 + Pairing 2B macros
+\providecommand{\Lgen}{\mathsf{L}}
+\providecommand{\Rgen}{\mathsf{R}}
+\providecommand{\Lhat}{\hat{L}}
+\providecommand{\Rhat}{\hat{R}}
+\providecommand{\Umat}{\mathsf{U}}
+\providecommand{\Vmat}{\mathsf{V}}
+\providecommand{\Jten}{\mathbf{J}}
+\providecommand{\Id}{\mathds{1}}
+\providecommand{\Ccomp}{\mathcal{C}_\iota}
+\providecommand{\Iunphys}{\mathcal{I}_{\mathrm{unphys}}}
+
+\title{\vspace{-0.6em}\textbf{\Large Multi-Cell Translationally Invariant Phase Diagrams\\[0.2em]
+of Extended Kitaev Honeycomb Magnets}\\[0.5em]
+\large Klein Duality, Polarized Gauge Stability, Momentum-Resolved RPA Supercell Selection,\\
+and the Positive-Weight Gutzwiller Projection Gate (\texttt{HC-04})}
+\author{\normalsize Lu Freitas\\[0.25em]
+\normalsize Technical Theory \& Benchmark Note (Build \noteversion, \texttt{conventions-v3.0})}
+\date{\normalsize \notebuildtime}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\normalsize
+Constructing reliable phase diagrams of the extended $J\text{--}K\text{--}\Gamma\text{--}\Gamma'\text{--}\mathbf{h}$ honeycomb magnet within four-Majorana self-consistent mean-field theory (sc-MFT) requires resolving two coupled obstructions that never appear at the exactly solvable pure Kitaev point. First, restricting variational ans\"atze to the primitive two-site unit cell structurally blinds the calculation to finite-wavevector magnetic and valence-bond orders---specifically $M$-point Zigzag and Stripy orders and $K$-point $120^\circ$ or Kekul\'e bond modulations---that dominate realistic Kitaev materials once Heisenberg ($J$) and off-diagonal symmetric ($\Gamma, \Gamma'$) exchanges enter. Second, ranking competing mean-field branches by their unprojected $\eta = -1$ Gaussian energy suffers from two fatal artifacts: \emph{topological zero-weight ghosts} ($\langle\Phi|P_G|\Phi\rangle = 0$ despite machine-precision KKT gauge feasibility $\max_i|\langle\hat{\mathbf{R}}_i\rangle| \le 10^{-14}$) and \emph{gauge-leakage asymmetry} between unentangled magnetic product states (zero unphysical weight, zero projection gain) and entangled quantum spin liquids (which drop by $-0.15$ to $-0.66/\text{site}$ upon exact Gutzwiller projection $P_G$).
+
+This note establishes a unified, pre-registered framework (\texttt{HC-04} v1.0) linking five translationally invariant honeycomb unit cells ($2$-, $4$-, $6$-, $8$-, and $18$-site supercells) with three \emph{a priori} diagnostic pillars---exact four-sublattice Klein duality, the exact polarized gauge-stability condition $-\mathbb{J} \succ 0$, and momentum-resolved static random-phase approximation (RPA) $\chi_{\mathrm{MF}}(\mathbf{q})$---audited against exact $N=6, 8, 12$ spin exact diagonalization (ED) and positive-weight ($w > 10^{-14}$) projection-after-variation (PAV) and variation-after-projection (VAP) bounds. Across the full Kitaev--Heisenberg circle (Cut~A) and three extended $K\text{--}\Gamma\text{--}\Gamma'\text{--}\mathbf{h}$ slices (Slices~B1--B3), we verify exact Klein duality to $\le 6.7\times 10^{-16}$, uncover both $2$-site FM/Stripy ghost dimers and a previously unrecognized $6$-site decoupled Kekul\'e-O ghost plaquette at $\Gamma \ge +0.45$, document first-order magnetic transitions that preempt local $2$-site RPA, and quantify the leakage-asymmetry projection reversals that reshape both the $\alpha$-$\mathrm{RuCl}_3$ ray and directional magnetic-field phase boundaries.
+\end{abstract}
+
+\clearpage
+\setcounter{tocdepth}{2}
+{\small\setlength{\parskip}{0.18em}\tableofcontents}
+\clearpage
+
+% ==============================================================================
+% SECTION 1
+% ==============================================================================
+\section{Why the Primitive Two-Site Cell Fails Beyond Pure Kitaev}
+\label{sec:why-2site-fails}
+
+\begin{mentalimagebox}[Mental Image: Looking Through a Two-Site Keyhole]
+At the pure Kitaev point ($J = \Gamma = \Gamma' = 0$, $\mathbf{h} = \mathbf{0}$), every honeycomb bond carries its own conserved $\mathbb{Z}_2$ link variable $u_{\langle ij\rangle} = \pm 1$ and Lieb's flux theorem pins the ground state into a uniform zero-flux sector that fits seamlessly inside a two-site primitive cell~\cite{Kitaev2006}. Once non-integrable exchanges $(J, \Gamma, \Gamma')$ enter, however, spins want to tile the honeycomb with larger repeating patterns: alternating ferromagnetic chains (Zigzag, $4$ sites, wavevector $\mathbf{M}$), parallel ferromagnetic stripes (Stripy, $4$ sites, wavevector $\mathbf{M}$), or coplanar $120^\circ$ spirals and Kekul\'e hexagon rings ($6$ sites, wavevector $\mathbf{K}$). Forcing the mean-field Hamiltonian onto a two-site cell is like inspecting a checkerboard through a keyhole that only shows one black-and-white pair: every state that breaks primitive translation symmetry is excluded by construction, artificially inflating the apparent stability window of the two-site quantum spin liquid (QSL).
+\end{mentalimagebox}
+
+To keep mathematical conventions exact across analytical derivations, Python solvers, and benchmark tables, we adhere strictly to the federation \texttt{conventions-v3.0} contract. On the physical spin-$\tfrac{1}{2}$ Hilbert space $\mathcal{H}_{\mathrm{spin}} = (\mathbb{C}^2)^{\otimes N}$ with operators $\mathbf{S}_i = \frac{1}{2}\bm{\sigma}_i$, the generic nearest-neighbor $J\text{--}K\text{--}\Gamma\text{--}\Gamma'\text{--}\mathbf{h}$ honeycomb Hamiltonian~\cite{Rau2014,Winter2017,Trebst2022} reads
+\begin{equation}
+  \hat{H}_{\mathrm{spin}}
+  = \sum_{\langle ij\rangle_c} \mathbf{S}_i^T \Jten_c^{\mathrm{spin}} \mathbf{S}_j
+    - \sum_{i} \mathbf{h}_{\mathrm{spin}}\cdot \mathbf{S}_i,
+  \qquad
+  \Jten_z^{\mathrm{spin}} =
+  \begin{pmatrix}
+    J_{\mathrm{s}} & \Gamma_{\mathrm{s}} & \Gamma'_{\mathrm{s}} \\
+    \Gamma_{\mathrm{s}} & J_{\mathrm{s}} & \Gamma'_{\mathrm{s}} \\
+    \Gamma'_{\mathrm{s}} & \Gamma'_{\mathrm{s}} & J_{\mathrm{s}} + K_{\mathrm{s}}
+  \end{pmatrix},
+  \label{eq:H-spin-v3}
+\end{equation}
+with $\Jten_x^{\mathrm{spin}}$ and $\Jten_y^{\mathrm{spin}}$ generated by cyclic permutations of $(x,y,z)$. Inside the \texttt{kitaev-mf} numerical kernel, spins are represented in Pauli normalization $\bm{\sigma}_i = 2\mathbf{S}_i$, which maps couplings identically via the exact dictionary summarized in Table~\ref{tab:conventions-bridge}:
+\begin{equation}
+  \hat{H}_{\mathrm{Pauli}}
+  = \sum_{\langle ij\rangle_c} \bm{\sigma}_i^T \Jten_c^{\mathrm{Pauli}} \bm{\sigma}_j
+    - \sum_i \mathbf{h}_{\mathrm{Pauli}}\cdot \bm{\sigma}_i
+  \equiv \hat{H}_{\mathrm{spin}},
+  \qquad
+  \Jten_c^{\mathrm{spin}} = 4\,\Jten_c^{\mathrm{Pauli}},
+  \quad
+  \mathbf{h}_{\mathrm{spin}} = 2\,\mathbf{h}_{\mathrm{Pauli}}.
+  \label{eq:pauli-spin-bridge}
+\end{equation}
+Because $\hat{H}_{\mathrm{Pauli}}$ and $\hat{H}_{\mathrm{spin}}$ are the \emph{exact same operator} on $\mathcal{H}_{\mathrm{spin}}$, all intensive energies per site $E/N$ are numerically identical in both descriptions whenever couplings are translated by Eq.~\eqref{eq:pauli-spin-bridge}. Throughout this note, parameter sweeps are indexed in Pauli units ($K_{\mathrm{Pauli}} = -1$ corresponds to ferromagnetic Kitaev $K_{\mathrm{spin}} = -4$) alongside explicit spin-$\tfrac{1}{2}$ values in every benchmark table and figure caption.
+
+\begin{table}[htbp]
+\centering
+\renewcommand{\arraystretch}{1.24}
+\small
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}X @{}}
+\toprule
+\textbf{Quantity} & \textbf{Canonical Spin-$\tfrac{1}{2}$ (\texttt{v3.0})} & \textbf{Internal Pauli Kernel} & \textbf{Exact Conversion} \\
+\midrule
+Spin operator & $\mathbf{S}_i = \tfrac{1}{2}\bm{\sigma}_i$ & $\bm{\sigma}_i = \ii\gamma_i^a\gamma_i^0$ ($D_i=+1$) & $\mathbf{S}_i = \tfrac{1}{2}\bm{\sigma}_i$ \\
+Exchange tensor & $(J_{\mathrm{s}}, K_{\mathrm{s}}, \Gamma_{\mathrm{s}}, \Gamma'_{\mathrm{s}})$ & $(J, K, \Gamma, \Gamma')$ & $\Jten_c^{\mathrm{spin}} = 4\,\Jten_c^{\mathrm{Pauli}}$ \\
+Zeeman field & $\mathbf{h}_{\mathrm{spin}}$ & $\mathbf{h}_{\mathrm{Pauli}}$ & $\mathbf{h}_{\mathrm{spin}} = 2\,\mathbf{h}_{\mathrm{Pauli}}$ \\
+Kitaev lift & $\hat{\mathbf{S}}_i = \Lhat_i - \Rhat_i$ ($\eta = -1$) & $\hat{\bm{\sigma}}_i = 2(\Lhat_i - \Rhat_i)$ & Identical $E/N$ \\
+Bloch convention & $\gamma_{\mathbf{k},s} = \frac{1}{\sqrt{N_c}}\sum_{\mathbf{R}} \ee^{-\ii\mathbf{k}\cdot\mathbf{R}}\gamma_{\mathbf{R},s}$ & Matching $\ee^{-\ii\mathbf{k}\cdot\mathbf{R}}$ & Zero phase drift \\
+\bottomrule
+\end{tabularx}
+\caption{Exact \texttt{conventions-v3.0} bridge between spin-$\tfrac{1}{2}$ theoretical notation and the Pauli-normalized \texttt{kitaev-mf} numerical kernel.}
+\label{tab:conventions-bridge}
+\end{table}
+
+To systematically capture every commensurate magnetic and valence-bond instability predicted across the extended honeycomb phase diagram, we construct and cross-verify five translationally invariant unit cells (Table~\ref{tab:supercell-catalog}). Every enlarged cell is linked to the primitive two-site basis $(\mathbf{a}_1, \mathbf{a}_2)$ by an integer superlattice matrix $\mathbf{M} \in \mathbb{Z}^{2\times 2}$ with $\det\mathbf{M} = n_{\mathrm{sub}}/2$, folding exactly $\det\mathbf{M}$ reciprocal wavevectors $\mathbf{q}_r = \mathbf{M}^{-T}\mathbf{j}_r \bmod 1$ onto the supercell $\Gamma$ point. Embedding any converged two-site state uniformly into any enlarged cell must reproduce both the intensive Gaussian energy per site and the complete sorted Bloch spectrum across all folded wavevectors to machine precision. Direct verification at generic off-diagonal couplings $(K=-1, \Gamma=0.25, \Gamma'=-0.10, \mathbf{h}=(0.05,0.04,0.03))$ confirms exact folding parity $|\Delta E/N| \le 2.0\times 10^{-15}$ and $\max|\Delta\varepsilon| \le 2.0\times 10^{-15}$ across all four enlarged geometries.
+
+\begin{table}[htbp]
+\centering
+\renewcommand{\arraystretch}{1.24}
+\small
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{4.1cm} >{\raggedright\arraybackslash}p{0.9cm} >{\raggedright\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}X @{}}
+\toprule
+\textbf{Unit Cell} & \textbf{$n_{\mathrm{sub}}$} & \textbf{Superlattice $(\mathbf{A}_1, \mathbf{A}_2)$} & \textbf{Folded $\mathbf{q}$ Points} & \textbf{Primary Commensurate Phases Captured} \\
+\midrule
+\texttt{primitive\_2site} & $2$ & $(\mathbf{a}_1, \mathbf{a}_2)$ & $\Gamma$ & Uniform QSL, FM, N\'eel, bond-nematic QSL \\
+\texttt{rectangular\_4site} & $4$ & $(\mathbf{a}_1, 2\mathbf{a}_2 - \mathbf{a}_1)$ & $\Gamma, \mathbf{M}_2$ & Zigzag, Stripy, dimer VBS (with $\mathbf{O}_Z$ Klein twist) \\
+\texttt{supercell\_8site\_2x2} & $8$ & $(2\mathbf{a}_1, 2\mathbf{a}_2)$ & $\Gamma, \mathbf{M}_1, \mathbf{M}_2, \mathbf{M}_3$ & All three $\mathbf{M}$ domains; twist-free Klein duality \\
+\texttt{hexagonal\_6site\_sqrt3} & $6$ & $(2\mathbf{a}_1-\mathbf{a}_2, \mathbf{a}_1+\mathbf{a}_2)$ & $\Gamma, \mathbf{K}, \mathbf{K}'$ & Coplanar $120^\circ$, Kekul\'e-O / Kekul\'e-Y VBS \\
+\texttt{supercell\_18site\_3x3} & $18$ & $(3\mathbf{a}_1, 3\mathbf{a}_2)$ & $\Gamma, \mathbf{K}, \mathbf{K}'$, 6 mid-BZ & Large-cell $3\times 3$ and multi-$\mathbf{q}$ modulations \\
+\bottomrule
+\end{tabularx}
+\caption{Catalog of translationally invariant honeycomb unit cells implemented in \texttt{kitaev-mf}. All enlarged cells verify exact energy and Bloch-spectrum folding parity to $\le 2.0\times 10^{-15}$ against \texttt{primitive\_2site}.}
+\label{tab:supercell-catalog}
+\end{table}
+
+% ==============================================================================
+% SECTION 2
+% ==============================================================================
+\section{\emph{A Priori} Supercell Selection: Klein Duality, \texorpdfstring{$-\mathbb{J}\succ 0$}{-J > 0}, and Static RPA}
+\label{sec:apriori-selection}
+
+Before launching expensive multi-seed sweeps across $8$- or $18$-site supercells, three exact or linear-response diagnostics diagnose \emph{which} unit cells are required and \emph{where} competing phases must appear.
+
+\subsection{Exact Four-Sublattice Klein Duality and the \texorpdfstring{$\mathbf{O}_Z$}{OZ}-Twist Subtlety}
+\label{sec:klein-duality}
+
+On the pure Kitaev--Heisenberg manifold ($\Gamma = \Gamma' = 0$, $\mathbf{h} = \mathbf{0}$), partitioning the honeycomb into four sublattices $\mathcal{T} \in \{\mathrm{I}, \mathrm{X}, \mathrm{Y}, \mathrm{Z}\}$ and applying site-dependent $\pi$ spin rotations $\mathbf{S}_i \mapsto \mathbf{O}_{\mathcal{T}(i)}\mathbf{S}_i$ with $\mathbf{O}_{\mathrm{I}} = \Id$, $\mathbf{O}_{\mathrm{X}} = \diag(1,-1,-1)$, $\mathbf{O}_{\mathrm{Y}} = \diag(-1,1,-1)$, $\mathbf{O}_{\mathrm{Z}} = \diag(-1,-1,1)$ leaves the spin algebra invariant while mapping the microscopic Hamiltonian exactly onto a dual Kitaev--Heisenberg model~\cite{Kimchi2014,Chaloupka2015}:
+\begin{equation}
+  \hat{H}_{\mathrm{KH}}(K, J) \;\longleftrightarrow\; \hat{H}_{\mathrm{KH}}\bigl(\tilde{K}, \tilde{J}\bigr)
+  = \hat{H}_{\mathrm{KH}}(K + 2J,\, -J).
+  \label{eq:klein-map}
+\end{equation}
+In the four-Majorana representation $\gamma_i = (\gamma_i^0, \gamma_i^x, \gamma_i^y, \gamma_i^z)^T$, this local rotation acts diagonally via $Q_{\mathcal{T}(i)} = \diag(1, \mathbf{O}_{\mathcal{T}(i)}) \in \mathrm{SO}(4)$, transforming mean-field correlators as $\Umat_{ij} \mapsto Q_{\mathcal{T}(i)}\Umat_{ij}Q_{\mathcal{T}(j)}^T$, $\Vmat_i \mapsto Q_{\mathcal{T}(i)}\Vmat_i Q_{\mathcal{T}(i)}^T$, and $\bm{\lambda}_i \mapsto \mathbf{O}_{\mathcal{T}(i)}\bm{\lambda}_i$. Consequently, Klein duality pairs every phase across the Kitaev--Heisenberg circle:
+\begin{equation*}
+\begin{aligned}
+  \mathrm{FM} &\longleftrightarrow \mathrm{Stripy},
+  &\qquad
+  \text{N\'eel} &\longleftrightarrow \mathrm{Zigzag}, \\
+  \text{FM-QSL} &\longleftrightarrow \text{FM-QSL},
+  &\qquad
+  \text{AFM-QSL} &\longleftrightarrow \text{AFM-QSL},
+\end{aligned}
+\end{equation*}
+and maps the exact $\mathrm{SU}(2)$-symmetric Heisenberg points ($\phi = 0, \pi$) to two hidden-$\mathrm{SU}(2)$ points at $\phi_{\mathrm{Zigzag}} = \arctan(-2) \approx 116.565^\circ$ and $\phi_{\mathrm{Stripy}} = \pi + \arctan(-2) \approx 296.565^\circ$.
+
+\begin{pitfallbox}[Quasi-Periodic $\mathbf{O}_Z$ Twist on 4-Site Rectangular vs.\ Zero-Twist $2\times 2$ Cells]
+A four-sublattice Klein tiling has period $2\mathbf{a}_1$ and $2\mathbf{a}_2$, fitting with \emph{zero boundary twist} inside the $8$-site $2\times 2$ supercell (\texttt{supercell\_8site\_2x2}) so that Eq.~\eqref{eq:klein-map} holds to machine precision ($\le 10^{-15}$) for \emph{arbitrary} spin orientations including $[111]$ ferromagnetism. Inside the smaller $4$-site rectangular cell (\texttt{rectangular\_4site}, $\mathbf{A}_1 = \mathbf{a}_1$, $\mathbf{A}_2 = 2\mathbf{a}_2 - \mathbf{a}_1$), shifting by $\mathbf{A}_1$ permutes $\mathrm{I} \leftrightarrow \mathrm{Z}$ and $\mathrm{X} \leftrightarrow \mathrm{Y}$, introducing an $\mathbf{O}_Z$ quasi-periodic twist across the $\mathbf{A}_1$ boundary. Klein duality on \texttt{rectangular\_4site} is therefore \emph{exact} ($\le 10^{-15}$) if and only if the mean-field state is $\mathbf{O}_Z$-block-diagonal (zero $z$--$xy$ mixing, satisfied by $z$-FM, $z$-N\'eel, $z$-Stripy, $z$-Zigzag, and uniform QSL), and breaks with an $O(1)$ twist mismatch on $[111]$-tilted states unless lifted to the $2\times 2$ supercell.
+\end{pitfallbox}
+
+\subsection{Exact Polarized KKT Multiplier Law and \texorpdfstring{$-\mathbb{J} \succ 0$}{-J > 0} Gauge Stability}
+\label{sec:polarized-stability}
+
+For any uniform site-factorized polarized state ($\Umat_{ij} = \mathbf{0}$, $\Vmat_i = 4(\mathbf{m}\cdot\Lgen + \mathbf{g}\cdot\Rgen)$ in spin-$\tfrac{1}{2}$ units), summing the three nearest-neighbor exchange tensors around a site defines the coordination matrix $\mathbb{J} = \sum_{c\in\{x,y,z\}}\Jten_c$ (with eigenvalues $\{3J + K + 2\Gamma + 4\Gamma',\; 3J + K - \Gamma - 2\Gamma' \text{ (twice)}\}$). Eliminating the on-site gauge residual $\mathbf{g} = \mathbf{0}$ fixes the exact KKT Lagrange multiplier~\cite{Freitas2024}
+\begin{equation}
+  \bm{\lambda}^* = -\mathbf{h}_{\mathrm{eff}} = -\mathbf{h} + \mathbb{J}\mathbf{m},
+  \qquad
+  f(\mathbf{m}, \mathbf{g}; \bm{\lambda}^*)
+  = \frac{1}{2}\mathbf{m}^T\mathbb{J}\mathbf{m} - \mathbf{h}^T\mathbf{m}
+    - \frac{1}{2}\mathbf{g}^T\mathbb{J}\mathbf{g}.
+  \label{eq:pol-kkt-law}
+\end{equation}
+Local stability against unphysical gauge fluctuations around $\mathbf{g} = \mathbf{0}$ therefore requires the exact strict matrix inequality
+\begin{equation}
+  -\mathbb{J} \succ 0
+  \quad\Longleftrightarrow\quad
+  \max\bigl(3J + K + 2\Gamma + 4\Gamma',\; 3J + K - \Gamma - 2\Gamma'\bigr) < 0.
+  \label{eq:neg-j-posdef}
+\end{equation}
+Along the pure $K$--$\Gamma$ slice ($K_{\mathrm{Pauli}}=-1, J=\Gamma'=0$), the $[111]$ eigenvalue $-(K + 2\Gamma)$ crosses zero identically at $\Gamma_{\mathrm{Pauli}} = +0.50$ ($\Gamma_{\mathrm{spin}} = +2.0$), marking an exact analytical boundary beyond which the polarized KKT gauge curvature becomes indefinite. Note also a critical solver stability lesson uncovered in Track~F3B-02: initializing $\bm{\lambda}_i = \mathbf{h}_{\mathrm{eff},i}$ is valid \emph{only} on aligned local minima ($\bm{\sigma}_i\cdot\mathbf{h}_{\mathrm{eff},i} > 0$); applying it to anti-aligned maxima (such as a N\'eel seed inside the FM Heisenberg sector) injects a reversed dual field that drives iterates into an unphysical $D_i = -1$ runaway saddle ($\max|g_i| \ge 2$).
+
+\subsection{Momentum-Resolved Static RPA \texorpdfstring{$\chi_{\mathrm{MF}}(\mathbf{q})$}{chi\_MF(q)} and What It Cannot See}
+\label{sec:rpa-selection}
+
+To detect continuous (second-order) instabilities of the uniform two-site QSL toward arbitrary wavevector $\mathbf{q}$ without pre-guessing a supercell, we linearize the self-consistency map around the converged two-site QSL state $\Omega^{(0)}(\mathbf{k})$. Perturbing the mean-field generators at wavevector $\mathbf{q}$ defines the bare static particle--hole bubble $\chi_0(\mathbf{q})$ via the exact Kubo--Lehmann sum over occupied ($E_n < 0$) and empty ($E_m > 0$) Bloch bands, and yields the symmetric fluctuation Hessian
+\begin{equation}
+  H_{\mathrm{fluct}}(\mathbf{q}) = \Id + \mathcal{V}(\mathbf{q})\,\chi_0(\mathbf{q}),
+  \label{eq:rpa-hessian}
+\end{equation}
+where $\mathcal{V}(\mathbf{q})$ is the Fourier-transformed exchange interaction kernel. Splitting $\mathcal{V}(\mathbf{q})$ into the \textbf{spin-only (Hartree) channel} ($6\times 6$ over sublattice spins $\mathbf{S}_A, \mathbf{S}_B$) versus the \textbf{full Hartree+Fock channel} (retaining bond-operator fluctuations $\delta\Umat_{ij}$) cleanly separates magnetic instabilities from valence-bond instabilities. Scanning $\lambda_{\min}(H_{\mathrm{fluct}}(\mathbf{q}))$ over the primitive Brillouin zone directly maps the softest wavevector $\mathbf{q}^* = \arg\min_{\mathbf{q}}\lambda_{\min}(H_{\mathrm{fluct}}(\mathbf{q}))$ onto the required minimal supercell:
+\begin{equation*}
+  \mathbf{q}^* = \Gamma \;\Rightarrow\; \text{2-site},
+  \qquad
+  \mathbf{q}^* = \mathbf{M} \;\Rightarrow\; \text{4-site / }2\times 2,
+  \qquad
+  \mathbf{q}^* = \mathbf{K} \;\Rightarrow\; \text{6-site }\sqrt{3}\times\sqrt{3}\text{ / }3\times 3.
+\end{equation*}
+Crucially, however, $H_{\mathrm{fluct}}(\mathbf{q})$ is a \emph{local second-derivative diagnostic} around the QSL saddle. As our systematic multi-cell sweeps in Section~\ref{sec:cut-b} prove quantitatively, \textbf{strongly first-order level crossings} (between QSL and $[111]$ FM on Slice~B1, 4-site Zigzag on Slice~B2, and polarized FM on Slice~B3) routinely preempt $\lambda_{\min}(H_{\mathrm{fluct}}(\mathbf{q}^*)) = 0$ while the local QSL Hessian remains strictly positive definite! Multi-basin seeding across enlarged cells is therefore an indispensable partner to static RPA.
+
+% ==============================================================================
+% SECTION 3
+% ==============================================================================
+\section{The Positive-Weight Gutzwiller Gate: Zero-Weight Ghosts and Leakage-Asymmetry Reversals}
+\label{sec:projection-gate}
+
+\begin{mentalimagebox}[Mental Image: Two Fatal Illusions of Unprojected $\eta = -1$ Mean-Field Theory]
+Unprojected four-Majorana sc-MFT optimizes energy in the enlarged $4^N$-dimensional Fock space while enforcing only the \emph{expectation value} $\langle\hat{\mathbf{R}}_i\rangle = \mathbf{0}$ rather than the exact local parity constraint $D_i = \gamma_i^x\gamma_i^y\gamma_i^z\gamma_i^0 = +1$~\cite{Kitaev2006,Fu2018,Saheli2024}. Comparing unprojected energies across different phases creates two systematic illusions:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Ghost States ($w \equiv 0$):} A Gaussian state can satisfy $\langle\hat{\mathbf{R}}_i\rangle = \mathbf{0}$ to $10^{-16}$ and achieve a spectacularly low unprojected energy while carrying the \emph{wrong total parity} $\prod_{i\in C} D_i = -1$ on a decoupled dimer or plaquette cluster $C$, making its physical projection $P_G\ket{\Phi} \equiv 0$ literally the zero vector!
+  \item \textbf{Leakage Asymmetry:} Factorized magnetic states (FM, N\'eel, Stripy, Zigzag) sit 100\% inside the physical subspace ($w = \langle\Phi|P_G|\Phi\rangle = 1$, zero leakage), so projection leaves their energy unchanged ($E_{\mathrm{PAV}} \equiv E_{\mathrm{MF}}$). Entangled QSLs carry $\sim 50\%$ unphysical local occupancy ($w \sim 10^{-3}\text{--}10^{-2}$), paying a large unprojected energy penalty on non-Kitaev terms that vanishes once $P_G$ removes the unphysical doublets---dropping $E_{\mathrm{PAV}}^{\mathrm{QSL}}$ by $-0.15$ to $-0.66/\text{site}$!
+\end{enumerate}
+\end{mentalimagebox}
+
+On any $N$-site periodic spin cluster, let $P_G = \prod_{i=1}^N \frac{1 + D_i}{2}$ denote the exact Gutzwiller projector onto the physical spin Hilbert space ($D_i = +1$ on every site). Given a pure Gaussian mean-field state $\ket{\Phi(\Omega)}$ with real skew-symmetric covariance matrix $\Omega \in \RR^{4N\times 4N}$ ($\Omega^2 = -\Id$), its physical weight $w(\Omega) = \langle\Phi(\Omega)|P_G|\Phi(\Omega)\rangle$ and exact Gutzwiller-projected energy per site
+\begin{equation}
+  E_{\mathrm{PAV}}(\Omega)
+  = \frac{1}{N}\,\frac{\bra{\Phi(\Omega)}P_G \hat{H}_{\mathrm{spin}} P_G\ket{\Phi(\Omega)}}{\bra{\Phi(\Omega)}P_G\ket{\Phi(\Omega)}}
+  \label{eq:pav-energy}
+\end{equation}
+are evaluated deterministically without Monte Carlo sampling error on $N=6, 8, 12$ clusters via exact $N\times N$ Thouless--Pfaffian expansion over the $2^N$ physical spin configurations~\cite{Wimmer2012} (using spin-aligned reference bitstrings to guarantee non-singular Thouless charts even for $x$-aligned Stripy/Zigzag product states). Varying $\Omega$ directly on the projected energy yields the variation-after-projection bound $E_{\mathrm{VAP}}$, which obeys the exact deterministic variational sandwich
+\begin{equation}
+  E_{\mathrm{ED}} \;\le\; E_{\mathrm{VAP}} \;\le\; E_{\mathrm{PAV}},
+  \qquad
+  w(\Omega) > 10^{-14},
+  \qquad
+  \max_{i,a}|g_i^a| \le 10^{-10}.
+  \label{eq:variational-sandwich}
+\end{equation}
+Every candidate phase retained for physical ranking under \texttt{HC-04} must clear all three inequalities of the \textbf{\#27 Positive-Weight Projection Gate}~\eqref{eq:variational-sandwich}.
+
+\begin{derivationbox}[Exact Classification of Decoupled Ghost Dimers ($2$-Site) and Ghost Plaquettes ($6$-Site)]
+Our multi-cell sweeps expose two distinct families of decoupled valence-bond states that converge cleanly to machine-precision KKT feasibility ($\max|g_i| \le 10^{-14}$) yet split sharply under $P_G$:
+\begin{itemize}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{Two-Site Isolated Dimers ($\|\Umat_z\|_F = 2$, $\|\Umat_x\|_F = \|\Umat_y\|_F = 0$):} On a single decoupled bond $b = \langle 1,2\rangle$, the $4\times 4$ bond block $\Umat_b$ is orthogonal ($\Umat_b\Umat_b^T = \Id_4$) and satisfies $D_1 D_2\ket{\Phi_b} = (\det\Umat_b)\ket{\Phi_b}$. Whenever $\det\Umat_b = +1$ (e.g.\ AFM Heisenberg $\phi=0^\circ$, hidden-$\mathrm{SU}(2)$ Zigzag $\phi=116.6^\circ$, and $K$--$\Gamma$ at $\Gamma \ge +0.45$), the dimer carries exact weight $w_{\mathrm{dimer}} = \frac{1}{2}$ and matches the exact $2$-site spin bond ground state to $10^{-15}$ (e.g.\ $E/2 = -1.000000$ at $\Gamma=0.50$, $-1.100000$ at $\Gamma=0.60$, $-1.013217$ at $\Gamma=0.50, \Gamma'=-0.10$). Conversely, on the ferromagnetic Kitaev--Heisenberg sector ($\phi \in [160^\circ, 230^\circ]$) and its Klein-dual Stripy sector ($\phi \in [290^\circ, 300^\circ]$), unprojected $\eta=-1$ sc-MFT spontaneously converges to $\Umat_b = \diag(+1,-1,-1,-1)$ with $\det\Umat_b = -1$, forcing $D_1 D_2 = -1$ and $w_{\mathrm{dimer}} \equiv 0$ (\texttt{dimer\_ghost\_w0}).
+  \item \textbf{Six-Site Decoupled Kekul\'e-O Ghost Plaquette ($\Gamma \ge +0.45$):} Initializing a true $C_3$-preserving Kekul\'e-O ring seed on the $6$-site $\sqrt{3}\times\sqrt{3}$ cell at $K=-1, \Gamma \ge +0.45$ spontaneously drives all three inter-hexagon bonds to zero ($\|\Umat_{\mathrm{inter}}\|_F = 0$, $\|\Umat_{\mathrm{ring}}\|_F \approx 1.35$, within-bond-type anisotropy $1.500$) with KKT residual $\max|g_i| \le 1.4\times 10^{-14}$ and an apparent condensation energy of $-0.041$ to $-0.073/\text{site}$ below the uniform $2$-site QSL ($E_{\mathrm{MF}} = -0.893554$ at $\Gamma=0.45$ and $-0.977778$ vs.\ $-0.905268$ at $\Gamma=0.60$; $-0.900419$ at $\Gamma=0.45$ and $-1.012524$ vs.\ $-0.949285$ at $\Gamma=0.65, \Gamma'=-0.10$). Evaluating the exact $24\times 24$ Pfaffian physical weight of the decoupled $6$-site hexagon reveals $w_{\mathrm{hex}} \le 1.1\times 10^{-16} \equiv 0$ (\texttt{plaquette\_ghost\_w0})! Without the \#27 positive-weight gate, unprojected $6$-site sc-MFT would hallucinate a spurious Kekul\'e-O plaquette crystal driven purely by an odd-parity ($\prod_{i=1}^6 D_i = -1$) unphysical Majorana sector.
+\end{itemize}
+\end{derivationbox}
+
+% ==============================================================================
+% SECTION 4
+% ==============================================================================
+\section{Cut~A: The Kitaev--Heisenberg Circle Across Multi-Cell sc-MFT and Exact \texorpdfstring{$N=8, 12$}{N=8, 12} Projection}
+\label{sec:cut-a}
+
+We parametrize the Kitaev--Heisenberg circle by $J_{\mathrm{Pauli}} = \cos\phi$ and $K_{\mathrm{Pauli}} = \sin\phi$ ($\Gamma = \Gamma' = 0$, $\mathbf{h} = \mathbf{0}$) across $40$ angles including the four exact analytical anchors $\phi \in \{116.565^\circ, 135^\circ, 296.565^\circ, 315^\circ\}$, solving multi-seed KKT sc-MFT simultaneously on the $2$-site primitive ($10\times 10$ $\mathbf{k}$-grid), $4$-site rectangular ($6\times 6$), and $8$-site $2\times 2$ ($5\times 5$) unit cells, followed by exact $N=8$ ($2\times 2$) and $N=12$ ($2\times 3$) spin-ED and Gutzwiller PAV/VAP audits at $12$ representative circle points (Figure~\ref{fig:cut-a-kh} and Table~\ref{tab:cut-a-summary}).
+
+\input{figures/fig01_kh_circle_multicell}
+
+Four quantitative findings emerge directly from Cut~A:
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{Machine-Precision Klein Duality Across All $40$ Angles:} On both \texttt{rectangular\_4site} (over $\mathbf{O}_Z$-block-diagonal branches) and \texttt{supercell\_8site\_2x2} (over unrestricted branches), the energy residual $|E(K,J) - E(K+2J,-J)|$ never exceeds $6.66\times 10^{-16}$ across the entire circle, and the $2\times 2$ Bloch-spectrum residual never exceeds $1.11\times 10^{-15}$ (far tighter than the \texttt{HC-04} $10^{-12}$ threshold). Exact $N=8$ periodic spin-ED obeys the same duality to $\le 10^{-12}$.
+  \item \textbf{Failure of the 2-Site Cell and Spontaneous $w=0$ Ghost Dimers:} The primitive $2$-site cell completely misses the Zigzag dome ($\phi \in [110^\circ, 130^\circ]$) and its Klein-dual Stripy dome ($\phi \in [290^\circ, 310^\circ]$), where $4$-site and $2\times 2$ cells lower the unprojected energy by $-0.116/\text{site}$ at the hidden-$\mathrm{SU}(2)$ points ($-0.670820$ vs.\ $-0.554938$). Across $10$ angles in the FM and Stripy sectors ($\phi \in [160^\circ, 230^\circ] \cup [290^\circ, 300^\circ]$), unprojected $\eta=-1$ sc-MFT spontaneously produces zero-weight ghost dimers (\texttt{dimer\_ghost\_w0}) that tie FM/Stripy energy; filtering $w > 10^{-14}$ restores clean FM and Stripy winners. Right at the classical phase boundaries $\phi = 135^\circ$ (FM/Zigzag) and $\phi = 315^\circ$ (N\'eel/Stripy), the $4$-site rectangular cell also reveals a $C_3$-breaking bond-nematic QSL (\texttt{nematic\_qsl}, $E = -0.747892$ vs.\ $-0.707107$, $\|\Umat_z\|_F = 1.678$ vs.\ $\|\Umat_{x,y}\|_F = 0.660$).
+  \item \textbf{Exact Hidden-$\mathrm{SU}(2)$ Stripy Certification on $N=8$ and $N=12$:} At $\phi = 296.565^\circ$, the $4$-site Stripy state achieves $E_{\mathrm{PAV}} = E_{\mathrm{VAP}} = E_{\mathrm{ED}} = -0.670820$ identically on both $N=8$ and $N=12$ ($w = 1$), cleanly beating the projected $2$-site QSL ($E_{\mathrm{PAV}}^{\mathrm{QSL}} = 0.0000$ on $N=8$ and $-0.0071$ on $N=12$).
+  \item \textbf{Universal Projection Sandwich and $16/24$ Reversals:} Across all $24/24$ finite-cluster runs ($12$ angles $\times$ $\{N=8, N=12\}$), the strict sandwich $E_{\mathrm{ED}} \le E_{\mathrm{VAP}} \le E_{\mathrm{PAV}}$ holds with $\max|g_i| \le 7.63\times 10^{-11}$, while $7$ zero-weight branches are automatically rejected. On the FM flanks ($\phi = 150^\circ, 225^\circ$), unprojected $\eta=-1$ \texttt{qsl\_fm} ($-1.0648$ / $-1.4391$ on $N=8$) falsely beats FM, whereas exact $P_G$ projection penalizes the FM-sector QSL sharply ($E_{\mathrm{PAV}}^{\mathrm{QSL}} = -0.2450$ / $-0.5977$) and restores FM ($-1.0490$ / $-1.4142$). Conversely, on finite AFM clusters ($\phi = 0^\circ, 30^\circ, 116.6^\circ, 330^\circ$), projecting the singlet-paired \texttt{bloch\_2site\_qsl\_afm} captures strong resonating-valence-bond (RVB) fluctuations ($-2.2038$ vs.\ classical N\'eel $-1.5000$ at $\phi=0^\circ$ on $N=12$, within $4.6\%$ of ED $-2.3103$).
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\renewcommand{\arraystretch}{1.20}
+\small
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{1.2cm} >{\raggedright\arraybackslash}p{1.65cm} >{\raggedleft\arraybackslash}p{1.45cm} >{\raggedleft\arraybackslash}p{1.45cm} >{\raggedleft\arraybackslash}p{1.45cm} >{\raggedleft\arraybackslash}p{1.45cm} >{\raggedright\arraybackslash}p{2.65cm} >{\raggedright\arraybackslash}X @{}}
+\toprule
+\textbf{$\phi$} & \textbf{Sector} & \textbf{$E_{\mathrm{ED}}^{(12)}$} & \textbf{$E_{\mathrm{unproj}}^{(12)}$} & \textbf{$E_{\mathrm{PAV}}^{(12)}$} & \textbf{$E_{\mathrm{VAP}}^{(12)}$} & \textbf{Unproj.\ $\to$ Proj.} & \textbf{Mechanism} \\
+\midrule
+$0.0^\circ$ & AFM Heis. & $-2.3103$ & $-1.5000$ & $-2.2038$ & $-2.2038$ & VBS $\to$ QSL & RVB $P_G$ gain \\
+$90.0^\circ$ & AFM Kit. & $-0.8167$ & $-0.8167$ & $-0.8167$ & $-0.8167$ & QSL $\to$ QSL & Exact ($0$ gap) \\
+$116.6^\circ$ & Zigzag$^*$ & $-0.9882$ & $-0.6708$ & $-0.9535$ & $-0.9535$ & Zigzag $\to$ QSL & Klein dual of $0^\circ$ \\
+$150.0^\circ$ & FM flank & $-1.1358$ & $-1.0978$ & $-1.0490$ & $-1.0490$ & QSL $\to$ FM & $P_G$ cures $\eta=-1$ \\
+$180.0^\circ$ & FM Heis. & $-1.5000$ & $-1.5000$ & $-1.5000$ & $-1.5000$ & VBS $\to$ FM & Exact FM ($w=1$) \\
+$225.0^\circ$ & FM flank & $-1.4800$ & $-1.4142$ & $-1.4142$ & $-1.4142$ & Ghost $\to$ FM & $3$ ghosts rejected \\
+$270.0^\circ$ & FM Kit. & $-0.8167$ & $-0.8167$ & $-0.8167$ & $-0.8167$ & QSL $\to$ QSL & Exact ($0$ gap) \\
+$296.6^\circ$ & Stripy$^*$ & $-0.6708$ & $-0.6708$ & $-0.6708$ & $-0.6708$ & QSL $\to$ Stripy & Exact Stripy ($w=1$) \\
+\bottomrule
+\end{tabularx}
+\caption{Selected Cut~A exact $N=12$ ($2\times 3$ torus) benchmarks from the dataset \texttt{hc04\_cut\_a\_kh\_projection\_ed\_n8\_n12.dat} (Pauli units; asterisks mark hidden-$\mathrm{SU}(2)$ Klein-dual points). Every row obeys $E_{\mathrm{ED}} \le E_{\mathrm{VAP}} \le E_{\mathrm{PAV}}$ with $w > 10^{-14}$.}
+\label{tab:cut-a-summary}
+\end{table}
+
+% ==============================================================================
+% SECTION 5
+% ==============================================================================
+\section{Cut~B: Extended \texorpdfstring{$K\text{--}\Gamma\text{--}\Gamma'\text{--}\mathbf{h}(\theta,\varphi)$}{K-Gamma-Gamma'-h} Slices}
+\label{sec:cut-b}
+
+Moving off the Kitaev--Heisenberg manifold breaks the uniform Klein duality~\eqref{eq:klein-map} and activates anisotropic bond-dependent off-diagonal exchange ($\Gamma, \Gamma'$) and Zeeman fields~\cite{Rau2014,Gohlke2018,Catuneanu2018,Wang2019,Gordon2019}. We investigate three canonical slices spanning $2$-, $4$-, $6$-, and $18$-site supercells audited against static RPA and exact $N=6, 8, 12$ projection.
+
+\subsection{Slice~B1: Pure \texorpdfstring{$K = -1$}{K=-1}, \texorpdfstring{$\Gamma \in [-0.60, +0.60]$}{Gamma in [-0.60, +0.60]}, \texorpdfstring{$\Gamma' = 0$}{Gamma'=0}}
+\label{sec:slice-b1}
+
+Figure~\ref{fig:slice-b1} displays the stability eigenvalues and multi-cell energetics across the $K$--$\Gamma$ line. Three regimes divide the slice cleanly:
+\begin{itemize}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{Negative $\Gamma$ ($\Gamma \in [-0.60, -0.35]$) — First-Order FM Preemption and Enlarged 6-Site Projected Gain:} Static RPA around the $2$-site QSL signals a $K$-point ($6$-site / $120^\circ$) instability crossing zero just below $\Gamma = -0.40$ ($\lambda_{\min}^{\mathrm{spin}} = -0.00357$, $\lambda_{\min}^{\mathrm{full}} = -0.00489$ at $\Gamma = -0.40$). Already at $\Gamma = -0.35$, however, the uniform $[111]$ ferromagnetic branch ($E = -0.850000$) drops below the unprojected $2$-site QSL ($-0.843447$) via a first-order crossing while RPA remains strictly positive ($\lambda_{\min} = +0.07581$). Under exact Gutzwiller projection on the $N=6$ ($\sqrt{3}\times\sqrt{3}$) cluster---the minimal cluster commensurate with $\mathbf{q}^* = \mathbf{K}$---enlarged $6$-site projected states strictly beat the projected $2$-site QSL throughout the RPA-softened window ($-1.3554$ vs.\ $-1.3364$ at $\Gamma=-0.40$; $-1.5183$ vs.\ $-1.5064$ at $\Gamma=-0.50$; $-1.6780$ vs.\ $-1.6713$ at $\Gamma=-0.60$), while crushing classical FM ($-0.90, -1.00, -1.10$) by more than $-0.45/\text{site}$ on both $N=6$ and $N=8$ (direct confirmation of \texttt{HC-04} support criterion~5!).
+  \item \textbf{Intermediate QSL Window ($\Gamma \in [-0.30, +0.40]$):} Both static RPA eigenvalues remain strictly positive and $-\mathbb{J} \succ 0$ holds throughout; the uniform QSL is the physical unprojected winner on $2$-, $4$-, and $6$-site cells.
+  \item \textbf{Positive $\Gamma \ge +0.45$ — Exact $-\mathbb{J}\succ 0$ Breakdown, Physical Dimers, and Rejected 6-Site Ghosts:} At $\Gamma = +0.50$, the polarized gauge curvature $\lambda_{\min}(-\mathbb{J}) = -(K + 2\Gamma)$ hits $0.00000$ identically and turns negative for $\Gamma > 0.50$ ($-0.40$ at $0.55$, $-0.80$ at $0.60$). Concurrently, full Hartree--Fock RPA goes strongly negative ($\lambda_{\min}^{\mathrm{full}} = -0.233$ at $0.55$, $-0.702$ at $0.60$). On the $4$-site and $6$-site cells, unprojected sc-MFT finds both the exact physical $2$-site spin-bond dimer VBS ($w_{\mathrm{dimer}} = 0.500$, $E = -0.950, -1.000, -1.100$ at $\Gamma = 0.45, 0.50, 0.60$) and the decoupled $6$-site Kekul\'e-O ghost plaquette ($E = -0.894, -0.921, -0.949, -0.978$ for $\Gamma \in [0.45, 0.60]$, $w_{\mathrm{hex}} \le 10^{-16}$, automatically rejected by the \#27 gate). On $N=6$ and $N=8$, exact Gutzwiller projection of the entangled $\Gamma$-QSL reaches $-1.3660$ ($N=6$, within $0.6\%$ of ED $-1.3747$) and $-1.2989$ ($N=8$) at $\Gamma = +0.60$, strictly lower than both the unprojected QSL and the isolated physical dimer VBS ($-1.100$).
+\end{itemize}
+
+\input{figures/fig02_k_gamma_b1_slice}
+
+\subsection{Slice~B2: \texorpdfstring{$\alpha$-$\mathrm{RuCl}_3$}{alpha-RuCl3}-Inspired Ray (\texorpdfstring{$K=-1$}{K=-1}, \texorpdfstring{$\Gamma'=-0.10$}{Gamma'=-0.10}, \texorpdfstring{$\Gamma \in [0, +0.65]$}{Gamma in [0, +0.65]})}
+\label{sec:slice-b2}
+
+Adding weak negative trigonal exchange $\Gamma'_{\mathrm{Pauli}} = -0.10$ ($\Gamma'_{\mathrm{spin}} = -0.40$) is known from exact diagonalization and DMRG studies to stabilize Zigzag magnetic order competing directly against a proximate Kitaev--$\Gamma$ spin liquid~\cite{Rau2014,Catuneanu2018,Gohlke2018,Gordon2019}. Figure~\ref{fig:slice-b2} exposes the dramatic interplay between RPA unit-cell selection, unprojected branch competition, and exact Gutzwiller projection along this ray:
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{Dual-Channel RPA Pre-Diagnostics:} The spin-only RPA identifies $\mathbf{q}^* = \mathbf{M}$ (4-site Zigzag) as the leading magnetic channel across the entire interval $\Gamma \in [0.10, 0.65]$, crossing zero near $\Gamma \approx 0.54$ ($\lambda_{\min}^{\mathrm{spin}} = +0.0633$ at $0.50$, $-0.0144$ at $0.55$, $-0.1696$ at $0.65$). Meanwhile, the full Hartree--Fock RPA detects $\mathbf{q}^* = \mathbf{K}$ bond softening even earlier ($\lambda_{\min}^{\mathrm{full}} = -0.0208$ at $\Gamma = 0.45$, $-0.5761$ at $\Gamma = 0.65$).
+  \item \textbf{First-Order Zigzag Preemption and 6-Site Ghost Rejection:} Inside unprojected $4$-site sc-MFT, tilted $a\text{--}c$-plane Zigzag order (\texttt{zigzag\_ac}) crosses below the $2$-site QSL first-order at $\Gamma = 0.40$ ($-0.8589$ vs.\ $-0.8408$)---well ahead of the local $M$-point RPA zero at $\Gamma \approx 0.54$. For $\Gamma \ge 0.50$, isolated physical $z$-bond dimers ($w = 0.5$, $-1.0132$ to $-1.1620$) drop below Zigzag at the unprojected level, while right at the full-RPA onset $\Gamma \ge 0.45$ the decoupled $6$-site Kekul\'e-O hexagon ($-0.9004$ at $\Gamma=0.45$, $-0.9558$ at $\Gamma=0.55$, $-1.0125$ at $\Gamma=0.65$) again yields $w_{\mathrm{hex}} \le 10^{-16}$ and is cleanly rejected.
+  \item \textbf{Landmark Leakage-Asymmetry Projection Reversal ($N=8$ and $N=12$):} Applying exact $P_G$ projection on both $N=8$ ($2\times 2$) and $N=12$ ($2\times 3$) clusters flips the unprojected Zigzag verdict completely. Because factorized Zigzag has zero gauge leakage ($w = 1$), its projected energy remains pinned at $E_{\mathrm{PAV}}^{\mathrm{ZZ}} = E_{\mathrm{MF}}^{\mathrm{ZZ}}$ ($-0.9774$ at $\Gamma=0.55$, $-1.0604$ at $\Gamma=0.65$). By contrast, removing the $\sim 50\%$ unphysical local occupancy of the entangled $\Gamma$-QSL drops its energy by $-0.54$ to $-0.66/\text{site}$: at $\Gamma=0.55$, $E_{\mathrm{VAP}}^{\mathrm{QSL}} = -1.4711$ ($N=8$, vs.\ ED $-1.5961$) and $-1.4163$ ($N=12$, vs.\ ED $-1.4981$); at $\Gamma=0.65$, $E_{\mathrm{VAP}}^{\mathrm{QSL}} = -1.6089$ ($N=8$) and $-1.5561$ ($N=12$, within $4.7\%$ of ED $-1.6323$). Thus, evaluating Zigzag vs.\ QSL phase boundaries accurately in the $K$--$\Gamma$--$\Gamma'$ model requires projecting \emph{entangled} magnetic/hybridized states (rather than comparing unprojected energies or factorized product magnets against projected QSLs)~\cite{Wang2019}.
+\end{enumerate}
+
+\input{figures/fig03_rucl3_b2_ray}
+
+\subsection{Slice~B3: Directional Magnetic-Field Sweeps (\texorpdfstring{$\mathbf{h} \parallel [111], [110], [001]$}{h || [111], [110], [001]})}
+\label{sec:slice-b3}
+
+Finally, we sweep magnetic fields $h_{\mathrm{Pauli}} \in [0, 0.60]$ ($h_{\mathrm{spin}} \in [0, 1.20]$) along the out-of-plane $[111]$ ($c^*$), in-plane $[110]$, and cubic $[001]$ axes for both pure ferromagnetic Kitaev ($K=-1$) and the $\alpha$-$\mathrm{RuCl}_3$-inspired point ($K=-1, \Gamma=0.30, \Gamma'=-0.10$), auditing $48$ $N=8$ points and $30$ $N=12$ points (Figure~\ref{fig:slice-b3}). Notice that along $[110]$ and $[001]$, the Zeeman field breaks $C_3$ rotation symmetry explicitly without enlarging the unit cell; our within-bond-type order classifier keeps the field-polarized entangled QSL properly distinguished from translation-breaking Kekul\'e order.
+
+\input{figures/fig04_field_angles_b3}
+
+Key quantitative results across all $48$ field-angle rows:
+\begin{itemize}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{Unconditional KKT Gauge Stability and Sandwich Validity:} Polarized gauge stability $-\mathbb{J}\succ 0$ holds at every point, KKT residuals satisfy $\max|g_i| \le 9.99\times 10^{-11}$ on every admissible branch, and $48/48$ ($N=8$) plus $30/30$ ($N=12$) exact variational sandwiches $E_{\mathrm{ED}} \le E_{\mathrm{VAP}} \le E_{\mathrm{PAV}}$ pass with zero violations.
+  \item \textbf{Pure Kitaev ($K=-1$): First-Order Preemption and $+30\text{--}40\%$ Shift in $h_c$:} Unprojected $2$-site sc-MFT jumps first-order from QSL to polarized FM near $h_c^{\mathrm{MF}} \approx 0.332$ along all three directions, even though static RPA around the $2$-site QSL stays strongly positive ($\lambda_{\min} = +0.445$ along $[111]$, $+0.453$ along $[110]$, $+0.502$ along $[001]$ at $h=0.38$). Under exact $P_G$ projection at $h=0.38$, the projected QSL beats polarized FM ($-0.8800$) across \emph{all three directions} on both $N=8$ and $N=12$ ($E_{\mathrm{VAP}}^{(12)} = -1.0043$ along $[111]$, $-0.9849$ along $[110]$, $-1.0020$ along $[001]$, within $3.4\text{--}5.7\%$ of exact ED), shifting the polarization threshold upward into $h_c^{\mathrm{proj}} \approx 0.45\text{--}0.50$ (and up to $h=0.50$ on $N=8$ along $[110]$)---consistent with exact diagonalization and DMRG field scales~\cite{Liang2018,Hickey2019,Yilmaz2022}.
+  \item \textbf{$\alpha$-$\mathrm{RuCl}_3$ Ray ($K=-1, \Gamma=0.30, \Gamma'=-0.10$): Hard $[111]$ vs.\ Easy In-Plane $[110]/[001]$ Anisotropy:} Positive off-diagonal $\Gamma = +0.30$ raises the $[111]$ polarized energy penalty by $+\frac{1}{2}(2\Gamma + 4\Gamma') = +0.10/\text{site}$ relative to the easy plane. Consequently, $[111]$ remains in the projected QSL phase up to the highest tested field $h=0.60$ ($E_{\mathrm{VAP}}^{(8)} = -1.1794$ vs.\ polarized FM $-1.0000$), whereas along $[001]$ polarized FM already overtakes $N=12$ PAV at $h=0.38$ ($-0.8991$) and $N=8$ VAP at $h=0.50$ ($-1.0157$). Along $[110]$, static RPA actually crosses zero at $h=0.38$ ($\lambda_{\min} = -0.0219$), signaling a soft field-induced canted/noncollinear instability where VAP tracks exact ED closely ($-1.2211$ vs.\ $-1.3356$ at $h=0.50$; $-1.2399$ vs.\ $-1.3840$ at $h=0.60$).
+\end{itemize}
+
+% ==============================================================================
+% SECTION 6
+% ==============================================================================
+\section{Synthesis and \texttt{HC-04} Verification Ledger}
+\label{sec:hc04-ledger}
+
+Table~\ref{tab:hc04-audit} consolidates every deterministic benchmark outcome against the \texttt{HC-04} v1.0 thresholds ratified on 2026-12-02, separating proved algebraic invariants, linear-response checks, and empirical finite-cluster observations honestly. In strict compliance with \texttt{HC-04} refutation rule~4, every parameter regime where a first-order transition preempts the local $2$-site RPA zero ($\Gamma = -0.35$ on Slice~B1, $\Gamma = +0.40$ on Slice~B2, and $h = 0.38$ on Slice~B3) is explicitly logged in \texttt{LOG\_DISCOVERY\_AND\_PIVOTS.md}, and \texttt{HC-04} remains at \texttt{status: active} pending independent cross-vendor W5 Red-Team audit.
+
+\begin{table}[htbp]
+\centering
+\renewcommand{\arraystretch}{1.24}
+\small
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X @{}}
+\toprule
+\textbf{\texttt{HC-04} Criterion} & \textbf{PI Threshold} & \textbf{Observed Wave-3 Result} & \textbf{Epistemic Status} \\
+\midrule
+Multi-cell folding ($4,6,8,18$-site) & $\le 10^{-12}$ & $\le 2.0\times 10^{-15}$ (energy \& spectrum) & Exact algebraic check \\
+4-sublattice Klein duality (Cut~A) & $\le 10^{-12}$ & $\le 6.66\times 10^{-16}$ across $40$ angles ($4$-site $\mathbf{O}_Z$, $2\times 2$, $N=8$ ED) & Exact theorem verified \\
+Polarized KKT \& $-\mathbb{J}\succ 0$ & $\le 10^{-12}$ & Exact zero at $\Gamma=+0.50$; KKT $\le 10^{-12}$ inside window & Exact theorem verified \\
+Static RPA FD \& symmetry checks & $\Gamma\le 10^{-5}$, $M\le 10^{-10}$, $C_3\le 10^{-12}$ & Passed in F3B-01; $K$/$M$ softening verified on B1/B2/B3 & Linear response (caveat: 1st-order preemption logged) \\
+\#27 Positive-weight projection gate & $w>10^{-14}$, $|g|\le 10^{-10}$, $E_{\mathrm{ED}}\le E_{\mathrm{VAP}}\le E_{\mathrm{PAV}}$ & $100\%$ sandwiches valid ($24/24$ Cut~A, $48/48$ $N=8$ \& $30/30$ $N=12$ Cut~B3); $2$-site \& $6$-site $w=0$ ghosts rejected & Exact finite-cluster bound ($N=6,8,12$) \\
+Enlarged-cell projected gain & Lower $E_{\mathrm{PAV}}$ where RPA softens & $6$-site beats $2$-site QSL on $N=6$ at $\Gamma\in\{-0.4,-0.5,-0.6\}$; Stripy matches ED at $296.6^\circ$ & Verified ($N=6,8,12$); thermodynamic VMC open \\
+\bottomrule
+\end{tabularx}
+\caption{Summary verification ledger for Hypothesis Contract \texttt{HC-04} v1.0 across all five Wave-3 ACID datasets (\texttt{conventions-v3.0}, \texttt{git\_dirty: false}). Status remains \texttt{active} awaiting independent W5 Red-Team audit.}
+\label{tab:hc04-audit}
+\end{table}
+
+\begin{blackboardbox}[Takeaway Workflow for Future Extended-Kitaev Phase Diagrams]
+Any future multi-cell sc-MFT study of extended honeycomb magnets should follow the four-step pipeline established here: (1)~run the inexpensive $2$-site QSL solver together with $-\mathbb{J}\succ 0$ and momentum-resolved static RPA $\chi_{\mathrm{MF}}(\mathbf{q})$ to identify commensurate wavevectors $\mathbf{q}^* \in \{\Gamma, \mathbf{M}, \mathbf{K}\}$ \emph{a priori}; (2)~always pair RPA with multi-basin seeds across $4$-site ($2\times 2$) and $6$-site ($\sqrt{3}\times\sqrt{3}$) supercells so first-order transitions invisible to the local Hessian are never missed; (3)~apply the \#27 positive-weight parity gate ($w > 10^{-14}$) immediately to eliminate both $2$-site FM/Stripy ghost dimers and $6$-site Kekul\'e-O ghost plaquettes; and (4)~rank competing entangled QSL and magnetically ordered phases strictly by Gutzwiller-projected PAV/VAP variational energies ($N=6,8,12$ exact or large-$L$ Pfaffian VMC with $\mathrm{BC}_a$ confidence intervals) rather than unprojected $\eta = -1$ mean-field energies.
+\end{blackboardbox}
+
+\clearpage
+\bibliographystyle{unsrt}
+\bibliography{refs_phase_diagrams}
+
+\end{document}

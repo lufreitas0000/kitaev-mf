@@ -80,7 +80,13 @@ learning_log:
   - date: "2026-12-02"
     stream: "phase-diagram-and-projection"
     entry: "PI-ratified (PI-3, version 1.0): locked all HC-04 support_if and refute_if thresholds verbatim from Track F3B-01 candidate draft (f3b_translational_invariant_skeleton_and_hc04_draft.md) and promoted HC-04 to status: active to authorize Track F3B-02 multi-cell sweeps and Track F3B-03 theory note."
+  - date: "2026-12-02"
+    stream: "phase-diagram-and-projection"
+    entry: "Track F3B-02/F3B-03 empirical execution (e3866f6, 5 ACID wave3 datasets, git_dirty: false, conventions-v3.0): (1) Folding parity <= 2.0e-15 across 4/6/8/18-site cells; (2) Cut A 4-sublattice Klein duality <= 6.66e-16 across all 40 angles (rectangular_4site O_Z-diagonal, 2x2 unrestricted, N=8 ED); (3) Polarized -J > 0 gauge stability hits exact zero at Gamma=+0.50; (4) #27 positive-weight gate rejected 10 Cut-A FM/Stripy w=0 ghost dimers, 7 finite-cluster w=0 branches, and a newly discovered 6-site decoupled Kekule-O w=0 ghost plaquette at Gamma >= +0.45 (Slices B1/B2, w_hex <= 1.1e-16) while certifying 100% E_ED <= E_VAP <= E_PAV sandwiches (24/24 Cut A, 48/48 N=8 and 30/30 N=12 Cut B3, max |g| <= 9.99e-11); (5) On N=6 sqrt(3) where RPA K-point softens (Gamma in {-0.40,-0.50,-0.60}), 6-site VAP strictly beats projected 2-site QSL; (6) Caveat logged in LOG_DISCOVERY_AND_PIVOTS.md per refute_if #4: first-order transitions preempt local 2-site RPA on B1 (Gamma=-0.35 FM), B2 (Gamma=+0.40 Zigzag), and B3 (h=0.38 FM), and gauge-leakage asymmetry drives major projection reversals on Cut A (16/24), Slice B2 (projected Gamma-QSL beating product Zigzag by -0.54 to -0.66/site), and Slice B3 (+30-40% shift in h_c). Status kept active pending W5 Red-Team audit."
 history:
   - date: "2026-12-02"
     actor: pi-ratified-pi3
     note: "PI-ratified HC-04 v1.0 thresholds verbatim from F3B-01 skeleton draft (status: active, version: 1.0)."
+  - date: "2026-12-02"
+    actor: blue-f3b-02-03
+    note: "Completed Track F3B-02 multi-cell/ED/PAV/VAP ACID sweeps (5 Wave-3 tables) and Track F3B-03 portrait-A4 theory note; logged first-order RPA caveats and 6-site w=0 ghost plaquette discovery; status kept active awaiting W5 Red-Team audit."

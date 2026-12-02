@@ -1,0 +1,177 @@
+% Figure 1: Cut A — Kitaev-Heisenberg Circle Multi-Cell Phase Diagram & N=8,12 ED/PAV/VAP
+\FloatBarrier
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+  % Panel (a): Full Kitaev-Heisenberg circle multi-cell unprojected energies
+  \begin{axis}[
+    name=axA,
+    width=0.92\textwidth,
+    height=6.2cm,
+    axis background/.style={fill=white},
+    xlabel={Kitaev--Heisenberg angle $\phi/\pi$ \quad ($J_{\mathrm{Pauli}}=\cos\phi$, $K_{\mathrm{Pauli}}=\sin\phi$)},
+    ylabel={Energy per site $E/N$ (Pauli units)},
+    xmin=0, xmax=2.0,
+    ymin=-1.72, ymax=-0.42,
+    xtick={0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0},
+    xticklabels={$0$, $\frac{1}{4}$, $\frac{1}{2}$, $\frac{3}{4}$, $1$, $\frac{5}{4}$, $\frac{3}{2}$, $\frac{7}{4}$, $2$},
+    grid=major,
+    grid style={dotted, gray!45},
+    tick label style={font=\footnotesize},
+    label style={font=\small},
+    unbounded coords=jump,
+    legend style={
+      at={(0.5,1.04)}, anchor=south,
+      legend columns=3,
+      font=\footnotesize,
+      fill=white, draw=labbookrule,
+      /tikz/every even column/.append style={column sep=8pt}
+    },
+    clip=true,
+  ]
+    % Phase region vertical shading (unprojected multi-cell physical sectors)
+    \fill[blue!7] (axis cs:0.0, -1.72) rectangle (axis cs:0.36, -0.42);
+    \fill[teal!10] (axis cs:0.36, -1.72) rectangle (axis cs:0.58, -0.42);
+    \fill[orange!10] (axis cs:0.58, -1.72) rectangle (axis cs:0.75, -0.42);
+    \fill[red!7] (axis cs:0.75, -1.72) rectangle (axis cs:1.36, -0.42);
+    \fill[teal!10] (axis cs:1.36, -1.72) rectangle (axis cs:1.58, -0.42);
+    \fill[violet!10] (axis cs:1.58, -1.72) rectangle (axis cs:1.75, -0.42);
+    \fill[blue!7] (axis cs:1.75, -1.72) rectangle (axis cs:2.0, -0.42);
+
+    % Klein-dual anchor vertical dashed guides: hidden-SU(2) Zigzag & Stripy
+    \draw[dashed, gray!70, line width=0.6pt] (axis cs:0.64758, -1.72) -- (axis cs:0.64758, -0.42);
+    \draw[dashed, gray!70, line width=0.6pt] (axis cs:1.64758, -1.72) -- (axis cs:1.64758, -0.42);
+
+    % Phase labels cleanly placed in open top band
+    \node[font=\scriptsize\bfseries, text=labbookaccent] at (axis cs:0.18, -0.49) {N\'eel};
+    \node[font=\scriptsize\bfseries, text=ansbar] at (axis cs:0.455, -0.49) {AFM-QSL};
+    \node[font=\scriptsize\bfseries, text=orange!70!black] at (axis cs:0.68, -0.49) {Zigzag};
+    \node[font=\scriptsize\bfseries, text=crimson] at (axis cs:1.05, -0.49) {FM};
+    \node[font=\scriptsize\bfseries, text=ansbar] at (axis cs:1.455, -0.49) {FM-QSL};
+    \node[font=\scriptsize\bfseries, text=violet!75!black] at (axis cs:1.675, -0.49) {Stripy};
+    \node[font=\scriptsize\bfseries, text=labbookaccent] at (axis cs:1.89, -0.49) {N\'eel};
+
+    % 2-site primitive (fails to capture Zigzag and Stripy!)
+    \addplot[color=gray!75!black, densely dashed, line width=1.15pt]
+      table[x=phi_over_pi, y=e_2site]
+      {../../../data/processed/benchmarks/wave3/hc04_cut_a_kh_circle_multicell.dat};
+    \addlegendentry{2-site primitive (misses $M$)}
+
+    % 4-site rectangular physical winner
+    \addplot[color=labbookaccent, line width=1.25pt]
+      table[x=phi_over_pi, y=e_4site_phys]
+      {../../../data/processed/benchmarks/wave3/hc04_cut_a_kh_circle_multicell.dat};
+    \addlegendentry{4-site rect.\ (physical)}
+
+    % 8-site 2x2 supercell physical winner
+    \addplot[color=ansbar, only marks, mark=o, mark size=2.1pt, line width=0.8pt]
+      table[x=phi_over_pi, y=e_2x2_phys]
+      {../../../data/processed/benchmarks/wave3/hc04_cut_a_kh_circle_multicell.dat};
+    \addlegendentry{8-site $2\times 2$ (exact Klein)}
+
+    % Mark w=0 ghost dimer artifact points where ghost_w0_flag == 1
+    \addplot[
+      color=crimson, only marks, mark=x, mark size=3.3pt, line width=1.0pt,
+      y filter/.code={\ifnum\thisrow{ghost_w0_flag}=1\else\def\pgfmathresult{nan}\fi}
+    ]
+      table[x=phi_over_pi, y=e_4site_raw]
+      {../../../data/processed/benchmarks/wave3/hc04_cut_a_kh_circle_multicell.dat};
+    \addlegendentry{$w=0$ ghost dimer flagged}
+
+    % Panel label in open lower-right margin
+    \node[anchor=south east, font=\small\bfseries, fill=white, inner sep=2pt]
+      at (axis cs:1.97, -1.68) {(a)};
+  \end{axis}
+
+  % Panel (b): Exact N=8 (2x2) & N=12 (2x3) spin-ED vs positive-weight PAV/VAP
+  \begin{axis}[
+    name=axB,
+    at={(axA.below south west)},
+    anchor=above north west,
+    yshift=-1.05cm,
+    width=0.92\textwidth,
+    height=6.2cm,
+    axis background/.style={fill=white},
+    xlabel={Representative circle angle $\phi$ (degrees)},
+    ylabel={Energy per site $E/N$ (Pauli units)},
+    xmin=-10, xmax=345,
+    ymin=-2.62, ymax=-0.55,
+    xtick={0, 30, 75, 90, 116.57, 150, 180, 225, 255, 270, 296.57, 330},
+    xticklabels={$0^\circ$, $30^\circ$, $75^\circ$, $90^\circ$, $116.6^\circ$, $150^\circ$, $180^\circ$, $225^\circ$, $255^\circ$, $270^\circ$, $296.6^\circ$, $330^\circ$},
+    xticklabel style={rotate=32, anchor=east, font=\scriptsize},
+    yticklabel style={font=\footnotesize},
+    label style={font=\small},
+    grid=major,
+    grid style={dotted, gray!45},
+    unbounded coords=jump,
+    legend style={
+      at={(0.5,1.04)}, anchor=south,
+      legend columns=3,
+      font=\footnotesize,
+      fill=white, draw=labbookrule,
+      /tikz/every even column/.append style={column sep=6pt}
+    },
+  ]
+    % N=8 Exact ED
+    \addplot[
+      color=black, line width=1.1pt, mark=square*, mark size=1.8pt,
+      y filter/.code={\ifnum\thisrow{N_sites}=8\else\def\pgfmathresult{nan}\fi}
+    ]
+      table[x=phi_deg, y=e_ed]
+      {../../../data/processed/benchmarks/wave3/hc04_cut_a_kh_projection_ed_n8_n12.dat};
+    \addlegendentry{Exact ED ($N=8$)}
+
+    % N=12 Exact ED
+    \addplot[
+      color=labbookaccent, line width=1.15pt, mark=*, mark size=1.9pt,
+      y filter/.code={\ifnum\thisrow{N_sites}=12\else\def\pgfmathresult{nan}\fi}
+    ]
+      table[x=phi_deg, y=e_ed]
+      {../../../data/processed/benchmarks/wave3/hc04_cut_a_kh_projection_ed_n8_n12.dat};
+    \addlegendentry{Exact ED ($N=12$)}
+
+    % N=12 VAP (w > 1e-14)
+    \addplot[
+      color=ansbar, line width=1.15pt, densely dashed, mark=triangle*, mark size=2.4pt,
+      y filter/.code={\ifnum\thisrow{N_sites}=12\else\def\pgfmathresult{nan}\fi}
+    ]
+      table[x=phi_deg, y=e_vap]
+      {../../../data/processed/benchmarks/wave3/hc04_cut_a_kh_projection_ed_n8_n12.dat};
+    \addlegendentry{VAP $w>10^{-14}$ ($N=12$)}
+
+    % N=12 PAV best
+    \addplot[
+      color=orange!80!black, only marks, mark=diamond*, mark size=2.3pt,
+      y filter/.code={\ifnum\thisrow{N_sites}=12\else\def\pgfmathresult{nan}\fi}
+    ]
+      table[x=phi_deg, y=e_pav_best]
+      {../../../data/processed/benchmarks/wave3/hc04_cut_a_kh_projection_ed_n8_n12.dat};
+    \addlegendentry{PAV best ($N=12$)}
+
+    % N=12 unprojected scMFT best
+    \addplot[
+      color=crimson, line width=1.0pt, densely dotted, mark=o, mark size=2.1pt,
+      y filter/.code={\ifnum\thisrow{N_sites}=12\else\def\pgfmathresult{nan}\fi}
+    ]
+      table[x=phi_deg, y=e_unproj_best]
+      {../../../data/processed/benchmarks/wave3/hc04_cut_a_kh_projection_ed_n8_n12.dat};
+    \addlegendentry{Unproj.\ scMFT ($N=12$)}
+
+    % Highlight exact Stripy and FM-QSL reversal annotations cleanly in open space
+    \node[font=\scriptsize, text=crimson, align=center, fill=white, inner sep=1.5pt]
+      at (axis cs:180, -2.28) {FM sector ($\phi=150^\circ, 225^\circ$):\\$P_G$ removes spurious QSL/$w=0$ ghosts};
+    \draw[->, >=Stealth, crimson!80, line width=0.6pt]
+      (axis cs:162, -2.10) -- (axis cs:151, -1.18);
+    \draw[->, >=Stealth, crimson!80, line width=0.6pt]
+      (axis cs:205, -2.10) -- (axis cs:223, -1.52);
+
+    \node[anchor=south east, font=\small\bfseries, fill=white, inner sep=2pt]
+      at (axis cs:340, -2.56) {(b)};
+  \end{axis}
+\end{tikzpicture}
+\caption{\textbf{Cut~A: Kitaev--Heisenberg circle across multi-cell sc-MFT and exact $N=8, 12$ projection.}
+(a)~Unprojected KKT sc-MFT energy per site comparing the primitive 2-site cell (dashed gray, blind to $M$-point Zigzag and Stripy orders), 4-site rectangular cell (solid navy), and 8-site $2\times 2$ supercell (teal circles) across $40$ angles; exact 4-sublattice Klein duality holds to $\le 6.7\times 10^{-16}$ across the entire circle. Red crosses flag $10$ FM/Stripy angles where unprojected $\eta=-1$ sc-MFT spontaneously converges to zero-weight ghost dimers ($\det\Umat_b=-1, w=0$) that must be filtered before ranking.
+(b)~Exact spin-ED ($N=8, 12$) versus positive-weight ($w>10^{-14}$) Gutzwiller PAV/VAP and unprojected sc-MFT across $12$ anchor angles: all $24/24$ cluster runs obey the strict variational sandwich $E_{\mathrm{ED}} \le E_{\mathrm{VAP}} \le E_{\mathrm{PAV}}$, while $16/24$ points exhibit unprojected-vs-projected branch reversals.}
+\label{fig:cut-a-kh}
+\end{figure}
+\FloatBarrier
