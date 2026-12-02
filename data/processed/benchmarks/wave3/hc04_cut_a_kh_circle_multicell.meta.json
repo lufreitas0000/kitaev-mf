@@ -1,0 +1,52 @@
+{
+  "columns": [
+    "phi_deg",
+    "phi_over_pi",
+    "J_pauli",
+    "K_pauli",
+    "J_spin12",
+    "K_spin12",
+    "e_2site",
+    "ord_2site",
+    "e_4site_raw",
+    "ord_4site_raw",
+    "e_4site_phys",
+    "ord_4site_phys",
+    "ghost_w0_flag",
+    "e_2x2_phys",
+    "ord_2x2_phys",
+    "max_g_4site",
+    "klein_e_diff_4site",
+    "klein_e_diff_2x2",
+    "klein_spec_diff_2x2",
+    "e_qsl",
+    "e_fm",
+    "e_neel",
+    "e_stripy",
+    "e_zigzag"
+  ],
+  "conventions_version": "conventions-v3.0",
+  "dataset": "hc04_cut_a_kh_circle_multicell",
+  "generated_utc": "2026-12-02T21:46:20.476878+00:00",
+  "geometry": "primitive_2site (10x10), rectangular_4site (6x6), supercell_8site_2x2 (5x5)",
+  "git_dirty": false,
+  "git_sha": "e3866f64594a60b9fecfa3e9a5614adbef7c40ad",
+  "hypothesis_contract": "HC-04",
+  "n_rows": 40,
+  "parameters": {
+    "anchor_angles_deg": [
+      116.56505118,
+      135.0,
+      296.56505118,
+      315.0
+    ],
+    "ghost_dimer_artifact_angles": 10,
+    "max_klein_energy_diff": 6.661338147750939e-16,
+    "max_klein_spectral_diff_2x2": 1.1102230246251565e-15,
+    "n_angles": 40
+  },
+  "schema_version": 2,
+  "sha256": "d570bfd52319f7e6cbcb50959f497cb8353331e20dad5d1367ba6f2295f7edb4",
+  "source_repo": "kitaev-mf",
+  "unit_convention": "conventions-v3.0 (internal Pauli kernel; J_spin12 = 4*J_Pauli, h_spin12 = 2*h_Pauli)"
+}
