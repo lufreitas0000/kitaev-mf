@@ -1,0 +1,89 @@
+{
+  "candidate_sha": "3439378d4738b66efa8f0056cd83353951ccb31b",
+  "schur_checks": {
+    "random_complex_block_cases": [
+      {
+        "rank_p": 1,
+        "in_gap": false,
+        "second_order_eigenvalue_error": 0.0,
+        "third_order_eigenvalue_error": 0.0,
+        "full_vs_compressed_inverse_error": 0.0,
+        "energy_shift_error": 8.881784197001252e-16,
+        "neumann_ratio": 0.055953142996630637
+      },
+      {
+        "rank_p": 1,
+        "in_gap": true,
+        "second_order_eigenvalue_error": 2.168404344971009e-19,
+        "third_order_eigenvalue_error": 0.0,
+        "full_vs_compressed_inverse_error": 0.0,
+        "energy_shift_error": 0.0,
+        "neumann_ratio": 0.06001820126373784
+      },
+      {
+        "rank_p": 2,
+        "in_gap": false,
+        "second_order_eigenvalue_error": 2.168404344971009e-19,
+        "third_order_eigenvalue_error": 6.776263578034403e-21,
+        "full_vs_compressed_inverse_error": 1.6653345369377348e-16,
+        "energy_shift_error": 0.0,
+        "neumann_ratio": 0.048193869367788286
+      },
+      {
+        "rank_p": 2,
+        "in_gap": true,
+        "second_order_eigenvalue_error": 4.336808689942018e-19,
+        "third_order_eigenvalue_error": 0.0,
+        "full_vs_compressed_inverse_error": 5.551115123125783e-17,
+        "energy_shift_error": 3.552713678800501e-15,
+        "neumann_ratio": 0.07474733693833531
+      },
+      {
+        "rank_p": 3,
+        "in_gap": false,
+        "second_order_eigenvalue_error": 3.0357660829594124e-18,
+        "third_order_eigenvalue_error": 4.0657581468206416e-20,
+        "full_vs_compressed_inverse_error": 4.440892098500626e-16,
+        "energy_shift_error": 1.7763568394002505e-15,
+        "neumann_ratio": 0.063002298188558
+      },
+      {
+        "rank_p": 3,
+        "in_gap": true,
+        "second_order_eigenvalue_error": 1.734723475976807e-18,
+        "third_order_eigenvalue_error": 5.421010862427522e-20,
+        "full_vs_compressed_inverse_error": 1.7763568394002505e-15,
+        "energy_shift_error": 1.7763568394002505e-15,
+        "neumann_ratio": 0.07752850538315292
+      }
+    ],
+    "nonzero_coupling_H2_eigenvalues": [
+      -0.020000000000000004,
+      0.0
+    ]
+  },
+  "provenance_checks": {
+    "canonical_actual_hash": "ddfa082714e5409f40eb21cc3144a8cb5fc07dfc5f4f3ab7bf9be60cd6f92c9c",
+    "modified_actual_hash": "1d32bcd25e5c4ef1fb56763e06f67691af23f46e7e54554274ab9d816ff246ff",
+    "modified_anchor_reported_hash": "ddfa082714e5409f40eb21cc3144a8cb5fc07dfc5f4f3ab7bf9be60cd6f92c9c",
+    "canonical_chi_iso_N8": 2.154700538379,
+    "modified_chi_iso_N8": 4.309401076758,
+    "modified_budget_N8": {
+      "n_sites": 8,
+      "nx": 2,
+      "ny": 2,
+      "g0": 1,
+      "flux_sector_note": "4-vison uniform pi-flux GS (Delta_flux=-0.4561 < 0); chi = 1 + 2/sqrt(3)",
+      "ed_chi_iso_pauli": 4.309401076758,
+      "ed_chi_adiab_pauli": 2.154700538379,
+      "ed_chi_iso_spin_half": 0.538675134595,
+      "ed_chi_adiab_spin_half": 0.538675134595,
+      "mf_chi_pauli": 0.7536203134314784,
+      "mf_chi_spin_half": 0.1884050783578696,
+      "ratio_ed_iso_over_mf": 5.718265550905728,
+      "ratio_ed_adiab_over_mf": 2.859132775452864
+    },
+    "explicit_missing_path_silently_returns_pinned_anchors": true
+  },
+  "numpy_version": "2.5.5"
+}
