@@ -101,3 +101,10 @@ Reproduction: `cubic_wick_probe.py`, and `cubic_wick_evidence.json`, sandboxed P
 The broad projection and stationarity concerns already appear in #27 and #29, so they should not be republished merely as new questions. The two findings above add concrete evidence against distinct assertions in the current notes. The main quartic multi-channel HS equivalence remains not independently established: an explicit channel-resolved action and normalization are still needed to compare its saddle against the full Wick functional. Pair-occupation sign and pure-state-manifold notation were also noticed but have not been promoted to separate issues in this pass.
 
 The next bounded scientific check should verify the derivation repository's ring-exchange operator against the physical plaquette axes and downstream data consumption, consulting the current owner response before duplicating the existing issue. All corrections to this report's findings still require pinned correction receipts and independent re-audit. PI action: none at this stage.
+
+Continued-pass recommendations published on 2026-12-02:
+
+- R4: [Physical finite-torus parity blocks are not universal spectral twins — issue #37](https://github.com/lufreitas0000/kitaev-mf/issues/37).
+- R5: [Cubic auxiliary-field saddle omits Gaussian cross contractions — issue #38](https://github.com/lufreitas0000/kitaev-mf/issues/38).
+
+Both issues link the exact source revision and evidence commit `60dc07a81c5281c60a956ea03590464cc88637eb`. The next repository's existing ring-exchange issue (`kitaev-derivation#8`) was checked: open, with no comments at this checkpoint. Its working tree has an existing untracked `.worktrees/` directory, which must be preserved. The active advisory goal remains ongoing.
