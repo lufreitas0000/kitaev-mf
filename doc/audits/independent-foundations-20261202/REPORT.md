@@ -52,3 +52,11 @@ Existing issues #27 and #6 were read. No existing issue matching the three speci
 The owning theory/development team should return a correction receipt with a pinned commit, changed claims, relevant algebraic tests, and downstream interpretation review. Independent re-audit of that corrected revision is required before these findings are called resolved. PI action: none for these bounded recommendations. Scientific choices about approximation families and release integration remain owner-controlled.
 
 Primary source: https://arxiv.org/html/2212.07837v2
+
+## Published recommendations
+
+- R1: [Replace the false spin-multiplet existence criterion — issue #34](https://github.com/lufreitas0000/kitaev-mf/issues/34).
+- R2: [Distinguish global physical embedding from local spin lifts — issue #35](https://github.com/lufreitas0000/kitaev-mf/issues/35).
+- R3: [Correct odd-dimensional group descent and central-action claims — issue #36](https://github.com/lufreitas0000/kitaev-mf/issues/36).
+
+All three were published on 2026-12-02 after deduplication and link to the pinned evidence commit `007a61856a4ad716467654a33ec19363eb067d89`. The audit branch is retained pending developer responses and independent correction review; no merge is requested by this report. The exact oracle was replayed under the namespace sandbox using the worktree's `uv` Python 3.12 environment, and its output matched the committed evidence byte for byte. The branch push passed the existing workspace pre-push guard and QSL fiscalization hook after creating that environment.
