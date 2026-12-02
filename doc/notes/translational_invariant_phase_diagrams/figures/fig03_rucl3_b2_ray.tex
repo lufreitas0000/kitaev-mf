@@ -1,0 +1,135 @@
+% Figure 3: Slice B2 — alpha-RuCl3-inspired ray K=-1, Gamma'=-0.10, Gamma in [0, 0.65]
+\FloatBarrier
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+  % Panel (a): Static RPA spin (M-point Zigzag) vs full (K-point Fock) softening
+  \begin{axis}[
+    name=axB2a,
+    width=0.92\textwidth,
+    height=5.4cm,
+    axis background/.style={fill=white},
+    xlabel={Off-diagonal coupling $\Gamma_{\mathrm{Pauli}}$ \quad ($K_{\mathrm{Pauli}}=-1$, $\Gamma'_{\mathrm{Pauli}}=-0.10$)},
+    ylabel={Static RPA $\lambda_{\min}(\mathbf{q}^*)$},
+    xmin=-0.02, xmax=0.67,
+    ymin=-0.68, ymax=0.55,
+    xtick={0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6},
+    grid=major,
+    grid style={dotted, gray!45},
+    tick label style={font=\footnotesize},
+    label style={font=\small},
+    unbounded coords=jump,
+    legend style={
+      at={(0.5,1.04)}, anchor=south,
+      legend columns=2,
+      font=\footnotesize,
+      fill=white, draw=labbookrule,
+      /tikz/every even column/.append style={column sep=10pt}
+    },
+  ]
+    \draw[black, line width=0.7pt] (axis cs:-0.02, 0.0) -- (axis cs:0.67, 0.0);
+    \draw[dashed, orange!75!black, line width=0.8pt] (axis cs:0.40, -0.68) -- (axis cs:0.40, 0.55);
+
+    \addplot[color=labbookaccent, line width=1.25pt, mark=*, mark size=1.9pt]
+      table[x=Gamma_pauli, y=rpa_lam_spin]
+      {../../../data/processed/benchmarks/wave3/hc04_cut_b2_rucl3_ray_multicell.dat};
+    \addlegendentry{Spin RPA $\lambda_{\min}^{\mathrm{spin}}$ ($M$-point Zigzag)}
+
+    \addplot[color=crimson, line width=1.25pt, densely dashed, mark=square*, mark size=1.8pt]
+      table[x=Gamma_pauli, y=rpa_lam_full]
+      {../../../data/processed/benchmarks/wave3/hc04_cut_b2_rucl3_ray_multicell.dat};
+    \addlegendentry{Full RPA $\lambda_{\min}^{\mathrm{full}}$ ($K$-point Fock)}
+
+    \node[font=\scriptsize, text=orange!75!black, align=left, fill=white, inner sep=1.5pt, anchor=west]
+      at (axis cs:0.415, 0.37) {Unproj.\ 4-site Zigzag\\crosses QSL at $\Gamma=0.40$};
+    \node[font=\scriptsize, text=crimson!85!black, align=right, fill=white, inner sep=1.5pt, anchor=east]
+      at (axis cs:0.38, -0.46) {Full RPA softens at $\Gamma\approx 0.44$;\\Spin $M$-point softens at $\Gamma\approx 0.54$};
+
+    \node[anchor=south west, font=\small\bfseries, fill=white, inner sep=2pt]
+      at (axis cs:0.00, -0.63) {(a)};
+  \end{axis}
+
+  % Panel (b): Leakage-asymmetry projection reversal (unprojected vs exact N=8,12 ED/PAV/VAP)
+  \begin{axis}[
+    name=axB2b,
+    at={(axB2a.below south west)},
+    anchor=above north west,
+    yshift=-1.05cm,
+    width=0.92\textwidth,
+    height=6.5cm,
+    axis background/.style={fill=white},
+    xlabel={Off-diagonal coupling $\Gamma_{\mathrm{Pauli}}$ \quad ($K_{\mathrm{Pauli}}=-1$, $\Gamma'_{\mathrm{Pauli}}=-0.10$)},
+    ylabel={Energy per site $E/N$ (Pauli units)},
+    xmin=-0.02, xmax=0.67,
+    ymin=-1.82, ymax=-0.55,
+    xtick={0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6},
+    grid=major,
+    grid style={dotted, gray!45},
+    tick label style={font=\footnotesize},
+    label style={font=\small},
+    unbounded coords=jump,
+    legend style={
+      at={(0.5,1.04)}, anchor=south,
+      legend columns=3,
+      font=\footnotesize,
+      fill=white, draw=labbookrule,
+      /tikz/every even column/.append style={column sep=6pt}
+    },
+  ]
+    % Unprojected 2-site QSL
+    \addplot[color=gray!70!black, densely dashed, line width=1.1pt]
+      table[x=Gamma_pauli, y=e_2site_qsl]
+      {../../../data/processed/benchmarks/wave3/hc04_cut_b2_rucl3_ray_multicell.dat};
+    \addlegendentry{Unproj.\ 2-site QSL}
+
+    % Unprojected / Projected product Zigzag (identical: w=1, zero leakage gain)
+    \addplot[color=orange!80!black, line width=1.2pt, mark=o, mark size=2.0pt]
+      table[x=Gamma_pauli, y=e_4site_zigzag]
+      {../../../data/processed/benchmarks/wave3/hc04_cut_b2_rucl3_ray_multicell.dat};
+    \addlegendentry{4-site Zigzag ($E_{\mathrm{MF}}=E_{\mathrm{PAV}}$)}
+
+    % Rejected 6-site w=0 Kekule-O ghost plaquette
+    \addplot[color=crimson, only marks, mark=x, mark size=3.4pt, line width=1.1pt]
+      table[x=Gamma_pauli, y=e_6site_ghost_w0]
+      {../../../data/processed/benchmarks/wave3/hc04_cut_b2_rucl3_ray_multicell.dat};
+    \addlegendentry{Rejected 6-site ghost ($w=0$)}
+
+    % Exact N=8 ED
+    \addplot[color=black, line width=1.15pt, mark=square*, mark size=1.8pt]
+      table[x=Gamma_pauli, y=n8_e_ed]
+      {../../../data/processed/benchmarks/wave3/hc04_cut_b2_rucl3_ray_multicell.dat};
+    \addlegendentry{Exact ED ($N=8$)}
+
+    % Projected N=8 PAV-QSL
+    \addplot[color=ansbar, line width=1.25pt, mark=triangle*, mark size=2.3pt]
+      table[x=Gamma_pauli, y=n8_e_pav_qsl]
+      {../../../data/processed/benchmarks/wave3/hc04_cut_b2_rucl3_ray_multicell.dat};
+    \addlegendentry{Proj.\ $\Gamma$-QSL ($N=8$)}
+
+    % Exact N=12 ED & VAP
+    \addplot[color=labbookaccent, line width=1.15pt, densely dotted, mark=diamond*, mark size=2.4pt]
+      table[x=Gamma_pauli, y=n12_e_ed]
+      {../../../data/processed/benchmarks/wave3/hc04_cut_b2_rucl3_ray_multicell.dat};
+    \addlegendentry{Exact ED ($N=12$)}
+
+    \addplot[color=violet!80!black, only marks, mark=pentagon*, mark size=2.3pt]
+      table[x=Gamma_pauli, y=n12_e_vap]
+      {../../../data/processed/benchmarks/wave3/hc04_cut_b2_rucl3_ray_multicell.dat};
+    \addlegendentry{VAP $\Gamma$-QSL ($N=12$)}
+
+    % Leakage-asymmetry gain vertical arrow at Gamma=0.55, label cleanly in open right space
+    \draw[<->, >=Stealth, ansbar, line width=1.0pt]
+      (axis cs:0.55, -0.91) -- (axis cs:0.55, -1.45);
+    \node[font=\scriptsize, text=ansbar, align=left, fill=white, inner sep=1.5pt, anchor=west]
+      at (axis cs:0.562, -1.24) {QSL $P_G$ gain\\$\Delta E \approx -0.57$};
+
+    \node[anchor=south west, font=\small\bfseries, fill=white, inner sep=2pt]
+      at (axis cs:0.00, -1.78) {(b)};
+  \end{axis}
+\end{tikzpicture}
+\caption{\textbf{Slice~B2: $\alpha$-$\mathrm{RuCl}_3$-inspired ray ($K=-1$, $\Gamma'=-0.10$, $\Gamma\in[0,0.65]$) and the leakage-asymmetry projection reversal.}
+(a)~Static RPA spin channel detects $M$-point Zigzag softening ($\lambda_{\min}^{\mathrm{spin}} \le 0$ for $\Gamma \ge 0.55$), while the full Hartree--Fock RPA detects $K$-point Fock softening earlier ($\Gamma \ge 0.45$).
+(b)~At the unprojected sc-MFT level, 4-site Zigzag beats 2-site QSL first-order for $\Gamma \ge 0.40$ (and a 6-site $w=0$ Kekul\'e-O ghost plunges below QSL for $\Gamma \ge 0.45$). Upon applying exact Gutzwiller projection $P_G$ on $N=8$ and $N=12$, factorized Zigzag receives zero gain ($w=1$, $\ell_j=0$) whereas the entangled $\Gamma$-QSL gains $-0.54$ to $-0.66/\text{site}$, reversing the winner back to the projected $\Gamma$-QSL within $3\text{--}7\%$ of exact ED.}
+\label{fig:slice-b2}
+\end{figure}
+\FloatBarrier

@@ -1,0 +1,138 @@
+% Figure 2: Slice B1 — Pure K=-1, Gamma in [-0.6, +0.6], Gamma'=0
+\FloatBarrier
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+  % Panel (a): Static RPA & exact -J>0 polarized gauge-stability eigenvalues
+  \begin{axis}[
+    name=axB1a,
+    width=0.92\textwidth,
+    height=5.6cm,
+    axis background/.style={fill=white},
+    xlabel={Off-diagonal symmetric coupling $\Gamma_{\mathrm{Pauli}}$ \quad ($K_{\mathrm{Pauli}}=-1$, $\Gamma'=0$; $\Gamma_{\mathrm{spin}}=4\Gamma_{\mathrm{Pauli}}$)},
+    ylabel={Stability eigenvalue},
+    xmin=-0.62, xmax=0.62,
+    ymin=-0.95, ymax=1.25,
+    grid=major,
+    grid style={dotted, gray!45},
+    tick label style={font=\footnotesize},
+    label style={font=\small},
+    unbounded coords=jump,
+    legend style={
+      at={(0.5,1.04)}, anchor=south,
+      legend columns=3,
+      font=\footnotesize,
+      fill=white, draw=labbookrule,
+      /tikz/every even column/.append style={column sep=7pt}
+    },
+  ]
+    % Instability shading
+    \fill[crimson!8] (axis cs:-0.62, -0.95) rectangle (axis cs:-0.40, 1.25);
+    \fill[orange!9] (axis cs:0.50, -0.95) rectangle (axis cs:0.62, 1.25);
+    \draw[black, line width=0.7pt] (axis cs:-0.62, 0.0) -- (axis cs:0.62, 0.0);
+    \draw[dashed, orange!75!black, line width=0.8pt] (axis cs:0.50, -0.95) -- (axis cs:0.50, 1.25);
+    \draw[dashed, crimson!75!black, line width=0.8pt] (axis cs:-0.35, -0.95) -- (axis cs:-0.35, 1.25);
+
+    % RPA spin-only min eigenvalue
+    \addplot[color=labbookaccent, line width=1.25pt, mark=*, mark size=1.7pt]
+      table[x=Gamma_pauli, y=rpa_lam_spin]
+      {../../../data/processed/benchmarks/wave3/hc04_cut_b1_k_gamma_multicell.dat};
+    \addlegendentry{RPA $\lambda_{\min}^{\mathrm{spin}}(\mathbf{q}^*)$}
+
+    % RPA full (Hartree+Fock) min eigenvalue
+    \addplot[color=crimson, line width=1.25pt, densely dashed, mark=square*, mark size=1.6pt]
+      table[x=Gamma_pauli, y=rpa_lam_full]
+      {../../../data/processed/benchmarks/wave3/hc04_cut_b1_k_gamma_multicell.dat};
+    \addlegendentry{RPA $\lambda_{\min}^{\mathrm{full}}(\mathbf{q}^*)$}
+
+    % Scaled polarized gauge-stability eigenvalue 0.25 * min eig(-J) = (-K - 2Gamma)/4
+    \addplot[color=ansbar, line width=1.1pt, dotted, mark=triangle*, mark size=2.1pt]
+      table[x=Gamma_pauli, y expr=0.25*\thisrow{neg_j_min_eig}]
+      {../../../data/processed/benchmarks/wave3/hc04_cut_b1_k_gamma_multicell.dat};
+    \addlegendentry{$\tfrac{1}{4}\lambda_{\min}(-\mathbb{J})$ (pol.\ gauge)}
+
+    \node[font=\scriptsize, text=crimson!80!black, fill=white, inner sep=1.5pt, anchor=west]
+      at (axis cs:-0.33, -0.78) {1st-order FM ($\Gamma=-0.35$)};
+    \node[font=\scriptsize, text=orange!75!black, fill=white, inner sep=1.5pt, anchor=east]
+      at (axis cs:0.48, -0.78) {$-\mathbb{J}\succ 0$ fails at $\Gamma=+0.50$};
+    \node[anchor=south west, font=\small\bfseries, fill=white, inner sep=2pt]
+      at (axis cs:-0.60, -0.90) {(a)};
+  \end{axis}
+
+  % Panel (b): Multi-cell unprojected energies vs N=6 & N=8 ED/PAV/VAP
+  \begin{axis}[
+    name=axB1b,
+    at={(axB1a.below south west)},
+    anchor=above north west,
+    yshift=-1.05cm,
+    width=0.92\textwidth,
+    height=6.2cm,
+    axis background/.style={fill=white},
+    xlabel={Off-diagonal symmetric coupling $\Gamma_{\mathrm{Pauli}}$ \quad ($K_{\mathrm{Pauli}}=-1$, $\Gamma'=0$)},
+    ylabel={Energy per site $E/N$ (Pauli units)},
+    xmin=-0.62, xmax=0.62,
+    ymin=-1.92, ymax=-0.72,
+    grid=major,
+    grid style={dotted, gray!45},
+    tick label style={font=\footnotesize},
+    label style={font=\small},
+    unbounded coords=jump,
+    legend style={
+      at={(0.5,1.04)}, anchor=south,
+      legend columns=3,
+      font=\footnotesize,
+      fill=white, draw=labbookrule,
+      /tikz/every even column/.append style={column sep=6pt}
+    },
+  ]
+    % Unprojected 2-site QSL
+    \addplot[color=gray!70!black, densely dashed, line width=1.1pt]
+      table[x=Gamma_pauli, y=e_2site_qsl]
+      {../../../data/processed/benchmarks/wave3/hc04_cut_b1_k_gamma_multicell.dat};
+    \addlegendentry{Unproj.\ 2-site QSL}
+
+    % Unprojected 4-site physical winner (FM for Gamma<=-0.35; dimer VBS for Gamma>=0.45)
+    \addplot[color=labbookaccent, line width=1.2pt]
+      table[x=Gamma_pauli, y=e_4site_best]
+      {../../../data/processed/benchmarks/wave3/hc04_cut_b1_k_gamma_multicell.dat};
+    \addlegendentry{Unproj.\ 4-site phys.}
+
+    % Rejected 6-site w=0 Kekule-O ghost plaquette
+    \addplot[color=crimson, only marks, mark=x, mark size=3.4pt, line width=1.1pt]
+      table[x=Gamma_pauli, y=e_6site_ghost_w0]
+      {../../../data/processed/benchmarks/wave3/hc04_cut_b1_k_gamma_multicell.dat};
+    \addlegendentry{Rejected 6-site ghost ($w=0$)}
+
+    % N=6 sqrt(3)xsqrt(3) Exact ED
+    \addplot[color=black, line width=1.1pt, mark=square*, mark size=1.8pt]
+      table[x=Gamma_pauli, y=n6_e_ed]
+      {../../../data/processed/benchmarks/wave3/hc04_cut_b1_k_gamma_multicell.dat};
+    \addlegendentry{Exact ED ($N=6\;\sqrt{3}$)}
+
+    % N=6 Best 6-site PAV/VAP
+    \addplot[color=ansbar, line width=1.2pt, mark=triangle*, mark size=2.3pt]
+      table[x=Gamma_pauli, y=n6_e_vap]
+      {../../../data/processed/benchmarks/wave3/hc04_cut_b1_k_gamma_multicell.dat};
+    \addlegendentry{6-site VAP ($N=6\;\sqrt{3}$)}
+
+    % N=8 Exact ED & VAP
+    \addplot[color=orange!80!black, line width=1.1pt, densely dotted, mark=diamond*, mark size=2.3pt]
+      table[x=Gamma_pauli, y=n8_e_vap]
+      {../../../data/processed/benchmarks/wave3/hc04_cut_b1_k_gamma_multicell.dat};
+    \addlegendentry{$2\times 2$ VAP ($N=8$)}
+
+    \node[font=\scriptsize, text=ansbar, align=left, fill=white, inner sep=1.5pt]
+      at (axis cs:-0.26, -1.72) {6-site VAP beats projected\\2-site QSL at $\Gamma\le -0.40$};
+    \draw[->, >=Stealth, ansbar, line width=0.6pt]
+      (axis cs:-0.42, -1.68) -- (axis cs:-0.50, -1.54);
+
+    \node[anchor=south east, font=\small\bfseries, fill=white, inner sep=2pt]
+      at (axis cs:0.60, -1.88) {(b)};
+  \end{axis}
+\end{tikzpicture}
+\caption{\textbf{Slice~B1: Pure $K=-1$, $\Gamma\in[-0.60,+0.60]$, $\Gamma'=0$ across stability diagnostics, multi-cell sc-MFT, and exact projection.}
+(a)~Static RPA minimum fluctuation eigenvalues around the 2-site QSL (spin-only navy circles; full Hartree--Fock crimson squares) together with the rescaled polarized gauge-stability eigenvalue $\frac{1}{4}\lambda_{\min}(-\mathbb{J})$ (teal triangles), which vanishes identically at $\Gamma = +0.50$. For $\Gamma < 0$, first-order $[111]$ FM beats unprojected QSL at $\Gamma = -0.35$ before RPA $K$-point softening crosses zero near $\Gamma \approx -0.40$.
+(b)~Multi-cell unprojected energies compared with exact $N=6$ ($\sqrt{3}\times\sqrt{3}$) and $N=8$ ($2\times 2$) ED and positive-weight VAP. For $\Gamma \ge +0.45$, a decoupled 6-site Kekul\'e-O hexagon plunges below uniform QSL by up to $-0.073/\text{site}$ yet has $w \le 10^{-16}$ (red crosses, rejected by the \#27 gate), whereas physical projected QSL states on $N=6$ and $N=8$ lower the energy by $>0.4/\text{site}$ relative to unprojected branches.}
+\label{fig:slice-b1}
+\end{figure}
+\FloatBarrier

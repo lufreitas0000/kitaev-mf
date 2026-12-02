@@ -1,0 +1,165 @@
+% Figure 4: Slice B3 — Field-angle sweeps [111], [110], [001] for pure Kitaev & alpha-RuCl3 ray
+\FloatBarrier
+\begin{figure}[!htbp]
+\centering
+\pgfplotsset{
+  filter model angle/.style 2 args={
+    y filter/.code={%
+      \edef\mfmod{\thisrow{model}}%
+      \edef\mfang{\thisrow{angle}}%
+      \def\targmod{#1}%
+      \def\targang{#2}%
+      \ifx\mfmod\targmod
+        \ifx\mfang\targang\else\def\pgfmathresult{nan}\fi
+      \else
+        \def\pgfmathresult{nan}%
+      \fi
+    }
+  }
+}
+\begin{tikzpicture}
+  % Panel (a): Pure Kitaev (K=-1, Gamma=0, Gamma'=0)
+  \begin{axis}[
+    name=axB3a,
+    width=0.92\textwidth,
+    height=5.9cm,
+    axis background/.style={fill=white},
+    xlabel={Magnetic field $h_{\mathrm{Pauli}}$ \quad ($K_{\mathrm{Pauli}}=-1$, $\Gamma=\Gamma'=0$; $h_{\mathrm{spin}}=2h_{\mathrm{Pauli}}$)},
+    ylabel={Energy per site $E/N$ (Pauli units)},
+    xmin=-0.02, xmax=0.62,
+    ymin=-1.30, ymax=-0.46,
+    xtick={0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6},
+    grid=major,
+    grid style={dotted, gray!45},
+    tick label style={font=\footnotesize},
+    label style={font=\small},
+    unbounded coords=jump,
+    legend style={
+      at={(0.5,1.04)}, anchor=south,
+      legend columns=3,
+      font=\footnotesize,
+      fill=white, draw=labbookrule,
+      /tikz/every even column/.append style={column sep=6pt}
+    },
+  ]
+    % Unprojected polarized FM: exact -0.5 - h (independent of direction for pure Kitaev)
+    \addplot[color=gray!65!black, densely dotted, line width=1.15pt, filter model angle={pure_kitaev}{111}]
+      table[x=h_pauli, y=e_2site_pol]
+      {../../../data/processed/benchmarks/wave3/hc04_cut_b3_field_angles_projection.dat};
+    \addlegendentry{Exact pol.\ FM ($E=-0.5-h$)}
+
+    % Unprojected 2-site QSL [111]
+    \addplot[color=crimson, densely dashed, line width=1.15pt, filter model angle={pure_kitaev}{111}]
+      table[x=h_pauli, y=e_2site_qsl]
+      {../../../data/processed/benchmarks/wave3/hc04_cut_b3_field_angles_projection.dat};
+    \addlegendentry{Unproj.\ 2-site QSL $[111]$}
+
+    % N=12 Exact ED [111] & [001]
+    \addplot[color=labbookaccent, line width=1.2pt, mark=*, mark size=1.8pt, filter model angle={pure_kitaev}{111}]
+      table[x=h_pauli, y=n12_e_ed]
+      {../../../data/processed/benchmarks/wave3/hc04_cut_b3_field_angles_projection.dat};
+    \addlegendentry{Exact ED $[111]$ ($N=12$)}
+
+    \addplot[color=black, line width=1.1pt, mark=square*, mark size=1.7pt, filter model angle={pure_kitaev}{001}]
+      table[x=h_pauli, y=n12_e_ed]
+      {../../../data/processed/benchmarks/wave3/hc04_cut_b3_field_angles_projection.dat};
+    \addlegendentry{Exact ED $[001]$ ($N=12$)}
+
+    % N=12 VAP [111], [110], [001]
+    \addplot[color=ansbar, line width=1.15pt, mark=triangle*, mark size=2.3pt, filter model angle={pure_kitaev}{111}]
+      table[x=h_pauli, y=n12_e_vap]
+      {../../../data/processed/benchmarks/wave3/hc04_cut_b3_field_angles_projection.dat};
+    \addlegendentry{VAP $[111]$ ($N=12$)}
+
+    \addplot[color=orange!80!black, line width=1.1pt, mark=diamond*, mark size=2.3pt, filter model angle={pure_kitaev}{110}]
+      table[x=h_pauli, y=n8_e_vap]
+      {../../../data/processed/benchmarks/wave3/hc04_cut_b3_field_angles_projection.dat};
+    \addlegendentry{VAP $[110]$ ($N=8$)}
+
+    % Vertical marker showing h=0.38 universal reversal
+    \draw[dashed, crimson!75!black, line width=0.8pt] (axis cs:0.38, -1.30) -- (axis cs:0.38, -0.46);
+    \node[font=\scriptsize, text=crimson!85!black, align=right, fill=white, inner sep=1.5pt, anchor=east]
+      at (axis cs:0.365, -0.58) {$h=0.38$: unproj.\ FM wins,\\yet VAP QSL beats FM\\across $[111],[110],[001]$};
+
+    \node[anchor=south west, font=\small\bfseries, fill=white, inner sep=2pt]
+      at (axis cs:0.00, -1.26) {(a)};
+  \end{axis}
+
+  % Panel (b): alpha-RuCl3 ray (K=-1, Gamma=0.30, Gamma'=-0.10) directional anisotropy
+  \begin{axis}[
+    name=axB3b,
+    at={(axB3a.below south west)},
+    anchor=above north west,
+    yshift=-1.05cm,
+    width=0.92\textwidth,
+    height=6.1cm,
+    axis background/.style={fill=white},
+    xlabel={Magnetic field $h_{\mathrm{Pauli}}$ \quad ($K_{\mathrm{Pauli}}=-1$, $\Gamma=0.30$, $\Gamma'=-0.10$)},
+    ylabel={Energy per site $E/N$ (Pauli units)},
+    xmin=-0.02, xmax=0.62,
+    ymin=-1.56, ymax=-0.50,
+    xtick={0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6},
+    grid=major,
+    grid style={dotted, gray!45},
+    tick label style={font=\footnotesize},
+    label style={font=\small},
+    unbounded coords=jump,
+    legend style={
+      at={(0.5,1.04)}, anchor=south,
+      legend columns=3,
+      font=\footnotesize,
+      fill=white, draw=labbookrule,
+      /tikz/every even column/.append style={column sep=6pt}
+    },
+  ]
+    % Exact polarized FM for [111] (hard axis) vs [001] (easy axis)
+    \addplot[color=crimson, densely dotted, line width=1.15pt, filter model angle={rucl3_ray}{111}]
+      table[x=h_pauli, y=e_2site_pol]
+      {../../../data/processed/benchmarks/wave3/hc04_cut_b3_field_angles_projection.dat};
+    \addlegendentry{Pol.\ FM $[111]$ (hard $c^*$)}
+
+    \addplot[color=gray!65!black, densely dotted, line width=1.15pt, filter model angle={rucl3_ray}{001}]
+      table[x=h_pauli, y=e_2site_pol]
+      {../../../data/processed/benchmarks/wave3/hc04_cut_b3_field_angles_projection.dat};
+    \addlegendentry{Pol.\ FM $[001]$ (easy)}
+
+    % Exact N=8 ED for [111] and [110]
+    \addplot[color=labbookaccent, line width=1.15pt, mark=*, mark size=1.8pt, filter model angle={rucl3_ray}{111}]
+      table[x=h_pauli, y=n8_e_ed]
+      {../../../data/processed/benchmarks/wave3/hc04_cut_b3_field_angles_projection.dat};
+    \addlegendentry{Exact ED $[111]$ ($N=8$)}
+
+    \addplot[color=black, line width=1.15pt, mark=square*, mark size=1.7pt, filter model angle={rucl3_ray}{110}]
+      table[x=h_pauli, y=n8_e_ed]
+      {../../../data/processed/benchmarks/wave3/hc04_cut_b3_field_angles_projection.dat};
+    \addlegendentry{Exact ED $[110]$ ($N=8$)}
+
+    % N=8 VAP for [111], [110], [001]
+    \addplot[color=ansbar, line width=1.2pt, mark=triangle*, mark size=2.3pt, filter model angle={rucl3_ray}{111}]
+      table[x=h_pauli, y=n8_e_vap]
+      {../../../data/processed/benchmarks/wave3/hc04_cut_b3_field_angles_projection.dat};
+    \addlegendentry{VAP $[111]$ ($N=8$)}
+
+    \addplot[color=orange!80!black, line width=1.2pt, mark=diamond*, mark size=2.3pt, filter model angle={rucl3_ray}{110}]
+      table[x=h_pauli, y=n8_e_vap]
+      {../../../data/processed/benchmarks/wave3/hc04_cut_b3_field_angles_projection.dat};
+    \addlegendentry{VAP $[110]$ ($N=8$)}
+
+    \addplot[color=violet!80!black, line width=1.1pt, densely dashed, mark=pentagon*, mark size=2.1pt, filter model angle={rucl3_ray}{001}]
+      table[x=h_pauli, y=n8_e_vap]
+      {../../../data/processed/benchmarks/wave3/hc04_cut_b3_field_angles_projection.dat};
+    \addlegendentry{VAP $[001]$ ($N=8$)}
+
+    \node[font=\scriptsize, text=orange!75!black, align=left, fill=white, inner sep=1.5pt, anchor=west]
+      at (axis cs:0.03, -1.43) {$\Gamma>0$ easy-plane anisotropy:\\$[110]$ RPA softens at $h=0.38$; VAP reaches $-1.240$ at $h=0.60$};
+
+    \node[anchor=north east, font=\small\bfseries, fill=white, inner sep=2pt]
+      at (axis cs:0.60, -0.55) {(b)};
+  \end{axis}
+\end{tikzpicture}
+\caption{\textbf{Slice~B3: Directional magnetic-field sweeps ($\mathbf{h}\parallel [111], [110], [001]$) comparing unprojected sc-MFT against exact $N=8, 12$ ED and positive-weight VAP.}
+(a)~Pure ferromagnetic Kitaev model ($K=-1$): unprojected sc-MFT transitions first-order to polarized FM near $h_c^{\mathrm{MF}} \approx 0.332$ even though static RPA stays strongly positive ($\lambda_{\min}\ge +0.445$ at $h=0.38$). Exact Gutzwiller projection lowers the entangled QSL by $\sim -0.15/\text{site}$, shifting $h_c$ upward by $30\text{--}40\%$ across all three field directions ($48/48$ $N=8$ and $30/30$ $N=12$ variational sandwiches verified; $\max|g|\le 10^{-10}$).
+(b)~$\alpha$-$\mathrm{RuCl}_3$-inspired ray ($K=-1$, $\Gamma=0.30$, $\Gamma'=-0.10$): positive $\Gamma$ makes $[111]$ the hard out-of-plane $c^*$ axis while $[110]$ and $[001]$ polarize far more easily, with $[110]$ RPA crossing zero at $h=0.38$ ($\lambda_{\min}=-0.022$).}
+\label{fig:slice-b3}
+\end{figure}
+\FloatBarrier
