@@ -51,6 +51,7 @@ from kitaev_mf.services.hamiltonian import (
     build_bloch_hamiltonian_4site,
 )
 from kitaev_mf.services.observables import (
+    classify_mean_field_branch,
     compute_bond_spin_correlators,
     compute_plaquette_fluxes,
     compute_sublattice_magnetizations,
@@ -131,6 +132,7 @@ __all__ = [
     "build_torus_dual_cut",
     "canonical_skew_schur",
     "check_energy_consistency",
+    "classify_mean_field_branch",
     "compare_oscillatory_mzm_scaling",
     "compute_bond_spin_correlators",
     "compute_chain_diagnostics",

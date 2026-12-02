@@ -3,7 +3,7 @@ title: Variational scMFT vs Unbiased ED and Clarabel Spin-Moment/SOS SDP Sandwic
 stream: solver-energetics
 wave: Wave-1
 status: active
-version: '1.1'
+version: '1.2'
 statement: 'At every magnetic field h in [0, 0.6], the Gutzwiller-projected scMFT energy per site E_proj(h) bounds the unbiased thermodynamic/finite-torus exact energy E_0(h) from above while Clarabel spin-moment/SOS SDP E_SDP^(k)(h) bounds it from below (E_SDP^(k)(h) <= E_0(h) <= E_proj(h)), quantifying precisely how much gauge fluctuations shift the transition from mean-field h_c* ~ 0.3325 toward exact h_c,FM.'
 claim: 'At every magnetic field h in [0, 0.6], the Gutzwiller-projected scMFT energy per site E_proj(h) bounds the unbiased thermodynamic/finite-torus exact energy E_0(h) from above while Clarabel spin-moment/SOS SDP E_SDP^(k)(h) bounds it from below (E_SDP^(k)(h) <= E_0(h) <= E_proj(h)), quantifying precisely how much gauge fluctuations shift the transition from mean-field h_c* ~ 0.3325 toward exact h_c,FM.'
 model: 'Gutzwiller-projected 4-Majorana scMFT vs finite-torus ED and Clarabel spin-moment/SOS SDP lower bounds'
@@ -43,9 +43,13 @@ dependencies:
   - K-023
   - kitaev-numerics:M1.1
 owner_notes: >-
-  PI-ratified 2026-12-02 (Stage 0 D7) from calibrated Wave-1/Wave-2B empirical evidence
-  (QSL Release-Triage & Scientific-Foundation Dossier §5.2): locked support_if/refute_if
-  thresholds and harmonized statement notation E_SDP^(2) -> E_SDP^(k).
+  PI-ratified 2026-12-02 (Stage 0 D7 + KMF-2 micro-adjustment) from calibrated Wave-1/Wave-2B
+  empirical evidence (QSL Release-Triage & Scientific-Foundation Dossier §5.2): locked
+  support_if/refute_if thresholds, harmonized statement notation E_SDP^(2) -> E_SDP^(k),
+  replaced seed-history tie-break with physical order-parameter branch classification
+  (||U||_F < 1e-6 and mean_s ||<sigma_s>||_2 >= 0.9 -> polarized), and confirmed 24/24 rows
+  satisfy every locked bound after correcting the 3 h = 0.5000 rows (N = 8, 12, 18) from qsl
+  to polarized.
 learning_log:
   - date: "2026-11-19"
     stream: "solver-energetics"
@@ -56,6 +60,9 @@ learning_log:
   - date: "2026-12-02"
     stream: "solver-energetics"
     entry: "PI-ratified (Stage 0 D7): harmonized E_SDP^(k) notation across statement/claim, locked calibrated support_if/refute_if bounds (incl. Wave-2B SU(2)_R drift <= 1e-12 & split_rhat <= 1.05), and promoted status from draft to active (all owner thresholds locked)."
+  - date: "2026-12-02"
+    stream: "solver-energetics"
+    entry: "PI-ratified (KMF-2 physical branch classification fix, version 1.2): classified qsl vs polarized branches strictly by physical order parameters (||U||_F < 1e-6 and mean |sigma| >= 0.9) rather than seed-history tie-break, relabeled the 3 collapsed h = 0.5000 rows (N = 8, 12, 18) from qsl to polarized in hc02_ed_sdp_scmft_sandwich.dat, updated .meta.json SHA-256, and verified 24/24 rows satisfy every locked HC-02 bound (QSL width <= 0.1553 <= 0.16, CI half-width <= 0.00414 <= 0.005; polarized width <= 0.2548 <= 0.28, CI half-width <= 0.00930 <= 0.015)."
 history:
   - date: "2026-11-19"
     actor: antigravity
@@ -66,3 +73,6 @@ history:
   - date: "2026-12-02"
     actor: pi-ratified-d7
     note: "PI-ratified Rule 08 threshold locks and E_SDP^(k) notation harmonization (status: active, version: 1.1)."
+  - date: "2026-12-02"
+    actor: pi-ratified-kmf2
+    note: "PI-ratified KMF-2 physical order-parameter branch classification and relabeling of 3 h=0.5000 rows to polarized; 24/24 rows satisfy all locked HC-02 bounds (status: active, version: 1.2)."

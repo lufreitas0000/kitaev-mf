@@ -3,7 +3,19 @@ title: Self-Consistent Two-Vison Interaction V(R) and Oscillatory MZM Hybridizat
 stream: real-space-defects
 wave: Wave-1
 status: active
-version: '1.1'
+version: '1.2'
+certification_scope:
+  certified_L_le_15: >-
+    Period-3 Lahtinen oscillatory-vs-monotone modulation at L <= 15
+    (Delta_BIC = +18.70..+64.24), 100% topological trapping (defs == 2,
+    plaquette flux drift <= 1e-6, eps_gauge <= 1e-10), KWG static chiral bridge
+    match <= 1e-7 (kappa_static = kappa_KWG / 2), and h=0 projected deconfinement
+    (Delta_BIC = +17.24..+21.69).
+  pending_L20: >-
+    L = 20 oscillatory-exponential vs oscillatory-power-law comparison
+    (Delta_BIC_log > 10), two-sided leave-L_min / leave-L_max holdout validation
+    at L = 20, and quantitative 1/kappa scaling of xi_osc remain explicitly
+    pending_L20 until Track F5 (KWG#15) / larger-L runs.
 statement: 'Under self-consistent 4-Majorana purification + DIIS/L-Broyden across torus sizes L in {8, 10, 12, 15, 16, 18, 20}, an isolated vortex pair (W_p1 = W_p2 = -1) exhibits an attractive potential V(R) saturating to the isolated-vison creation plateau (with h=0 projected deconfinement Delta_BIC = +17.24..+21.69) while its hybridized Majorana mode splitting decays with the Lahtinen period-3 intervalley oscillatory exponential envelope A |cos(2*pi*R/3 + phi)| exp(-R/xi_osc) with 1/kappa contraction of xi_osc.'
 claim: 'Under self-consistent 4-Majorana purification + DIIS/L-Broyden across torus sizes L in {8, 10, 12, 15, 16, 18, 20}, an isolated vortex pair (W_p1 = W_p2 = -1) exhibits an attractive potential V(R) saturating to the isolated-vison creation plateau (with h=0 projected deconfinement Delta_BIC = +17.24..+21.69) while its hybridized Majorana mode splitting decays with the Lahtinen period-3 intervalley oscillatory exponential envelope A |cos(2*pi*R/3 + phi)| exp(-R/xi_osc) with 1/kappa contraction of xi_osc.'
 model: 'Self-consistent 4-Majorana finite-torus purification with DIIS/L-Broyden fixed point'
@@ -27,10 +39,12 @@ metrology:
   method: Multi-L finite-size scaling comparison (Lahtinen oscillatory exponential vs monotone exponential and oscillatory power-law) with Delta_BIC > 10 and two-sided leave-L_min / leave-L_max holdout checks
   support_if: >-
     100% topological trapping (defs == 2, plaquette flux drift <= 1e-6, eps_gauge <= 1e-10);
-    KWG static chiral bridge match <= 1e-7 (with kappa_static = kappa_KWG / 2); Lahtinen
-    oscillatory exponential envelope beats monotone exponential with Delta_BIC > 10 and beats
-    oscillatory power-law with Delta_BIC_log > 10 at L=20 (> 5 at L <= 15); 1/kappa contraction
-    of xi_osc; leave_lmax holdout residual <= 0.15 for kappa >= 0.06.
+    KWG static chiral bridge match <= 1e-7 (with kappa_static = kappa_KWG / 2); certified at
+    L <= 15: Lahtinen period-3 oscillatory exponential envelope beats monotone exponential
+    with Delta_BIC > 10 (observed +18.70..+64.24); pending_L20 (awaiting Track F5 / KWG#15
+    and larger-L runs): oscillatory exponential beats oscillatory power-law with
+    Delta_BIC_log > 10 at L = 20 (> 5 at L <= 15), quantitative 1/kappa contraction of
+    xi_osc, and leave_lmax holdout residual <= 0.15 for kappa >= 0.06.
   refute_if: >-
     Topological flux loss (defs != 2 or flux drift > 1e-6), gauge residual eps_gauge > 1e-8,
     or oscillatory power-law wins over oscillatory exponential (Delta_BIC_log < -10).
@@ -47,12 +61,14 @@ dependencies:
   - K-021
   - kitaev-walk-geometry:HC-11
 owner_notes: >-
-  PI-ratified 2026-12-02 (Stage 0 D7) from calibrated Wave-1/Wave-2C empirical evidence
-  (QSL Release-Triage & Scientific-Foundation Dossier §5.2): fixed /6 -> /2 KWG bridge slip,
-  replaced refuted monotone-exponential form with Lahtinen period-3 oscillatory envelope
-  (Delta_BIC_osc_vs_mono = +18.70..+64.24; Delta_BIC_log = +5.15..+8.87 on L <= 15; h=0
-  projected deconfinement Delta_BIC = +17.24..+21.69), and aligned eps_gauge <= 1e-10
-  (converged 1.71e-11).
+  PI-ratified 2026-12-02 (Stage 0 D7 + KMF-3 micro-adjustment) from calibrated Wave-1/Wave-2C
+  empirical evidence (QSL Release-Triage & Scientific-Foundation Dossier §5.2): fixed /6 -> /2
+  KWG bridge slip, replaced refuted monotone-exponential form with Lahtinen period-3
+  oscillatory envelope, kept status active while explicitly scoping the certified result to
+  period-3 oscillatory-vs-monotone modulation at L <= 15 (Delta_BIC = +18.70..+64.24; plus
+  h=0 projected deconfinement Delta_BIC = +17.24..+21.69 and eps_gauge <= 1e-10, converged
+  1.71e-11), and marking the L = 20 oscillatory power-law/holdout comparison and quantitative
+  1/kappa scaling of xi_osc explicitly pending_L20 until Track F5 (KWG#15) / larger-L runs.
 learning_log:
   - date: "2026-11-19"
     stream: "real-space-defects"
@@ -63,6 +79,9 @@ learning_log:
   - date: "2026-12-02"
     stream: "real-space-defects"
     entry: "PI-ratified (Stage 0 D7): amended /6 -> /2 KWG bridge assumption, adopted Lahtinen period-3 oscillatory envelope (Wave-2C Delta_BIC_osc_vs_mono = +18.70..+64.24, Delta_BIC_log = +5.15..+8.87 on L<=15; h=0 projected deconfinement Delta_BIC = +17.24..+21.69), aligned eps_gauge <= 1e-10, locked support_if/refute_if, and promoted status from draft to active (all owner thresholds locked)."
+  - date: "2026-12-02"
+    stream: "real-space-defects"
+    entry: "PI-ratified (KMF-3 Rule 08 scoping refinement, version 1.2): kept status active, explicitly scoped the certified claim to period-3 oscillatory-vs-monotone modulation at L <= 15 (Delta_BIC = +18.70..+64.24), and marked the L = 20 power-law/holdout comparison and quantitative 1/kappa scaling of xi_osc explicitly pending_L20 until Track F5 (KWG#15) / larger-L runs."
 history:
   - date: "2026-11-19"
     actor: antigravity
@@ -73,3 +92,6 @@ history:
   - date: "2026-12-02"
     actor: pi-ratified-d7
     note: "PI-ratified Rule 08 threshold locks, /6 -> /2 fix, Lahtinen oscillatory envelope, and eps_gauge <= 1e-10 (status: active, version: 1.1)."
+  - date: "2026-12-02"
+    actor: pi-ratified-kmf3
+    note: "PI-ratified KMF-3 scope refinement: certified period-3 oscillatory-vs-monotone modulation at L <= 15 (Delta_BIC = +18.70..+64.24) while marking L = 20 power-law/holdout comparison and quantitative 1/kappa scaling pending_L20 until Track F5 (KWG#15) / larger-L runs (status: active, version: 1.2)."

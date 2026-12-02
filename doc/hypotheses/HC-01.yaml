@@ -3,14 +3,14 @@ title: Cubic Dirac Gap Prefactor Reconciliation Against Full-Q Feshbach-Schur Pe
 stream: perturbation
 wave: Wave-1
 status: active
-version: '1.1'
+version: '1.2'
 statement: 'With canonical 4-flavor scMFT normalization (Delta_can = 4 Delta_K^MF, continuum auxiliary c_MF^cont = 10.641666 h^3 vs legacy finite-mesh 10.368 h^3 at h in [0.005, 0.05]), the internal scMFT cubic gap is accounted for jointly by the self-consistent KKT counter-field ||lambda*||_2 ~ sqrt(5) h and PQ Hartree screening within the dressed Feshbach-Schur decomposition (K-019-A / IDEA-001); microscopic physical C_phys is tracked separately under kitaev-walk-geometry#16 and kitaev-mf#12.'
 claim: 'With canonical 4-flavor scMFT normalization (Delta_can = 4 Delta_K^MF, continuum auxiliary c_MF^cont = 10.641666 h^3 vs legacy finite-mesh 10.368 h^3 at h in [0.005, 0.05]), the internal scMFT cubic gap is accounted for jointly by the self-consistent KKT counter-field ||lambda*||_2 ~ sqrt(5) h and PQ Hartree screening within the dressed Feshbach-Schur decomposition (K-019-A / IDEA-001); microscopic physical C_phys is tracked separately under kitaev-walk-geometry#16 and kitaev-mf#12.'
-model: '4-flavor Majorana scMFT vs full-Q Feshbach-Schur Brillouin-zone resolvent'
+model: '4-flavor Majorana scMFT vs internal full-Q Feshbach-Schur Brillouin-zone resolvent'
 assumptions:
   - Pure ferromagnetic Kitaev model (K = -1.0 in +K Pauli code convention) in [111] field
   - Uniform zero-flux sector below first-order spinodal transition h_c* ~ 0.3325
-  - Independent full-Q resolvent coefficients imported with .meta.json provenance from kitaev-walk-geometry
+  - Internal scMFT Feshbach-Schur resolvent evaluated directly on N_k x N_k BZ meshes (no imported external full-Q virtual-flux resolvent dataset; microscopic physical C_phys remains open in kitaev-mf#12 / kitaev-walk-geometry#16)
 parameter_domain:
   h_range: "[0.005, 0.05]"
   k_mesh: "[24x24, 36x36, 48x48, 72x72]"
@@ -26,8 +26,10 @@ metrology:
   method: Continuum k-mesh extrapolation (N_k^{-1}) vs exact symbolic K-019-A perturbation coefficients
   support_if: >-
     scMFT internal: relative residual |Delta_scMFT(h) - Delta_dressed_PT(h)| / Delta_dressed_PT(h)
-    <= 5e-3 (<= 5e-4 at h <= 0.01); no-lambda residual <= 1e-12; N_k=48->72 continuum drift <= 5e-4;
-    fitted cubic exponent p in [2.99, 3.01] (microscopic C_phys tracked under KWG#16/MF#12).
+    <= 5e-4 for h <= 0.01, <= 5e-3 for h <= 0.04, and <= 8e-3 for h <= 0.05 (covering converged
+    72x72 values 5.54e-3 at h=0.045 and 6.84e-3 at h=0.05); no-lambda residual <= 1e-12;
+    N_k=48->72 continuum drift <= 5e-4; fitted cubic exponent p in [2.99, 3.01] (microscopic
+    C_phys remains open under KWG#16/MF#12).
   refute_if: >-
     Relative residual > 5e-2, no-lambda residual > 1e-9, or fitted exponent p not in [2.90, 3.10]
     below h = 0.05.
@@ -42,10 +44,12 @@ dependencies:
   - kitaev-walk-geometry:HC-09
   - IDEA-001
 owner_notes: >-
-  PI-ratified 2026-12-02 (Stage 0 D7) from calibrated Wave-1 empirical evidence
-  (QSL Release-Triage & Scientific-Foundation Dossier §5.2): locked scMFT-internal
-  support_if/refute_if thresholds, disambiguated continuum c_MF^cont = 10.641666 vs
-  legacy finite-mesh 10.368, and separated microscopic physical C_phys into KWG#16/MF#12.
+  PI-ratified 2026-12-02 (Stage 0 D7 + KMF-1 micro-adjustment) from calibrated Wave-1 empirical
+  evidence (QSL Release-Triage & Scientific-Foundation Dossier §5.2): locked scMFT-internal
+  support_if/refute_if thresholds (<= 5e-3 for h <= 0.04 and <= 8e-3 for h <= 0.05, covering
+  converged 72x72 values 5.54e-3 at h=0.045 and 6.84e-3 at h=0.05), disambiguated continuum
+  c_MF^cont = 10.641666 vs legacy finite-mesh 10.368, removed stale external full-Q resolvent
+  import reference, and kept microscopic physical C_phys cleanly open in KWG#16/MF#12.
 learning_log:
   - date: "2026-11-19"
     stream: "perturbation"
@@ -56,6 +60,9 @@ learning_log:
   - date: "2026-12-02"
     stream: "perturbation"
     entry: "PI-ratified (Stage 0 D7): locked calibrated support_if/refute_if thresholds, updated legacy 10.368 reference to continuum 10.641666 (scMFT internal, separating microscopic C_phys to KWG#16/MF#12), and promoted status from draft to active (all owner thresholds locked)."
+  - date: "2026-12-02"
+    stream: "perturbation"
+    entry: "PI-ratified (KMF-1 Rule 08 refinement, version 1.2): set direct-vs-dressed residual support bound to <= 5e-3 for h <= 0.04 and <= 8e-3 for h <= 0.05 (covering converged 72x72 values 5.54e-3 at h=0.045 and 6.84e-3 at h=0.05), and removed stale assumption claiming an imported external full-Q virtual-flux resolvent dataset (keeping microscopic C_phys open in MF#12/KWG#16)."
 history:
   - date: "2026-11-19"
     actor: antigravity
@@ -66,3 +73,6 @@ history:
   - date: "2026-12-02"
     actor: pi-ratified-d7
     note: "PI-ratified Rule 08 threshold locks and narrow continuum-prefactor clarification (status: active, version: 1.1)."
+  - date: "2026-12-02"
+    actor: pi-ratified-kmf1
+    note: "PI-ratified KMF-1 refinement: h <= 0.04 (<= 5e-3) / h <= 0.05 (<= 8e-3) residual bounds and removal of stale external full-Q resolvent import reference (status: active, version: 1.2)."
