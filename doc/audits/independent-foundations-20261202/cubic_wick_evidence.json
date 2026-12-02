@@ -1,0 +1,43 @@
+{
+  "pairing_support": [
+    [
+      0,
+      4
+    ],
+    [
+      1,
+      8
+    ],
+    [
+      5,
+      9
+    ],
+    [
+      2,
+      6
+    ],
+    [
+      3,
+      10
+    ],
+    [
+      7,
+      11
+    ]
+  ],
+  "pure_covariance_exact": true,
+  "all_onsite_covariance_blocks_zero": true,
+  "one_bilinear_means": [
+    0,
+    0,
+    0
+  ],
+  "three_bilinear_expectation": "1",
+  "product_of_bilinear_means": "0",
+  "fock_projector_rank": 1,
+  "fock_projector_exact_checks": true,
+  "joint_physical_projection_weight": 0.25,
+  "cubic_euler_tangent_expectation": "3",
+  "required_cubic_counterterm": "-2 E3",
+  "numpy_version": "2.5.5"
+}
