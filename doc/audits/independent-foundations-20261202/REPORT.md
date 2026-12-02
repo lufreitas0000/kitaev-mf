@@ -108,3 +108,9 @@ Continued-pass recommendations published on 2026-12-02:
 - R5: [Cubic auxiliary-field saddle omits Gaussian cross contractions — issue #38](https://github.com/lufreitas0000/kitaev-mf/issues/38).
 
 Both issues link the exact source revision and evidence commit `60dc07a81c5281c60a956ea03590464cc88637eb`. The next repository's existing ring-exchange issue (`kitaev-derivation#8`) was checked: open, with no comments at this checkpoint. Its working tree has an existing untracked `.worktrees/` directory, which must be preserved. The active advisory goal remains ongoing.
+
+## Producer correction follow-through: ring exchange
+
+The continued audit independently reproduced the ring-exchange correction on `kitaev-derivation` candidate `1db307092d45232a9af513d74aa453049e0ce841` using a separately constructed 924-state occupation-bit Fock calculation and 4096-string Pauli decomposition. Both mixed-hopping cases agree with the candidate winding matrices to maximum entry differences below `9e-19`; 12 targeted ring/export tests passed in the sandbox. This verifies the bounded correction at that revision, not the complete PR or a microscopic material derivation.
+
+The [producer report and reproducible oracle](https://github.com/lufreitas0000/kitaev-derivation/tree/audit/independent-foundations-20261202/doc/audits/independent-foundations-20261202) and [scoped issue receipt](https://github.com/lufreitas0000/kitaev-derivation/issues/8#issuecomment-7351538505) document the evidence. The active mean-field copy still contains the superseded ring column, so [consumer issue #39](https://github.com/lufreitas0000/kitaev-mf/issues/39) requests a scoped quarantine/schema handoff. A source/script search found no explicit numerical use of that column; no phase-diagram contamination is asserted. The next bounded verification concerns physical-hopping truncation accuracy under the producer's existing issue #7. The advisory goal remains active.
