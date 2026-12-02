@@ -9,15 +9,26 @@ from math import sqrt
 import numpy as np
 import torch
 from numpy.typing import NDArray
-from scipy.special import ndtr, ndtri
 
 from kitaev_mf.domain.lattice import make_honeycomb_2site
 from kitaev_mf.domain.parameters import ModelParameters
 from kitaev_mf.domain.state import MeanFieldState
 from kitaev_mf.services.gutzwiller_diagnostics import (
+    ZeroPhysicalWeightError as ZeroPhysicalWeightError,
+)
+from kitaev_mf.services.gutzwiller_diagnostics import (
     _integrated_autocorr as _integrated_autocorr,
 )
-from kitaev_mf.services.gutzwiller_diagnostics import compute_chain_diagnostics
+from kitaev_mf.services.gutzwiller_diagnostics import (
+    bca_confidence_interval as bca_confidence_interval,
+)
+from kitaev_mf.services.gutzwiller_diagnostics import (
+    complex_pfaffian as complex_pfaffian,
+)
+from kitaev_mf.services.gutzwiller_diagnostics import (
+    compute_chain_diagnostics,
+    compute_thouless_physical_weight,
+)
 from kitaev_mf.services.hamiltonian import build_bond_hopping_matrices, build_on_site_matrices
 
 
@@ -35,6 +46,7 @@ class ExactGutzwillerResult:
     magnetization_111: float
     plaquette_flux: float
     nn_bond_correlator: float
+    physical_weight: float = float("nan")
 
 
 @dataclass(frozen=True, slots=True)
@@ -67,87 +79,6 @@ class VMCGutzwillerResult:
     split_rhat: float = float("nan")
     mixing_verified: bool = False
     mixing_status: str = "unverified"
-
-
-def bca_confidence_interval(
-    values: NDArray[np.float64],
-    *,
-    confidence: float = 0.95,
-    n_boot: int = 2000,
-    seed: int = 12345,
-    mid_p: bool = False,
-) -> tuple[float, float]:
-    """Compute non-parametric BCa confidence interval with degenerate-array and range guards."""
-    arr = np.asarray(values, dtype=np.float64)
-    if arr.size == 0 or not np.all(np.isfinite(arr)):
-        raise ValueError("bca_confidence_interval requires non-empty finite values.")
-    if not (0.0 < confidence < 1.0):
-        raise ValueError(f"confidence must lie strictly in (0, 1), got {confidence}")
-    if n_boot < 1:
-        raise ValueError(f"n_boot must be >= 1, got {n_boot}")
-    n = arr.size
-    if n < 2 or float(np.ptp(arr)) <= 1e-13 * max(1.0, float(np.abs(np.mean(arr)))):
-        m = float(np.mean(arr))
-        return m, m
-
-    alpha = 0.5 * (1.0 - confidence)
-    theta_hat = float(np.mean(arr))
-    rng = np.random.default_rng(seed)
-    idx = rng.integers(0, n, size=(n_boot, n))
-    boot_means = np.mean(arr[idx], axis=1)
-
-    prop_less = (
-        float(np.mean(boot_means < theta_hat) + 0.5 * np.mean(boot_means == theta_hat))
-        if mid_p
-        else float(np.mean(boot_means < theta_hat))
-    )
-    prop_less = min(max(prop_less, 0.5 / n_boot), 1.0 - 0.5 / n_boot)
-    z0 = float(ndtri(prop_less))
-
-    total = float(np.sum(arr))
-    jack = (total - arr) / float(n - 1)
-    jack_mean = float(np.mean(jack))
-    diff = jack_mean - jack
-    denom = float(np.sum(diff * diff)) ** 1.5
-    acc = float(np.sum(diff**3)) / (6.0 * denom) if denom > 1e-30 else 0.0
-
-    def _adj_q(z_a: float) -> float:
-        numer = z0 + z_a
-        denom_q = 1.0 - acc * numer
-        if abs(denom_q) < 1e-12:
-            return alpha if z_a < 0.0 else 1.0 - alpha
-        return float(ndtr(z0 + numer / denom_q))
-
-    q_low = float(np.clip(_adj_q(float(ndtri(alpha))), 0.0, 1.0))
-    q_high = float(np.clip(_adj_q(float(ndtri(1.0 - alpha))), 0.0, 1.0))
-    lo, hi = np.quantile(boot_means, [q_low, q_high])
-    return float(lo), float(hi)
-
-
-def complex_pfaffian(matrix: NDArray[np.complex128], tol: float = 1e-14) -> complex:
-    """Compute the complex Pfaffian Pf(M) via skew-symmetric Parlett-Reid pivoting."""
-    n = matrix.shape[0]
-    if n == 0:
-        return 1.0 + 0.0j
-    if n % 2 != 0:
-        return 0.0 + 0.0j
-    m = matrix.astype(np.complex128, copy=True)
-    pf = 1.0 + 0.0j
-    for k in range(0, n, 2):
-        col = int(np.argmax(np.abs(m[k + 1 :, k]))) + k + 1
-        pivot = m[k, col]
-        if abs(pivot) < tol:
-            return 0.0 + 0.0j
-        if col != k + 1:
-            m[[k + 1, col], k:] = m[[col, k + 1], k:]
-            m[k:, [k + 1, col]] = m[k:, [col, k + 1]]
-            pf = -pf
-        pf *= pivot
-        if k + 2 < n:
-            b0 = m[k, k + 2 :]
-            b1 = m[k + 1, k + 2 :]
-            m[k + 2 :, k + 2 :] += (np.outer(b1, b0) - np.outer(b0, b1)) / pivot
-    return complex(pf)
 
 
 def torus_site(nx: int, ny: int, x: int, y: int, sublattice: int) -> int:
@@ -379,21 +310,20 @@ def build_thouless_data(
 def exact_wavefunction_from_thouless(
     ref: NDArray[np.int8],
     z_eff: NDArray[np.complex128],
+    *,
+    weight_tol: float = 1e-14,
+    raise_on_zero_weight: bool = False,
 ) -> NDArray[np.complex128] | None:
     """Contract normalized 2^N exact Gutzwiller spin state from Thouless data `(ref, z_eff)`."""
-    n_sites = ref.size
-    if n_sites > 14:
-        raise ValueError("Exact 2^N contraction bounded to N <= 14; use VMC for N >= 16.")
-    psi = np.empty(1 << n_sites, dtype=np.complex128)
-    for tau in range(1 << n_sites):
-        j_idx = [
-            m for s in range(n_sites) if ((tau >> s) & 1) != int(ref[s]) for m in (2 * s, 2 * s + 1)
-        ]
-        psi[tau] = complex_pfaffian(z_eff[np.ix_(j_idx, j_idx)])
-    norm_val = float(np.linalg.norm(psi))
-    if norm_val < 1e-12:
+    psi, weight = compute_thouless_physical_weight(
+        ref,
+        z_eff,
+        weight_tol=weight_tol,
+        raise_on_zero_weight=raise_on_zero_weight,
+    )
+    if weight <= weight_tol:
         return None
-    return np.asarray(psi / norm_val, dtype=np.complex128)
+    return psi
 
 
 def evaluate_exact_fock_equivalence(a_mat: NDArray[np.float64], n_sites: int = 2) -> float:
@@ -523,6 +453,7 @@ def evaluate_exact_gutzwiller(
     state: MeanFieldState,
     *,
     twists: tuple[tuple[int, int], ...] = ((-1, -1), (-1, 1), (1, -1), (1, 1)),
+    weight_tol: float = 1e-14,
 ) -> ExactGutzwillerResult:
     """Evaluate exact 2^N Gutzwiller-projected observables selecting lowest-energy twist."""
     n_sites = 2 * nx * ny
@@ -534,14 +465,16 @@ def evaluate_exact_gutzwiller(
     params = ModelParameters(K=-1.0, h=(comp, comp, comp))
 
     best_res: ExactGutzwillerResult | None = None
+    max_weight_seen = 0.0
     for bc in twists:
         a_mat = assemble_torus_majorana_matrix(nx, ny, params, state, bc_twist=bc)
         tdata = build_thouless_data(a_mat, n_sites)
         if tdata is None:
             continue
         ref, z_eff, cond = tdata
-        psi = exact_wavefunction_from_thouless(ref, z_eff)
-        if psi is None:
+        psi, phys_weight = compute_thouless_physical_weight(ref, z_eff, weight_tol=weight_tol)
+        max_weight_seen = max(max_weight_seen, phys_weight)
+        if phys_weight <= weight_tol:
             continue
         e_site, m111, wp, nn_bond = _exact_spin_observables(nx, ny, h, psi)
         cand = ExactGutzwillerResult(
@@ -555,12 +488,17 @@ def evaluate_exact_gutzwiller(
             magnetization_111=m111,
             plaquette_flux=wp,
             nn_bond_correlator=nn_bond,
+            physical_weight=phys_weight,
         )
         if best_res is None or cand.e_proj_per_site < best_res.e_proj_per_site:
             best_res = cand
 
     if best_res is None:
-        raise RuntimeError(f"No parity-admissible topological twist found on ({nx},{ny}) at h={h}.")
+        raise ZeroPhysicalWeightError(
+            max_weight_seen,
+            weight_tol,
+            context=f"no parity-admissible physical twist on ({nx},{ny}) at h={h}",
+        )
     return best_res
 
 
