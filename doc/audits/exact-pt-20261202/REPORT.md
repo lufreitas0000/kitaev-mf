@@ -56,3 +56,7 @@ No matched finite-torus mean-field calculation, continuum extrapolation, physica
 The read-only repository compression snapshot records 82 production Python files, 22,125 lines, 140,052 surface tokens and clone redundancy 0.360583. It flags the existing 940-line `services/real_space.py`; that file is unchanged by the two feature commits under review. This is passive structural evidence, not a new scientific finding or a request to refactor an active owner's code. No full literature/vault or release-lineage clearance is claimed by this bounded contract audit.
 
 Agent owns evidence, GitHub recommendations and subsequent independent replay. Constructive owner owns corrections. PI action: none for this bounded recommendation.
+
+## Published handoff
+
+The candidate is now published as PR #41 at the same reviewed commit. The provenance recommendation is [issue #42](https://github.com/lufreitas0000/kitaev-mf/issues/42); the scoped positive Feshbach receipt and semidefinite wording recommendation are [recorded on issue #12](https://github.com/lufreitas0000/kitaev-mf/issues/12#issuecomment-7353063625). Both were read back from GitHub. Evidence commit: `ccf79a1`.
