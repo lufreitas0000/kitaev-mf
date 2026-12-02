@@ -1,0 +1,118 @@
+{
+  "candidate_sha": "3439378d4738b66efa8f0056cd83353951ccb31b",
+  "N": 18,
+  "independent_ground_energy_per_site": -0.7939723678960662,
+  "ground_count": 3,
+  "ground_residual": 4.425127034730186e-14,
+  "global_Z_parity_sectors": [
+    {
+      "global_Z_parity": 0,
+      "ground_count": 2,
+      "ground_energies": [
+        -14.29150262212919,
+        -14.291502622129103
+      ]
+    },
+    {
+      "global_Z_parity": 1,
+      "ground_count": 1,
+      "ground_energies": [
+        -14.291502622129043
+      ]
+    }
+  ],
+  "plaquettes": [
+    {
+      "x": 0,
+      "y": 0,
+      "restricted_eigenvalues": [
+        0.9999999999999933,
+        0.9999999999999939,
+        0.9999999999999991
+      ],
+      "W_minus_I_ground_action_norm": 8.672985968351891e-14
+    },
+    {
+      "x": 0,
+      "y": 1,
+      "restricted_eigenvalues": [
+        0.9999999999999933,
+        0.9999999999999939,
+        0.9999999999999982
+      ],
+      "W_minus_I_ground_action_norm": 7.962950240747032e-14
+    },
+    {
+      "x": 0,
+      "y": 2,
+      "restricted_eigenvalues": [
+        0.9999999999999931,
+        0.9999999999999934,
+        0.9999999999999988
+      ],
+      "W_minus_I_ground_action_norm": 7.585829528019883e-14
+    },
+    {
+      "x": 1,
+      "y": 0,
+      "restricted_eigenvalues": [
+        0.9999999999999933,
+        0.9999999999999936,
+        0.9999999999999987
+      ],
+      "W_minus_I_ground_action_norm": 8.259857390524059e-14
+    },
+    {
+      "x": 1,
+      "y": 1,
+      "restricted_eigenvalues": [
+        0.9999999999999931,
+        0.9999999999999941,
+        0.9999999999999983
+      ],
+      "W_minus_I_ground_action_norm": 9.199454036660571e-14
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "restricted_eigenvalues": [
+        0.9999999999999936,
+        0.9999999999999942,
+        0.9999999999999982
+      ],
+      "W_minus_I_ground_action_norm": 9.887715431187252e-14
+    },
+    {
+      "x": 2,
+      "y": 0,
+      "restricted_eigenvalues": [
+        0.9999999999999927,
+        0.999999999999993,
+        0.9999999999999982
+      ],
+      "W_minus_I_ground_action_norm": 9.068654865411863e-14
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "restricted_eigenvalues": [
+        0.9999999999999927,
+        0.9999999999999941,
+        0.9999999999999986
+      ],
+      "W_minus_I_ground_action_norm": 8.809542631190783e-14
+    },
+    {
+      "x": 2,
+      "y": 2,
+      "restricted_eigenvalues": [
+        0.9999999999999926,
+        0.9999999999999939,
+        0.9999999999999984
+      ],
+      "W_minus_I_ground_action_norm": 8.602572146843581e-14
+    }
+  ],
+  "conclusion": "all nine W_p act as +I on the complete recovered ground subspace",
+  "numpy_version": "2.5.5"
+}
