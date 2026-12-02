@@ -1,0 +1,45 @@
+{
+  "candidate_sha": "b029f497a381bc93c42ab02685038e45e4b88da0",
+  "candidate_module": "src/kitaev_mf/domain/qsl_bridge.py",
+  "numpy": "2.5.5",
+  "algebra_errors": {
+    "x_left": 0.0,
+    "x_right": 0.0,
+    "x_reflection": 0.0,
+    "x_M": 0.0,
+    "x_G": 0.0,
+    "x_N": 0.0,
+    "x_spin_fock": 0.0,
+    "x_lambda_fock": 0.0,
+    "y_left": 0.0,
+    "y_right": 0.0,
+    "y_reflection": 0.0,
+    "y_M": 0.0,
+    "y_G": 0.0,
+    "y_N": 0.0,
+    "y_spin_fock": 0.0,
+    "y_lambda_fock": 0.0,
+    "z_left": 0.0,
+    "z_right": 0.0,
+    "z_reflection": 0.0,
+    "z_M": 0.0,
+    "z_G": 0.0,
+    "z_N": 0.0,
+    "z_spin_fock": 0.0,
+    "z_lambda_fock": 0.0
+  },
+  "local_parity": 1.0,
+  "canonical_pfaffian": 1.0,
+  "legacy_pfaffian": -1.0,
+  "ports": {
+    "QSLMeanFieldPortState": {
+      "default_tag": "conventions-v2.0",
+      "v3_rejection": "Unsupported conventions_version 'conventions-v3.0'; expected 'conventions-v2.0'"
+    },
+    "QSLInhomogeneousPortState": {
+      "default_tag": "conventions-v2.0",
+      "v3_rejection": "Unsupported conventions_version 'conventions-v3.0'; expected 'conventions-v2.0'"
+    }
+  },
+  "warrant": "numeric_oracle; local finite Fock matrix checks only"
+}
