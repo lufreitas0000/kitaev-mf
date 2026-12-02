@@ -1,8 +1,8 @@
 \begin{tikzpicture}[
   font=\small,
   >=Stealth,
-  stepbox/.style={draw=#1, fill=#1!8, rounded corners=3pt, line width=0.9pt, inner sep=5pt, align=center, minimum height=1.75cm},
-  gatebox/.style={draw=#1, fill=#1!7, rounded corners=3pt, line width=0.85pt, inner sep=5pt, align=center, minimum height=1.75cm}
+  stepbox/.style={draw=#1, fill=#1!8, rounded corners=3.5pt, line width=1.0pt, inner sep=6pt, align=center, minimum height=2.65cm},
+  gatebox/.style={draw=#1, fill=#1!7, rounded corners=3.5pt, line width=0.95pt, inner sep=6pt, align=center, minimum height=2.35cm}
 ]
   \definecolor{navy}{HTML}{1A365D}
   \definecolor{tealc}{HTML}{1B6B5A}
@@ -11,67 +11,74 @@
   \definecolor{warmbg}{HTML}{F7F3EA}
 
   % ==================== TOP ROW: Primal-Dual Self-Consistent Loop ====================
-  \node[anchor=west, font=\bfseries\small, text=navy] at (0, 6.75) {(a) Self-Consistent Primal--Dual Fixed-Point Architecture ($x = \Phi(x)$)};
+  \node[anchor=west, font=\bfseries\normalsize, text=navy] at (0, 7.90)
+    {(a) Zero-Temperature Primal--Dual Fixed-Point Architecture ($x = \Phi(x)$)};
 
-  \node[stepbox=navy, text width=2.85cm] (state) at (1.58, 5.15) {%
-    {\footnotesize\textbf{1. State Vector}}\\[2.5pt]
-    {\scriptsize $x^{(k)} = (\mathsf{U},\mathsf{V},\boldsymbol{\lambda})$\\skew retract $\mathsf{V}_i^T=-\mathsf{V}_i$}};
+  \node[stepbox=navy, text width=3.45cm, anchor=west] (state) at (0, 5.95) {%
+    {\small\bfseries 1. State Vector}\\[4pt]
+    $x^{(k)} = (\mathsf{U},\mathsf{V},\boldsymbol{\lambda})$\\[3pt]
+    skew retract\\
+    $\mathsf{V}_i^T=-\mathsf{V}_i$};
 
-  \node[stepbox=navy, text width=3.10cm] (ham) at (5.30, 5.15) {%
-    {\footnotesize\textbf{2. Skew Assembly}}\\[2.5pt]
-    {\scriptsize $\mathbf{A}(x^{(k)}) \in \mathfrak{so}(4N)$\\or Bloch $\mathcal{H}(\mathbf{k}; x^{(k)})$}};
+  \node[stepbox=navy, text width=3.70cm, right=0.52cm of state] (ham) {%
+    {\small\bfseries 2. Skew Assembly}\\[4pt]
+    $\mathbf{A}(x^{(k)}) \in \mathfrak{so}(4N)$\\[3pt]
+    or Bloch $\mathcal{H}(\mathbf{k}; x^{(k)})$};
 
-  \node[stepbox=tealc, text width=4.65cm] (extract) at (10.02, 5.15) {%
-    {\footnotesize\textbf{3. Covariance Extraction}}\\[2.5pt]
-    {\scriptsize \emph{Track A:} Real Skew-Schur / Bloch\\
-    \emph{Track B:} Cold-Reset NS or Pad\'e $[3/2]$\\
-    $\Omega = \mathrm{i}\operatorname{sgn}(\mathrm{i}\mathbf{A})$ (or $\Omega_T$)}};
+  \node[stepbox=tealc, text width=5.25cm, right=0.52cm of ham] (extract) {%
+    {\small\bfseries 3. Covariance Extraction}\\[4pt]
+    \emph{Track A:} Real Skew-Schur / Bloch\\[2.5pt]
+    \emph{Track B:} Cold-Reset NS / Pad\'e $[3/2]$\\[2.5pt]
+    $\Omega = \mathrm{i}\operatorname{sgn}(\mathrm{i}\mathbf{A})$};
 
-  \node[stepbox=crim, text width=3.15cm] (accel) at (14.72, 5.15) {%
-    {\footnotesize\textbf{4. Primal--Dual Step}}\\[2.5pt]
-    {\scriptsize DIIS / Broyden / L-Broyden\\+ Lehmann $\mathbf{H}_{\lambda\lambda}^{-1}\mathbf{g}$}};
+  \node[stepbox=crim, text width=4.00cm, right=0.52cm of extract] (accel) {%
+    {\small\bfseries 4. Primal--Dual Step}\\[4pt]
+    DIIS / Broyden\\
+    L-Broyden\\[2.5pt]
+    + Lehmann $\mathbf{H}_{\lambda\lambda}^{-1}\mathbf{g}$};
 
-  \draw[->, navy, line width=1pt] (state.east) -- (ham.west);
-  \draw[->, navy, line width=1pt] (ham.east) -- (extract.west);
-  \draw[->, tealc, line width=1pt] (extract.east) -- (accel.west);
+  \draw[->, navy, line width=1.15pt] (state.east) -- (ham.west);
+  \draw[->, navy, line width=1.15pt] (ham.east) -- (extract.west);
+  \draw[->, tealc, line width=1.15pt] (extract.east) -- (accel.west);
 
-  % Feedback loop arrow with generous vertical clearance below all boxes
-  \draw[->, slatec, line width=0.95pt, rounded corners=4pt]
-    (accel.south) -- (14.72, 3.45) -- (1.58, 3.45) -- (state.south);
-  \node[fill=warmbg, inner sep=3pt, font=\scriptsize\bfseries, text=slatec] (iterlbl) at (8.15, 3.45)
+  % Feedback loop arrow
+  \draw[->, slatec, line width=1.05pt, rounded corners=4pt]
+    (accel.south) -- ($(accel.south)+(0,-0.80)$) -- ($(state.south)+(0,-0.80)$) -- (state.south);
+  \node[fill=warmbg, inner sep=4pt, font=\small\bfseries, text=slatec] (iterlbl) at (9.35, 3.82)
     {Iterate until residual $R(x^{(k)}) = \Phi(x^{(k)}) - x^{(k)} \to 0$};
 
-  % Exit arrow to certification funnel (cleanly below text label)
-  \draw[->, navy, line width=1.1pt] (iterlbl.south) -- (8.15, 2.75);
+  % Exit arrow to certification funnel
+  \draw[->, navy, line width=1.2pt] (iterlbl.south) -- (9.35, 3.04);
 
   % ==================== BOTTOM ROW: Four-Gate Certification Funnel ====================
-  \node[anchor=west, font=\bfseries\small, text=navy] at (0, 2.48) {(b) Deterministic Four-Gate Convergence \& Admissibility Certification};
+  \node[anchor=west, font=\bfseries\normalsize, text=navy] at (0, 2.75)
+    {(b) Deterministic Four-Gate Convergence \& Admissibility Certification};
 
-  \node[gatebox=navy, text width=3.55cm] (g1) at (1.95, 1.05) {%
-    {\footnotesize\textbf{Gate 1: Stationarity}}\\[2.5pt]
-    {\scriptsize $\|R(x)\|_\infty \le \epsilon_{\mathrm{fp}}$\\
-    \emph{Rebuilt} commutator\\
-    $\|[\mathbf{A}(\Phi(x)), \Omega]\|_F \le \epsilon_{\mathrm{c}}$}};
+  \node[gatebox=navy, text width=4.15cm, anchor=north west] (g1) at (0, 2.30) {%
+    {\small\bfseries Gate 1: Stationarity}\\[4pt]
+    $\|R(x)\|_\infty \le \epsilon_{\mathrm{fp}}$\\[2pt]
+    \emph{Rebuilt} commutator\\[2pt]
+    $\|[\mathbf{A}(\Phi(x)), \Omega]\|_F \le \epsilon_{\mathrm{c}}$};
 
-  \node[gatebox=crim, text width=3.55cm] (g2) at (6.08, 1.05) {%
-    {\footnotesize\textbf{Gate 2: KKT Dual}}\\[2.5pt]
-    {\scriptsize Gauge neutrality\\
-    $\max_{i,a}\lvert\langle G_i^a\rangle\rvert \le \epsilon_g$\\
-    Dual $\mathbf{H}_{\lambda\lambda} \succeq 0$ check}};
+  \node[gatebox=crim, text width=4.15cm, right=0.45cm of g1] (g2) {%
+    {\small\bfseries Gate 2: KKT Dual}\\[4pt]
+    Gauge neutrality\\[2pt]
+    $\max_{i,a}\lvert\langle\hat{R}_i^a\rangle\rvert \le \epsilon_g$\\[2pt]
+    Dual $\mathbf{H}_{\lambda\lambda} \succeq 0$ check};
 
-  \node[gatebox=tealc, text width=3.85cm] (g3) at (10.30, 1.05) {%
-    {\scriptsize\textbf{Gate 3: Representability}}\\[2.5pt]
-    {\scriptsize $\mathds{1}+\mathrm{i}\Omega \succeq 0$, $\|\Omega^2+\mathds{1}\|$\\
-    Bloch--gauge sphere:\\
-    $\|2\mathbf{m}_i\|^2 + \|2\mathbf{g}_i\|^2 \le 1$}};
+  \node[gatebox=tealc, text width=4.45cm, right=0.45cm of g2] (g3) {%
+    {\small\bfseries Gate 3: Representability}\\[4pt]
+    $\mathds{1}+\mathrm{i}\Omega \succeq 0$, $\|\Omega^2+\mathds{1}\|$\\[2pt]
+    Bloch--gauge sphere:\\[2pt]
+    $\|2\mathbf{m}_i\|^2 + \|2\mathbf{g}_i\|^2 \le 1$};
 
-  \node[gatebox=slatec, text width=3.65cm] (g4) at (14.62, 1.05) {%
-    {\scriptsize\textbf{Gate 4: Parity \& Flux}}\\[2.5pt]
-    {\scriptsize Global $\operatorname{Pf}(\Omega) = \pm 1$\\
-    12-Majorana plaquette\\
-    $\mathcal{W}_p = +\operatorname{Pf}(\Omega|_{\partial p})$}};
+  \node[gatebox=slatec, text width=4.20cm, right=0.45cm of g3] (g4) {%
+    {\small\bfseries Gate 4: Parity \& Flux}\\[4pt]
+    Global $\operatorname{Pf}(\Omega) = \pm 1$\\[2pt]
+    12-Majorana plaquette\\[2pt]
+    $\mathcal{W}_p = +\operatorname{Pf}(\Omega|_{\partial p})$};
 
-  \draw[->, navy, line width=0.9pt] (g1.east) -- (g2.west);
-  \draw[->, crim, line width=0.9pt] (g2.east) -- (g3.west);
-  \draw[->, tealc, line width=0.9pt] (g3.east) -- (g4.west);
+  \draw[->, navy, line width=1.05pt] (g1.east) -- (g2.west);
+  \draw[->, crim, line width=1.05pt] (g2.east) -- (g3.west);
+  \draw[->, tealc, line width=1.05pt] (g3.east) -- (g4.west);
 \end{tikzpicture}

@@ -1,7 +1,7 @@
 \begin{tikzpicture}[
   font=\small,
   >=Stealth,
-  nodebox/.style={draw=#1, fill=#1!8, rounded corners=3pt, line width=0.85pt, inner sep=5pt, align=center}
+  nodebox/.style={draw=#1, fill=#1!8, rounded corners=3.5pt, line width=0.95pt, inner sep=6.5pt, align=center}
 ]
   \definecolor{navy}{HTML}{1A365D}
   \definecolor{tealc}{HTML}{1B6B5A}
@@ -9,64 +9,70 @@
   \definecolor{slatec}{HTML}{4A5568}
   \definecolor{warmbg}{HTML}{F7F3EA}
 
-  % ==================== LEFT PANEL: State-Space Geometry ====================
-  \node[anchor=west, font=\bfseries\small, text=navy] at (0, 6.45) {(a) State-Space Geometry \& Bounds};
+  % ==================== LEFT PANEL: T=0 State-Space Geometry ====================
+  \node[anchor=west, font=\bfseries\normalsize, text=navy] at (0, 7.80) {(a) $T=0$ State-Space Geometry \& Bounds};
 
   % Outer SDP spectrahedron
-  \draw[slatec, dashed, line width=0.9pt, fill=slatec!5, rounded corners=16pt]
-    (0.05, 0.25) rectangle (7.35, 6.05);
-  \node[font=\scriptsize\bfseries, text=slatec, anchor=north west] at (0.30, 5.90) {2-RDM SDP relaxation $\mathcal{S}_{\mathrm{SDP}}^{(2)}$ ($E_{\mathrm{SDP}}^{(2)} \le E_0$)};
+  \draw[slatec, dashed, line width=1.0pt, fill=slatec!5, rounded corners=16pt]
+    (0.0, -0.45) rectangle (8.60, 7.30);
+  \node[font=\small\bfseries, text=slatec, align=center] at (4.30, 6.82)
+    {2-RDM SDP relaxation $\mathcal{S}_{\mathrm{SDP}}^{(2)}$ ($E_{\mathrm{SDP}}^{(2)} \le E_0$)};
 
   % Physical convex state space S(A)
-  \draw[navy, line width=0.95pt, fill=warmbg]
-    (3.70, 2.95) ellipse (3.25cm and 2.30cm);
-  \node[font=\scriptsize\bfseries, text=navy] at (3.70, 4.62) {Convex state space $\mathcal{S}(\mathcal{A}_\Lambda)$ (exact $E_0$)};
+  \draw[navy, line width=1.05pt, fill=warmbg]
+    (4.30, 3.25) ellipse (4.10cm and 2.98cm);
+  \node[font=\small\bfseries, text=navy, align=center] at (4.30, 5.20)
+    {Convex state space $\mathcal{S}(\mathcal{A}_\Lambda)$\\(exact $E_0$)};
 
   % Non-convex Gaussian manifold M_QF
-  \draw[tealc, line width=1.45pt, fill=tealc!13]
-    (1.25, 2.65) .. controls (1.45, 3.85) and (2.65, 3.95) .. (3.60, 3.32)
-    .. controls (4.45, 2.78) and (5.35, 3.42) .. (5.95, 2.52)
-    .. controls (6.15, 1.68) and (4.75, 1.32) .. (3.50, 1.65)
-    .. controls (2.45, 1.92) and (1.10, 1.55) .. (1.25, 2.65) -- cycle;
+  \draw[tealc, line width=1.55pt, fill=tealc!14]
+    (1.25, 3.05) .. controls (1.45, 4.42) and (2.90, 4.52) .. (4.05, 3.84)
+    .. controls (5.05, 3.24) and (6.30, 3.92) .. (7.00, 2.94)
+    .. controls (7.22, 1.98) and (5.50, 1.62) .. (3.95, 1.98)
+    .. controls (2.75, 2.28) and (1.10, 1.88) .. (1.25, 3.05) -- cycle;
 
-  \node[font=\scriptsize\bfseries, text=tealc, align=center] at (3.65, 2.55) {Non-convex Gaussian\\manifold $\mathcal{M}_{\mathrm{QF}}$ ($\|\Omega\|_2 \le 1$)};
-  \node[font=\scriptsize, text=tealc, align=center] at (3.70, 1.12) {Boundary: $\mathrm{Gr}(2N,4N)$ ($\Omega^2 = -\mathds{1}$)};
+  \node[font=\small\bfseries, text=tealc, align=center] at (4.10, 2.90)
+    {Non-convex Wick manifold\\$\mathcal{M}_{\mathrm{QF}}$ ($\|\Omega\|_2 \le 1$)};
+  \node[font=\small, text=tealc, align=center] at (4.30, 1.15)
+    {Pure boundary: $\mathrm{Gr}(2N,4N)$\\($\Omega^2 = -\mathds{1}$)};
 
   % Pure stationary point Omega* and tangent line T_Omega Gr
-  \coordinate (Ostar) at (2.15, 3.63);
-  \fill[crim] (Ostar) circle (2.8pt);
-  \draw[crim, line width=1.1pt] (0.95, 3.23) -- (3.55, 4.08);
-  \node[font=\scriptsize\bfseries, text=crim, anchor=south east] at (2.22, 3.72) {$\Omega^*$};
-  \node[font=\scriptsize, text=crim, anchor=west] at (3.58, 4.08) {$T_{\Omega^*}\mathrm{Gr}$};
+  \coordinate (Ostar) at (2.42, 4.14);
+  \fill[crim] (Ostar) circle (3.2pt);
+  \draw[crim, line width=1.25pt] (1.12, 3.70) -- (3.92, 4.64);
+  \node[font=\small\bfseries, text=crim, anchor=south east] at (2.38, 4.20) {$\Omega^*$};
+  \node[font=\small\bfseries, text=crim, anchor=west] at (3.96, 4.66) {$T_{\Omega^*}\mathrm{Gr}$};
 
   % Exact singlet point cleanly inside S(A) outside M_QF
-  \coordinate (Sing) at (4.12, 3.60);
-  \fill[navy] (Sing) circle (2.4pt);
-  \node[font=\scriptsize, text=navy, anchor=west] at (4.22, 3.60) {$\rho_{\mathrm{singlet}}$ ($\kappa_4 \neq 0$)};
+  \coordinate (Sing) at (4.82, 4.06);
+  \fill[navy] (Sing) circle (2.8pt);
+  \node[font=\small, text=navy, anchor=west] at (4.95, 4.04) {$\rho_{\mathrm{singlet}}$ ($\kappa_4 \neq 0$)};
 
-  % ==================== RIGHT PANEL: Exact Dual Derivation ====================
-  \node[anchor=west, font=\bfseries\small, text=navy] at (8.25, 6.45) {(b) Dual Equivalence: HS Saddle $\Longleftrightarrow$ HFB};
+  % ==================== RIGHT PANEL: Exact T=0 Dual Derivation ====================
+  \node[anchor=west, font=\bfseries\normalsize, text=navy] at (9.30, 7.80)
+    {(b) $T=0$ Equivalence: HS Saddle $\Longleftrightarrow$ Grassmannian};
 
-  % Use relative positioning so boxes can NEVER overlap
-  \node[nodebox=navy, text width=7.65cm, anchor=north west] (hs1) at (8.25, 6.05) {%
-    {\footnotesize\textbf{Grassmann Path Integral \& Exact HS Transform}}\\[2pt]
-    {\scriptsize $Z = \int\mathcal{D}\gamma\,\mathcal{D}\Phi\,\mathcal{D}\boldsymbol{\lambda}\,\exp\bigl(-S_{\mathrm{HS}}[\gamma;\Phi,\boldsymbol{\lambda}]\bigr)$}};
+  \node[nodebox=navy, text width=8.65cm, anchor=north west] (hs1) at (9.30, 7.30) {%
+    {\normalsize\bfseries Grassmann Path Integral \& Convergent HS}\\[4pt]
+    $Z = \int\mathcal{D}\gamma\,\mathcal{D}\Phi\,\mathcal{D}\boldsymbol{\lambda}\,\exp\bigl(-S_{\mathrm{HS}}(\gamma;\Phi,\boldsymbol{\lambda})\bigr)$\\[3pt]
+    Real 2D contours $(u,v)\in\mathbb{R}^2$ for both $g < 0$ and $g > 0$};
 
-  \node[nodebox=navy, text width=7.65cm, below=0.52cm of hs1] (hs2) {%
-    {\footnotesize\textbf{Integrate Out Majoranas $\longrightarrow$ Static Saddle}}\\[2pt]
-    {\scriptsize $S_{\mathrm{eff}} = -\ln\operatorname{Pf}\bigl[\partial_\tau + \mathrm{i}\mathbf{A}(\Phi,\boldsymbol{\lambda})\bigr] + \beta E_{\mathrm{const}}(\Phi)$}\\[1.5pt]
-    {\scriptsize $\delta S_{\mathrm{eff}} / \delta\Phi = 0 \;\Longrightarrow\; \Phi = \langle\hat{\mathcal{O}}\rangle_\Omega$}};
+  \node[nodebox=navy, text width=8.65cm, below=0.52cm of hs1] (hs2) {%
+    {\normalsize\bfseries Integrate Out Majoranas ($T\to 0$ Saddle)}\\[4pt]
+    $S_{\mathrm{eff}} = -\ln\operatorname{Pf}\bigl[\partial_\tau + \mathrm{i}\mathbf{A}(\Phi,\boldsymbol{\lambda})\bigr] + \beta E_{\mathrm{const}}(\Phi)$\\[3pt]
+    $\delta S_{\mathrm{eff}}/\delta\Phi = 0 \;\Longrightarrow\; \Phi = \langle\hat{\mathcal{O}}\rangle_\Omega,\;\; \Omega = \mathrm{i}\operatorname{sgn}(\mathrm{i}\mathbf{A})$};
 
-  \node[nodebox=tealc, text width=7.65cm, below=1.15cm of hs2] (var1) {%
-    {\footnotesize\textbf{Bogoliubov--Feynman Variational Principle}}\\[2pt]
-    {\scriptsize $F_{\mathrm{var}}(\Omega,\boldsymbol{\lambda}) = \langle H + \sum_i\boldsymbol{\lambda}_i\cdot\mathbf{G}_i\rangle_\Omega - T S[\Omega]$}\\[1.5pt]
-    {\scriptsize Euler's theorem $\implies \mathcal{E}_\lambda(\Omega) = \langle H_{\mathrm{MF}}[\Omega,\boldsymbol{\lambda}]\rangle_\Omega$}};
+  \node[nodebox=tealc, text width=8.65cm, below=1.28cm of hs2] (var1) {%
+    {\normalsize\bfseries $T=0$ Rayleigh--Ritz on $\mathrm{Gr}(2N,4N)$}\\[4pt]
+    $\mathcal{E}_\lambda(\Omega) = \langle\widehat{H}_\lambda\rangle_\Omega = \tfrac{1}{4}\operatorname{Tr}\bigl(\mathbf{A}(\Omega,\boldsymbol{\lambda})\Omega\bigr) + E_{\mathrm{const}}(\mathsf{U},\mathsf{V})$\\[3pt]
+    Zero modes ($\dim\ker\mathbf{A}=2m$): face $\mathrm{Gr}(m,2m)$};
 
-  \draw[->, navy, line width=1pt] (hs1.south) -- (hs2.north);
-  \draw[<->, crim, line width=1.25pt] (hs2.south) -- (var1.north)
-    node[midway, fill=warmbg, draw=crim, rounded corners=2.5pt, inner sep=3.5pt, font=\scriptsize\bfseries, text=crim]
-    {Identical $\mathbf{A}(\Omega,\boldsymbol{\lambda})$, $E_{\mathrm{const}}$, and $[\mathbf{A},\Omega] = 0$};
+  \draw[->, navy, line width=1.15pt] (hs1.south) -- (hs2.north);
+  \draw[<->, crim, line width=1.35pt] (hs2.south) -- (var1.north)
+    node[midway, fill=warmbg, draw=crim, rounded corners=3pt, inner sep=4.5pt, font=\small\bfseries, text=crim]
+    {Identical $\mathbf{A}(\Omega,\boldsymbol{\lambda})$, $E_{\mathrm{const}}(\mathsf{U},\mathsf{V})$, and $[\mathbf{A},\Omega] = 0$};
 
-  % Footer note safely below both panels (anchored relative to var1.south)
-  \node[font=\scriptsize, text=slatec, align=center, anchor=north] at (8.10, -1.05) {Wick's theorem is a property of states in $\mathcal{M}_{\mathrm{QF}}$ (not an operator identity): stationary HS fields equal exact HFB Grassmannian gradients.};
+  % Footer note strictly below var1.south with generous margin
+  \node[font=\small, text=slatec, align=center, anchor=north] at ($(var1.south) + (-4.55, -0.48)$)
+    {Wick's theorem defines the manifold $\mathcal{M}_{\mathrm{QF}}$ (not an operator identity): $T\to 0$ HS saddles equal exact Grassmannian gradients.};
 \end{tikzpicture}
