@@ -78,7 +78,7 @@ def _run_cut_a_circle(repo_root: Path) -> None:
     cell8 = make_honeycomb_supercell(2, 2)
     cfg2 = SolverConfig(
         k_grid_shape=(10, 10),
-        max_iterations=110,
+        max_iterations=75,
         tol_correlator=1e-10,
         tol_gauge=1e-10,
         method="diis",
@@ -86,7 +86,7 @@ def _run_cut_a_circle(repo_root: Path) -> None:
     )
     cfg4 = SolverConfig(
         k_grid_shape=(6, 6),
-        max_iterations=110,
+        max_iterations=75,
         tol_correlator=1e-10,
         tol_gauge=1e-10,
         method="diis",
@@ -94,7 +94,7 @@ def _run_cut_a_circle(repo_root: Path) -> None:
     )
     cfg8 = SolverConfig(
         k_grid_shape=(5, 5),
-        max_iterations=110,
+        max_iterations=65,
         tol_correlator=1e-10,
         tol_gauge=1e-10,
         method="diis",
@@ -331,7 +331,7 @@ def _run_cut_b1_k_gamma(repo_root: Path) -> None:
 
     cfg2 = SolverConfig(
         k_grid_shape=(10, 10),
-        max_iterations=120,
+        max_iterations=75,
         tol_correlator=1e-10,
         tol_gauge=1e-10,
         method="diis",
@@ -339,7 +339,7 @@ def _run_cut_b1_k_gamma(repo_root: Path) -> None:
     )
     cfg4 = SolverConfig(
         k_grid_shape=(6, 6),
-        max_iterations=120,
+        max_iterations=75,
         tol_correlator=1e-10,
         tol_gauge=1e-10,
         method="diis",
@@ -347,7 +347,7 @@ def _run_cut_b1_k_gamma(repo_root: Path) -> None:
     )
     cfg6 = SolverConfig(
         k_grid_shape=(6, 6),
-        max_iterations=120,
+        max_iterations=75,
         tol_correlator=1e-10,
         tol_gauge=1e-10,
         method="diis",
@@ -355,7 +355,7 @@ def _run_cut_b1_k_gamma(repo_root: Path) -> None:
     )
     cfg18 = SolverConfig(
         k_grid_shape=(4, 4),
-        max_iterations=100,
+        max_iterations=65,
         tol_correlator=1e-9,
         tol_gauge=1e-10,
         method="diis",
@@ -481,7 +481,7 @@ def _run_cut_b2_rucl3_ray(repo_root: Path) -> None:
 
     cfg2 = SolverConfig(
         k_grid_shape=(10, 10),
-        max_iterations=120,
+        max_iterations=75,
         tol_correlator=1e-10,
         tol_gauge=1e-10,
         method="diis",
@@ -489,7 +489,7 @@ def _run_cut_b2_rucl3_ray(repo_root: Path) -> None:
     )
     cfg4 = SolverConfig(
         k_grid_shape=(6, 6),
-        max_iterations=120,
+        max_iterations=75,
         tol_correlator=1e-10,
         tol_gauge=1e-10,
         method="diis",
@@ -497,7 +497,7 @@ def _run_cut_b2_rucl3_ray(repo_root: Path) -> None:
     )
     cfg6 = SolverConfig(
         k_grid_shape=(6, 6),
-        max_iterations=120,
+        max_iterations=75,
         tol_correlator=1e-10,
         tol_gauge=1e-10,
         method="diis",
@@ -505,7 +505,7 @@ def _run_cut_b2_rucl3_ray(repo_root: Path) -> None:
     )
     cfg18 = SolverConfig(
         k_grid_shape=(4, 4),
-        max_iterations=100,
+        max_iterations=65,
         tol_correlator=1e-9,
         tol_gauge=1e-10,
         method="diis",
@@ -724,9 +724,11 @@ def _run_cut_b3_field_angles(repo_root: Path) -> None:
                 a8 = audit_cluster_projection_competition(
                     cl8,
                     p,
-                    seed_branches=("qsl_fm", "fm_kkt", "zigzag_ac"),
+                    seed_branches=("qsl_fm", "fm_kkt")
+                    if m_name == "pure_kitaev"
+                    else ("qsl_fm", "fm_kkt", "zigzag_ac"),
                     run_vap=True,
-                    vap_maxiter=25,
+                    vap_maxiter=20,
                 )
                 if a8.projection_reversal:
                     n8_revs += 1

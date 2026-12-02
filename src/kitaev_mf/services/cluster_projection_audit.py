@@ -191,11 +191,21 @@ def _make_cluster_seed(
     lams = np.zeros((n_sites, 3), dtype=np.float64)
 
     def _set_spins(dirs: NDArray[np.float64]) -> None:
+        unit_dirs = np.zeros_like(dirs, dtype=np.float64)
         for s in range(n_sites):
             n = dirs[s] / max(1e-15, float(np.linalg.norm(dirs[s])))
+            unit_dirs[s] = n
             om[4 * s : 4 * s + 4, 4 * s : 4 * s + 4] = (
                 n[0] * M_MATRICES[1] + n[1] * M_MATRICES[2] + n[2] * M_MATRICES[3]
             )
+        # Initialize exact local KKT multiplier lambda_s^* = h_eff only when aligned (sigma . h_eff > 0)
+        h_eff = np.tile(params.h_vec, (n_sites, 1))
+        for bond in cluster.bonds:
+            j_mat = params.exchange_matrix(bond.bond_type)
+            h_eff[bond.site_i] -= j_mat @ unit_dirs[bond.site_j]
+            h_eff[bond.site_j] -= j_mat.T @ unit_dirs[bond.site_i]
+        if all(float(np.dot(unit_dirs[s], h_eff[s])) > 1e-12 for s in range(n_sites)):
+            lams[:] = h_eff
 
     if seed_name in ("qsl_fm", "qsl_afm"):
         u_m = -0.52 if seed_name == "qsl_fm" else +0.52
@@ -318,6 +328,8 @@ def _solve_cluster_kkt(
                 a_mat, e_unproj = _assemble_cluster_skew_matrix(cluster, params, om, lams, bc_twist)
                 converged = True
                 break
+            if float(np.max(np.abs(lams))) > 5e2:
+                break
             lam_target = lams - lam_step * g_res
             if diis is not None:
                 x_next, _ = diis.step(_pack(om, lams), _pack(om_new, lam_target))
@@ -333,12 +345,9 @@ def _solve_cluster_kkt(
     if res[4] and res[5] <= tol:
         return res
     res2 = _run_loop(
-        om_init, lam_init, use_diis=False, alpha=0.35, lam_step=0.25, iters=max(180, max_iter)
+        om_init, lam_init, use_diis=False, alpha=0.35, lam_step=0.25, iters=min(120, max_iter)
     )
-    if res2[4] and res2[5] <= tol:
-        return res2
-    res3 = _run_loop(res2[1], res2[2], use_diis=True, alpha=0.4, lam_step=0.3, iters=max_iter)
-    return min((res, res2, res3), key=lambda r: (0 if r[4] and r[5] <= tol else 1, r[5]))
+    return min((res, res2), key=lambda r: (0 if r[4] and r[5] <= tol else 1, r[5]))
 
 
 def assemble_bloch_state_on_cluster(
@@ -380,6 +389,17 @@ def assemble_bloch_state_on_cluster(
     return np.asarray(0.5 * (mat - mat.T), dtype=np.float64)
 
 
+def _spin_aligned_ref_from_omega(omega: NDArray[np.float64]) -> NDArray[np.int8]:
+    """Build spin-aligned Thouless reference bitstring from ``<sigma_s^x>`` (avoids singular x-product charts)."""
+    v_blks = extract_onsite_blocks(omega)
+    n_s = v_blks.shape[0]
+    ref = np.zeros(n_s, dtype=np.int8)
+    for s in range(n_s):
+        sx_val = 0.5 * float(np.trace(v_blks[s].T @ N_MATRICES[1]))
+        ref[s] = 1 if sx_val >= 0.0 else 0
+    return ref
+
+
 def project_bloch_state_onto_cluster(
     cluster: PeriodicSpinCluster,
     cell: UnitCell,
@@ -396,7 +416,11 @@ def project_bloch_state_onto_cluster(
     best_bc = twists[0]
     for bc in twists:
         a_skew = assemble_bloch_state_on_cluster(cluster, cell, params, state, bc)
-        td = build_thouless_data(a_skew, cluster.n_sites, allow_zero_mode=True)
+        om_bc = _covariance_from_skew(a_skew)
+        cand_refs = [_spin_aligned_ref_from_omega(om_bc)]
+        td = build_thouless_data(
+            a_skew, cluster.n_sites, candidate_refs=cand_refs, allow_zero_mode=True
+        )
         if td is None:
             continue
         psi, w_th = compute_thouless_physical_weight(td[0], td[1], weight_tol=weight_tol)
@@ -423,6 +447,7 @@ def _run_cluster_vap(
 ) -> tuple[float, float | None]:
     """Optimize compact positive-weight VAP family around ``best_a_mat`` certifying E_VAP <= E_PAV."""
     n_sites = cluster.n_sites
+    base_ref = _spin_aligned_ref_from_omega(_covariance_from_skew(best_a_mat))
     h_norm = float(np.linalg.norm(params.h_vec))
     p_dir = (
         params.h_vec / h_norm
@@ -453,7 +478,9 @@ def _run_cluster_vap(
 
     def _vap_obj(theta: NDArray[np.float64]) -> float:
         a_try = best_a_mat + float(theta[0]) * b_spin + float(theta[1]) * b_hop
-        td_t = build_thouless_data(0.5 * (a_try - a_try.T), n_sites, allow_zero_mode=True)
+        td_t = build_thouless_data(
+            0.5 * (a_try - a_try.T), n_sites, candidate_refs=[base_ref], allow_zero_mode=True
+        )
         if td_t is None:
             return 1e6
         psi_t, w_t = compute_thouless_physical_weight(td_t[0], td_t[1], weight_tol=weight_tol)
@@ -469,12 +496,16 @@ def _run_cluster_vap(
     )
     if float(opt.fun) <= best_pav:
         a_opt = best_a_mat + float(opt.x[0]) * b_spin + float(opt.x[1]) * b_hop
-        td_opt = build_thouless_data(0.5 * (a_opt - a_opt.T), n_sites, allow_zero_mode=True)
+        td_opt = build_thouless_data(
+            0.5 * (a_opt - a_opt.T), n_sites, candidate_refs=[base_ref], allow_zero_mode=True
+        )
         if td_opt is not None:
             _, w_opt = compute_thouless_physical_weight(td_opt[0], td_opt[1], weight_tol=weight_tol)
             if w_opt > weight_tol:
                 return float(opt.fun), float(w_opt)
-    td_base = build_thouless_data(best_a_mat, n_sites, allow_zero_mode=True)
+    td_base = build_thouless_data(
+        best_a_mat, n_sites, candidate_refs=[base_ref], allow_zero_mode=True
+    )
     w_base = None
     if td_base is not None:
         _, w_b = compute_thouless_physical_weight(td_base[0], td_base[1], weight_tol=weight_tol)
@@ -525,7 +556,8 @@ def audit_cluster_projection_competition(
             leak = compute_local_gauge_leakage(om)
             ord_lbl = classify_cluster_covariance_order(cluster, om)
             w_pf = compute_gaussian_physical_weight_pfaffian(om) if n_sites <= 8 else None
-            td = build_thouless_data(a_mat, n_sites, allow_zero_mode=True)
+            cand_refs = [_spin_aligned_ref_from_omega(om)]
+            td = build_thouless_data(a_mat, n_sites, candidate_refs=cand_refs, allow_zero_mode=True)
             e_proj: float | None = None
             w_val = 0.0 if w_pf is None else w_pf
             status: Literal["physical", "zero_physical_weight", "singular_thouless_chart"] = (

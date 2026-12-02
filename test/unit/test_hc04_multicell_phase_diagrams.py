@@ -52,34 +52,37 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 def _independent_kronecker_ed(cluster: PeriodicSpinCluster, params: ModelParameters) -> float:
-    """Independent standard-Pauli Kronecker-product exact diagonalization oracle."""
+    """Independent standard-Pauli sparse Kronecker-product exact diagonalization oracle."""
+    from scipy import sparse
+
     n = cluster.n_sites
-    i2 = np.eye(2, dtype=np.complex128)
+    i2 = sparse.eye(2, dtype=np.complex128, format="csr")
     paulis = (
-        np.array([[0.0, 1.0], [1.0, 0.0]], dtype=np.complex128),
-        np.array([[0.0, -1.0j], [1.0j, 0.0]], dtype=np.complex128),
-        np.array([[1.0, 0.0], [0.0, -1.0]], dtype=np.complex128),
+        sparse.csr_matrix(np.array([[0.0, 1.0], [1.0, 0.0]], dtype=np.complex128)),
+        sparse.csr_matrix(np.array([[0.0, -1.0j], [1.0j, 0.0]], dtype=np.complex128)),
+        sparse.csr_matrix(np.array([[1.0, 0.0], [0.0, -1.0]], dtype=np.complex128)),
     )
 
-    def _site_op(s: int, comp: int) -> NDArray[np.complex128]:
-        mat = np.array([[1.0 + 0.0j]], dtype=np.complex128)
+    def _site_op(s: int, comp: int) -> sparse.csr_matrix:
+        mat = sparse.csr_matrix(np.array([[1.0 + 0.0j]], dtype=np.complex128))
         for k in range(n):
-            mat = np.asarray(np.kron(mat, paulis[comp] if k == s else i2), dtype=np.complex128)
+            mat = sparse.kron(mat, paulis[comp] if k == s else i2, format="csr")
         return mat
 
     ops = [[_site_op(s, c) for c in range(3)] for s in range(n)]
-    h_mat = np.zeros((1 << n, 1 << n), dtype=np.complex128)
+    h_sp = sparse.csr_matrix((1 << n, 1 << n), dtype=np.complex128)
     for b in cluster.bonds:
         jm = params.exchange_matrix(b.bond_type)
         for a in range(3):
             for c in range(3):
                 if jm[a, c] != 0.0:
-                    h_mat += float(jm[a, c]) * (ops[b.site_i][a] @ ops[b.site_j][c])
+                    h_sp = h_sp + float(jm[a, c]) * (ops[b.site_i][a] @ ops[b.site_j][c])
     for s in range(n):
         for a in range(3):
             if params.h_vec[a] != 0.0:
-                h_mat -= float(params.h_vec[a]) * ops[s][a]
-    return float(np.linalg.eigvalsh(0.5 * (h_mat + h_mat.conj().T))[0] / float(n))
+                h_sp = h_sp - float(params.h_vec[a]) * ops[s][a]
+    h_dense: NDArray[np.complex128] = np.asarray(h_sp.toarray(), dtype=np.complex128)
+    return float(np.linalg.eigvalsh(0.5 * (h_dense + h_dense.conj().T))[0] / float(n))
 
 
 def test_sqrt3_6site_geometry_and_multicell_folding_parity() -> None:

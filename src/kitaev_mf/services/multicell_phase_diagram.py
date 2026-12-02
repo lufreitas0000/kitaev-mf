@@ -169,35 +169,46 @@ def make_site_spin_seed(
     cell: UnitCell,
     spin_dirs: NDArray[np.float64],
     *,
+    params: ModelParameters | None = None,
     u_background: NDArray[np.float64] | None = None,
 ) -> MeanFieldState:
-    """Construct a product or weakly bond-hybridized spin seed from unit vectors ``spin_dirs``."""
+    """Construct a product or weakly bond-hybridized spin seed with optional exact KKT lambdas."""
     arr = np.asarray(spin_dirs, dtype=np.float64)
     if arr.shape != (cell.num_sublattices, 3):
         raise ValueError(f"Expected spin_dirs shape ({cell.num_sublattices}, 3), got {arr.shape}")
     v_arr = np.zeros((cell.num_sublattices, 4, 4), dtype=np.float64)
+    unit_dirs = np.zeros_like(arr)
     for s in range(cell.num_sublattices):
         n = arr[s]
         nrm = float(np.linalg.norm(n))
         if nrm > 1e-14:
             n = n / nrm
+            unit_dirs[s] = n
             v_arr[s] = n[0] * M_MATRICES[1] + n[1] * M_MATRICES[2] + n[2] * M_MATRICES[3]
     u_arr = (
         np.zeros((len(cell.bonds), 4, 4), dtype=np.float64)
         if u_background is None
         else np.asarray(u_background, dtype=np.float64).copy()
     )
-    return MeanFieldState(
-        U=u_arr,
-        V=v_arr,
-        lambdas=np.zeros((cell.num_sublattices, 3), dtype=np.float64),
-    )
+    lams = np.zeros((cell.num_sublattices, 3), dtype=np.float64)
+    if params is not None:
+        h_eff = np.tile(params.h_vec, (cell.num_sublattices, 1))
+        for bond in cell.bonds:
+            j_mat = params.exchange_matrix(bond.bond_type)
+            h_eff[bond.sublattice_i] -= j_mat @ unit_dirs[bond.sublattice_j]
+            h_eff[bond.sublattice_j] -= j_mat.T @ unit_dirs[bond.sublattice_i]
+        # Only initialize exact KKT lambda = h_eff when molecular field aligns with spin (sigma . h_eff > 0);
+        # anti-aligned seeds are unstable maxima where nonzero lambda drives unphysical D_i = -1 runaway.
+        if all(float(np.dot(unit_dirs[s], h_eff[s])) > 1e-12 for s in range(cell.num_sublattices)):
+            lams = h_eff
+    return MeanFieldState(U=u_arr, V=v_arr, lambdas=lams)
 
 
 def make_tilted_zigzag_or_stripy_seed(
     cell: UnitCell,
     order: Literal["zigzag", "stripy"],
     *,
+    params: ModelParameters | None = None,
     tilt_angle: float = 0.55,
     inplane_sign: float = 1.0,
 ) -> MeanFieldState:
@@ -218,7 +229,7 @@ def make_tilted_zigzag_or_stripy_seed(
         k_sgn = 1.0 if labels[s] in ("I", "Z") else -1.0
         sgn = k_sgn * (-1.0 if is_b else 1.0) if order == "zigzag" else k_sgn
         dirs[s] = sgn * n_base
-    return make_site_spin_seed(cell, dirs)
+    return make_site_spin_seed(cell, dirs, params=params)
 
 
 def _sqrt3_coset_indices(cell: UnitCell) -> tuple[int, ...]:
@@ -240,6 +251,7 @@ def _sqrt3_coset_indices(cell: UnitCell) -> tuple[int, ...]:
 def make_120deg_seed(
     cell: UnitCell,
     *,
+    params: ModelParameters | None = None,
     staggered_ab: bool = False,
     cant_111: float = 0.0,
 ) -> MeanFieldState:
@@ -256,7 +268,7 @@ def make_120deg_seed(
         if staggered_ab and (s % 2 == 1):
             n = -n
         dirs[s] = n / float(np.linalg.norm(n))
-    return make_site_spin_seed(cell, dirs)
+    return make_site_spin_seed(cell, dirs, params=params)
 
 
 def make_kekule_bond_seed(
@@ -305,13 +317,13 @@ def make_multicell_seed_suite(
         "qsl_afm": MeanFieldState.from_pure_kitaev(cell, u_gauge=1.0, u_matter=+0.5248645),
     }
 
-    # Polarized / FM seeds (always include cubic z, [111], and exact KKT polarized when relevant)
+    # Polarized / FM seeds with exact local KKT multipliers
     z_vec = np.tile(np.array([0.0, 0.0, 1.0], dtype=np.float64), (cell.num_sublattices, 1))
     d111 = np.tile(
         np.array([1.0, 1.0, 1.0], dtype=np.float64) / sqrt(3.0), (cell.num_sublattices, 1)
     )
-    seeds["fm_z"] = make_site_spin_seed(cell, z_vec)
-    seeds["fm_111"] = make_site_spin_seed(cell, d111)
+    seeds["fm_z"] = make_site_spin_seed(cell, z_vec, params=params)
+    seeds["fm_111"] = make_site_spin_seed(cell, d111, params=params)
     if (
         float(np.linalg.norm(params.h_vec)) > 1e-12
         or analyze_polarized_stability(params).is_gauge_stable
@@ -323,8 +335,8 @@ def make_multicell_seed_suite(
     ab_sign = np.array(
         [1.0 if s % 2 == 0 else -1.0 for s in range(cell.num_sublattices)], dtype=np.float64
     )
-    seeds["neel_z"] = make_site_spin_seed(cell, ab_sign[:, None] * z_vec)
-    seeds["neel_111"] = make_site_spin_seed(cell, ab_sign[:, None] * d111)
+    seeds["neel_z"] = make_site_spin_seed(cell, ab_sign[:, None] * z_vec, params=params)
+    seeds["neel_111"] = make_site_spin_seed(cell, ab_sign[:, None] * d111, params=params)
 
     has_offdiag = (
         float(np.max(np.abs(np.asarray(params.Gamma, dtype=np.float64)))) > 1e-12
@@ -332,26 +344,32 @@ def make_multicell_seed_suite(
     )
 
     if _is_klein_compatible(cell):
-        seeds["stripy_z"] = make_magnetic_order_seed(cell, "stripy", axis="z")
-        seeds["zigzag_z"] = make_magnetic_order_seed(cell, "zigzag", axis="z")
+        st_raw = make_magnetic_order_seed(cell, "stripy", axis="z")
+        zz_raw = make_magnetic_order_seed(cell, "zigzag", axis="z")
+        st_dirs, _ = compute_sublattice_magnetizations(st_raw, cell)
+        zz_dirs, _ = compute_sublattice_magnetizations(zz_raw, cell)
+        seeds["stripy_z"] = make_site_spin_seed(cell, st_dirs, params=params)
+        seeds["zigzag_z"] = make_site_spin_seed(cell, zz_dirs, params=params)
         if has_offdiag and include_extended_seeds:
             seeds["zigzag_ac_pos"] = make_tilted_zigzag_or_stripy_seed(
-                cell, "zigzag", tilt_angle=0.55, inplane_sign=+1.0
+                cell, "zigzag", params=params, tilt_angle=0.55, inplane_sign=+1.0
             )
             seeds["zigzag_ac_neg"] = make_tilted_zigzag_or_stripy_seed(
-                cell, "zigzag", tilt_angle=0.55, inplane_sign=-1.0
+                cell, "zigzag", params=params, tilt_angle=0.55, inplane_sign=-1.0
             )
             seeds["stripy_ac"] = make_tilted_zigzag_or_stripy_seed(
-                cell, "stripy", tilt_angle=0.55, inplane_sign=+1.0
+                cell, "stripy", params=params, tilt_angle=0.55, inplane_sign=+1.0
             )
 
     if cell.name in ("hexagonal_6site_sqrt3", "supercell_18site_3x3"):
-        seeds["120deg_fm"] = make_120deg_seed(cell, staggered_ab=False)
-        seeds["120deg_afm"] = make_120deg_seed(cell, staggered_ab=True)
+        seeds["120deg_fm"] = make_120deg_seed(cell, params=params, staggered_ab=False)
+        seeds["120deg_afm"] = make_120deg_seed(cell, params=params, staggered_ab=True)
         seeds["kekule_o_fm"] = make_kekule_bond_seed(cell, pattern="o", delta=0.30, u_matter=-0.52)
         seeds["kekule_y_fm"] = make_kekule_bond_seed(cell, pattern="y", delta=0.30, u_matter=-0.52)
         if include_extended_seeds and has_offdiag:
-            seeds["120deg_cant"] = make_120deg_seed(cell, staggered_ab=True, cant_111=0.25)
+            seeds["120deg_cant"] = make_120deg_seed(
+                cell, params=params, staggered_ab=True, cant_111=0.25
+            )
 
     return seeds
 
@@ -430,14 +448,16 @@ def solve_single_seed_kkt(
     def _is_good(met_conv: bool, g_res: float) -> bool:
         return bool(met_conv and g_res <= kkt_tol)
 
-    if not _is_good(best_met.converged, best_met.final_gauge_residual):
-        # Fallback 1: damped Picard continuation from the seed
+    if not _is_good(best_met.converged, best_met.final_gauge_residual) and (
+        best_met.final_gauge_residual < 1.8
+    ):
+        # Fallback: damped Picard continuation from the seed (skipping runaway D_i=-1 saddles g >= 2)
         cfg_pic = replace(
             config,
             method="picard",
             mixing_alpha=0.35,
             lambda_step=min(config.lambda_step, 0.35),
-            max_iterations=max(220, config.max_iterations),
+            max_iterations=min(100, max(70, config.max_iterations)),
         )
         st_p, met_p = solve_self_consistent_mean_field(cell, params, seed_state, cfg_pic)
         if _is_good(met_p.converged, met_p.final_gauge_residual) or (
@@ -446,21 +466,6 @@ def solve_single_seed_kkt(
             < max(best_met.final_correlator_residual, best_met.final_onsite_residual)
         ):
             best_st, best_met = st_p, met_p
-
-    if not _is_good(best_met.converged, best_met.final_gauge_residual):
-        # Fallback 2: DIIS polish starting from the damped-Picard endpoint
-        cfg_pol = replace(
-            config,
-            method="diis",
-            mixing_alpha=0.40,
-            lambda_step=min(config.lambda_step, 0.35),
-            max_iterations=max(120, config.max_iterations),
-        )
-        st_d, met_d = solve_self_consistent_mean_field(cell, params, best_st, cfg_pol)
-        if _is_good(met_d.converged, met_d.final_gauge_residual) or (
-            met_d.final_gauge_residual < best_met.final_gauge_residual
-        ):
-            best_st, best_met = st_d, met_d
 
     energy = compute_gaussian_energy(best_st, cell, params).per_site
     order_lbl, aniso, w_dimer = classify_multicell_order(best_st, cell)
