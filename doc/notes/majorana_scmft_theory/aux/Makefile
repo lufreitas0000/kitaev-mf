@@ -2,7 +2,7 @@
 SHELL := /bin/bash
 NOTE_DIR := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/..)
 DOC := majorana_scmft_theory
-VERSION := v1.4
+VERSION := v1.5
 AUX_DIR := aux
 ARCHIVE_DIR := archive_builds
 export BIBINPUTS := $(NOTE_DIR)/$(AUX_DIR):$(BIBINPUTS)

@@ -34,7 +34,7 @@
   \node[font=\small\bfseries, text=tealc, align=center] at (4.10, 2.90)
     {Non-convex Wick manifold\\$\mathcal{M}_{\mathrm{QF}}$ ($\|\Omega\|_2 \le 1$)};
   \node[font=\small, text=tealc, align=center] at (4.28, 1.15)
-    {Pure boundary: $\mathrm{Gr}(2N,4N)$\\($\Omega^2 = -\mathds{1}$)};
+    {Pure boundary: $\mathrm{OGr}(2N,4N)$\\($\Omega^2 = -\mathds{1}$, $\operatorname{Pf}=\pm 1$)};
 
   % Pure stationary point Omega* and tangent line T_Omega Gr
   \coordinate (Ostar) at (2.42, 4.14);
@@ -55,7 +55,7 @@
   \node[nodebox=tealc, minimum width=9.95cm, anchor=north west, font=\footnotesize] (var1) at (9.45, 7.30) {%
     {\small\bfseries Main Text: $T=0$ Grassmannian Core (Sec.\ 2.3--2.4)}\\[4pt]
     $A_{pq} = 4(\nabla_\Omega\mathcal{E}_\lambda)_{pq},\quad [\mathbf{A},\Omega]=0,\quad E_{\mathrm{const}} = -\sum_{r\ge 2}(r-1)E^{(r)}$\\[3pt]
-    Fierz-free $r=1,2$ assembly;\; concave dual $d(\boldsymbol{\lambda})$ fixes $\boldsymbol{\lambda}^*$ ($\chi^{RR}\preceq 0$)};
+    Fierz-free $r=1,2$;\; global dual $d(\boldsymbol{\lambda})$ \& branch $\chi^{\mathrm{branch}} = -B^T H^{-1} B \preceq 0$};
 
   \node[nodebox=navy, minimum width=9.95cm, below=1.65cm of var1, font=\footnotesize] (hs1) {%
     {\small\bfseries Appendix C: Lagrangian HS Path Integral}\\[4pt]
@@ -63,16 +63,16 @@
     Bridge: $(\phi,\boldsymbol{\lambda}) \mapsto \Omega(\phi,\boldsymbol{\lambda}) = \mathrm{i}\operatorname{sgn}(\mathrm{i}\mathbf{A}_{\mathrm{HS}}) \mapsto \phi_I = \langle\hat{O}_I\rangle_\Omega$};
 
   \node[nodebox=navy, minimum width=9.95cm, below=0.45cm of hs1, font=\footnotesize] (hs2) {%
-    {\small\bfseries Wick-Rotated $\boldsymbol{\lambda}$-Saddle \& Fluctuations}\\[4pt]
+    {\small\bfseries Haar Projection, Local Concavity \& Fluctuations}\\[4pt]
     $S_{\mathrm{eff}} = -\ln\operatorname{Pf}\bigl[\partial_\tau + \mathrm{i}\mathbf{A}_{\mathrm{HS}}(\phi,\boldsymbol{\lambda})\bigr] + \beta E_{\mathrm{const}}^{\mathrm{HS}}(\phi)$\\[3pt]
-    $\mathrm{i}\tilde{\lambda}_I \to \lambda_I \in \mathbb{R}$ gives fixed-$\phi$ bubble $\Pi^{RR}(0) \preceq 0$ \& RPA dynamics};
+    $\mathrm{SU}(2)_R$ Haar $P_{+,i}$;\; fixed-$\phi$ bubble $\Pi^{RR}(0) \preceq 0$ \& matched-kernel Schur};
 
   \draw[<->, crim, line width=1.35pt] (var1.south) -- (hs1.north)
     node[midway, fill=warmbg, draw=crim, rounded corners=3pt, inner sep=4pt, font=\footnotesize\bfseries, text=crim, align=center]
-    {Identical on pure channels \& 2PI Luttinger--Ward (Sec.\ 2.5);\\Grassmannian resolves 1PI Fierz ambiguity automatically};
+    {Coincides on matched-kernel saddles \& 2PI Luttinger--Ward (Sec.\ 2.5);\\Grassmannian avoids static 1PI Fierz bias automatically};
   \draw[->, navy, line width=1.15pt] (hs1.south) -- (hs2.north);
 
   % Footer note strictly below hs2.south with generous margin
   \node[font=\small, text=slatec, align=center, anchor=north] at (9.70, -0.95)
-    {Wick's theorem defines $\mathcal{M}_{\mathrm{QF}}$ (not an operator identity): both frameworks determine $\boldsymbol{\lambda}^*$ via a concave dual saddle.};
+    {Wick's theorem defines $\mathcal{M}_{\mathrm{QF}}$ (not an operator identity): global dual $d(\boldsymbol{\lambda})$, branch response $\chi^{\mathrm{branch}}$, and fixed-$\phi$ $\Pi^{RR}(0)$ stay distinct.};
 \end{tikzpicture}

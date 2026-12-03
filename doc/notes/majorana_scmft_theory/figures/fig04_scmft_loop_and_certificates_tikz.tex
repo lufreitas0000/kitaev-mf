@@ -28,14 +28,14 @@
   \node[stepbox=tealc, text width=5.25cm, right=0.52cm of ham] (extract) {%
     {\small\bfseries 3. Covariance Extraction}\\[4pt]
     \emph{Track A:} Real Skew-Schur / Bloch\\[2.5pt]
-    \emph{Track B:} Cold-Reset NS / Pad\'e $[3/2]$\\[2.5pt]
+    \emph{Track B:} Cold-Reset NS / Pad\'e $g_5$\\[2.5pt]
     $\Omega = \mathrm{i}\operatorname{sgn}(\mathrm{i}\mathbf{A})$};
 
   \node[stepbox=crim, text width=4.00cm, right=0.52cm of extract] (accel) {%
     {\small\bfseries 4. Primal--Dual Step}\\[4pt]
     DIIS / Broyden\\
     L-Broyden\\[2.5pt]
-    + Lehmann $\mathbf{H}_{\lambda\lambda}^{-1}\mathbf{g}$};
+    + frozen $\mathbf{H}_{\lambda\lambda}^{-1}\mathbf{g}$ precond.};
 
   \draw[->, navy, line width=1.15pt] (state.east) -- (ham.west);
   \draw[->, navy, line width=1.15pt] (ham.east) -- (extract.west);
@@ -62,9 +62,9 @@
 
   \node[gatebox=crim, text width=4.15cm, right=0.45cm of g1] (g2) {%
     {\small\bfseries Gate 2: KKT Dual}\\[4pt]
-    Gauge neutrality\\[2pt]
-    $\max_{i,a}\lvert\langle\hat{R}_i^a\rangle\rvert \le \epsilon_g$\\[2pt]
-    Dual $\mathbf{H}_{\lambda\lambda} \succeq 0$ check};
+    Returned-$\Omega$ neutrality\\[2pt]
+    $\max_{i,a}\lvert\langle\hat{R}_i^a\rangle_\Omega\rvert \le \epsilon_g$\\[2pt]
+    Frozen $\mathbf{H}_{\lambda\lambda} \succeq 0$ diag.};
 
   \node[gatebox=tealc, text width=4.45cm, right=0.45cm of g2] (g3) {%
     {\small\bfseries Gate 3: Representability}\\[4pt]
@@ -74,7 +74,7 @@
 
   \node[gatebox=slatec, text width=4.20cm, right=0.45cm of g3] (g4) {%
     {\small\bfseries Gate 4: Parity \& Flux}\\[4pt]
-    Global $\operatorname{Pf}(\Omega) = \pm 1$\\[2pt]
+    Intended $\operatorname{Pf}(\Omega) = \pm 1$\\[2pt]
     12-Majorana plaquette\\[2pt]
     $\mathcal{W}_p = +\operatorname{Pf}(\Omega|_{\partial p})$};
 

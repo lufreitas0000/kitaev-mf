@@ -86,15 +86,15 @@
   \draw[->, tealc, line width=0.95pt] (5.30, 7.22) -- (5.30, 6.60);
   \draw[->, slatec, line width=0.95pt] (8.00, 7.22) -- (8.92, 6.60);
 
-  % Bottom crimson pitfall box (y = -0.35 .. 2.92)
+  % Bottom crimson pitfall box (y = -0.50 .. 2.92)
   \draw[crim, line width=1.1pt, fill=crim!7, rounded corners=4pt]
-    (0.0, -0.35) rectangle (10.60, 2.92);
-  \node[font=\footnotesize\bfseries, text=crim, align=center] at (5.30, 2.58)
+    (0.0, -0.50) rectangle (10.60, 2.92);
+  \node[font=\footnotesize\bfseries, text=crim, align=center] at (5.30, 2.60)
     {Why Static 1PI HS Breaks Fierz Invariance ($\alpha_D + \alpha_{F_1} + \alpha_{F_2} = 1$)};
-  \node[font=\scriptsize, text=black!85, align=left, text width=9.95cm] at (5.30, 1.08) {%
-    $\bullet$ \textbf{Exact path integral:} $\alpha$-independent; missing channels reside in bosonic $\delta\phi$-loops.\\[4.5pt]
-    $\bullet$ \textbf{Tree-level 1PI saddle $\Gamma_{1\mathrm{PI}}^{(0)}[\phi]$:} drops $\delta\phi$-loops $\implies$ weights channels $(\alpha_D,\alpha_{F_1},\alpha_{F_2}) \neq (1,1,1)$.\\[4.5pt]
-    $\bullet$ \textbf{Physical artifacts:} sweeps boundaries as $\alpha_D/(1-\alpha_D)$, halves the dimer QSL--pol field ($h_c^{1\mathrm{PI}} = \tfrac{K}{4}$ vs.\ $\tfrac{K}{2}$), splits QSL/N\'eel ($\alpha_D \neq \tfrac{1}{2}$), \& breaks $E_0 \le E_{\mathrm{trial}}$.};
+  \node[font=\footnotesize, text=black!85, align=left, text width=10.10cm] at (5.30, 0.96) {%
+    $\bullet$ \textbf{Exact $Z$:} $\alpha$-independent (missing channels sit in $\delta\phi$-loops; $\langle\phi\phi\rangle$ depends on $\alpha$).\\[2.5pt]
+    $\bullet$ \textbf{Static 1PI $\Gamma_{1\mathrm{PI}}^{(0)}$:} drops $\delta\phi$-loops $\Rightarrow$ weights $(\alpha_D,\alpha_{F_1},\alpha_{F_2})\neq(1,1,1)$.\\[2.5pt]
+    $\bullet$ \textbf{Proved bias:} dimer envelope gives $h_c^{\mathrm{sym}} = K/4$, splits QSL/N\'eel ($\alpha_D\neq\tfrac{1}{2}$), sweeps channel-pure boundaries as $\alpha_D/(1-\alpha_D)$, \& breaks $E_0 \le E_{\mathrm{trial}}$.};
 
   % ==================== PANEL (b): 2PI Luttinger-Ward / CJT Diagrams ====================
   \node[anchor=west, font=\bfseries\normalsize, text=navy] at (11.40, 9.48)
@@ -177,9 +177,9 @@
       {\textbf{Fock Exchange Arc} ($F_1+F_2$) $\longrightarrow \mathbf{A}_{ij}(\mathsf{U})$};
   \end{scope}
 
-  % Bottom box: Beyond static sc-MFT — 2-vertex sunset diagram Phi_LW^(2)[G] (y = -0.35 .. 2.24)
+  % Bottom box: Beyond static sc-MFT — 2-vertex sunset diagram Phi_LW^(2)[G] (y = -0.50 .. 2.24)
   \draw[slatec, dashed, line width=1.0pt, fill=slatec!5, rounded corners=4pt]
-    (11.40, -0.35) rectangle (22.80, 2.24);
+    (11.40, -0.50) rectangle (22.80, 2.24);
   \node[font=\footnotesize\bfseries, text=slatec] at (17.10, 1.92)
     {Beyond Static sc-MFT: $2$-Vertex $\Phi_{\mathrm{LW}}^{(2)}[G]$ (Baym--Kadanoff)};
 
@@ -200,7 +200,7 @@
     \node[font=\scriptsize, text=slatec] at (+1.06, 0) {$\tau'$};
   \end{scope}
 
-  \node[font=\scriptsize, text=black!85, align=left, text width=7.95cm] at (18.55, 0.72) {%
-    $\bullet$ \textbf{Non-local in $\tau - \tau'$:} generates dynamical self-energy $\Sigma(\mathrm{i}\omega_m)$ (finite quasiparticle lifetimes \& vison continuum).\\[5pt]
-    $\bullet$ \textbf{Beyond Gaussian states:} restores connected cumulants ($\kappa_4 \neq 0$, dimer singlet) \& exact Ward identities.};
+  \node[font=\footnotesize, text=black!85, align=left, text width=8.05cm] at (18.55, 0.72) {%
+    $\bullet$ \textbf{Non-local in $\tau - \tau'$:} dynamical self-energy $\Sigma(\mathrm{i}\omega_m)$ (lifetimes \& vison continuum).\\[4pt]
+    $\bullet$ \textbf{Beyond Gaussian states:} connected $\kappa_4 \neq 0$ \& Baym--Kadanoff conservation (finite truncations need not preserve all Ward identities).};
 \end{tikzpicture}
