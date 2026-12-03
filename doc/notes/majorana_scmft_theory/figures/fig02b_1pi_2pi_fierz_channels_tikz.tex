@@ -94,7 +94,7 @@
   \node[font=\scriptsize, text=black!85, align=left, text width=9.95cm] at (5.30, 1.08) {%
     $\bullet$ \textbf{Exact path integral:} $\alpha$-independent; missing channels reside in bosonic $\delta\phi$-loops.\\[4.5pt]
     $\bullet$ \textbf{Tree-level 1PI saddle $\Gamma_{1\mathrm{PI}}^{(0)}[\phi]$:} drops $\delta\phi$-loops $\implies$ weights channels $(\alpha_D,\alpha_{F_1},\alpha_{F_2}) \neq (1,1,1)$.\\[4.5pt]
-    $\bullet$ \textbf{Physical artifacts:} sweeps competing boundaries as $\alpha_D/(1-\alpha_D)$, halves the Kitaev dimer critical field ($h_c^{\mathrm{1PI}} = \tfrac{K}{4}$ vs.\ $\tfrac{K}{2}$), and breaks the variational bound $E_0 \le E_{\mathrm{trial}}$.};
+    $\bullet$ \textbf{Physical artifacts:} sweeps boundaries as $\alpha_D/(1-\alpha_D)$, halves the dimer QSL--pol field ($h_c^{1\mathrm{PI}} = \tfrac{K}{4}$ vs.\ $\tfrac{K}{2}$), splits QSL/N\'eel ($\alpha_D \neq \tfrac{1}{2}$), \& breaks $E_0 \le E_{\mathrm{trial}}$.};
 
   % ==================== PANEL (b): 2PI Luttinger-Ward / CJT Diagrams ====================
   \node[anchor=west, font=\bfseries\normalsize, text=navy] at (11.40, 9.48)
@@ -114,7 +114,7 @@
     \fill[crim] (-0.35, 0) circle (2.0pt) (+0.35, 0) circle (2.0pt);
     \draw[crim, line width=1.05pt] (1.02, 0.25) -- (1.22, 0.45);
     \node[font=\scriptsize\bfseries, text=navy, align=center] at (0, -0.84)
-      {Double-bubble ($D$)\\[-1pt]{\scriptsize $o_\alpha o_\beta$ ($\mathsf{V}_i, \mathsf{V}_j$)}};
+      {Double-bubble ($D$)\\[-1pt]{\scriptsize $o_I o_J$ ($\mathsf{V}_i, \mathsf{V}_j$)}};
   \end{scope}
 
   % Diagram B2: Oyster (Exchange F1 + F2 combined, r=2)
@@ -124,10 +124,10 @@
     \fill[crim] (-0.52, 0) circle (2.0pt) (+0.52, 0) circle (2.0pt);
     \draw[crim, line width=1.05pt] (-0.08, 0.42) -- (+0.08, 0.64);
     \node[font=\scriptsize\bfseries, text=tealc, align=center] at (0, -0.84)
-      {Oyster ($F_1 + F_2$)\\[-1pt]{\scriptsize $-\tfrac{1}{8}\mathrm{Tr}(\mathsf{W}_\alpha\Omega\mathsf{W}_\beta\Omega)$ ($\mathsf{U}_{ij}$)}};
+      {Oyster ($F_1 + F_2$)\\[-1pt]{\scriptsize $-\tfrac{1}{8}\mathrm{Tr}(\mathsf{W}_I\Omega\mathsf{W}_J\Omega)$ ($\mathsf{U}_{ij}$)}};
   \end{scope}
 
-  % Diagram B3: 3-body Fock ring (r=3)
+  % Diagram B3: Higher-order r >= 3 ring (deferred cleanly to Appendix C)
   \begin{scope}[shift={(20.90, 7.45)}]
     \draw[prop] (0, 0) circle (0.52cm);
     \coordinate (C3) at (0, 0);
@@ -139,7 +139,7 @@
     \draw[wavy, crim] (C3) -- (P3);
     \fill[crim] (C3) circle (2.2pt) (P1) circle (1.9pt) (P2) circle (1.9pt) (P3) circle (1.9pt);
     \node[font=\scriptsize\bfseries, text=navy, align=center] at (0, -0.84)
-      {$3$-Body Ring ($r=3$)\\[-1pt]{\scriptsize $HHH, HF, F_3$ ($-2E^{(3)}$)}};
+      {Higher $r \ge 3$ Rings\\[-1pt]{\scriptsize multi-body (App.\ C)}};
   \end{scope}
 
   % Functional cut arrow from Phi_LW^HF to Sigma_HF with centered badge
