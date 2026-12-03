@@ -1,0 +1,76 @@
+\begin{tikzpicture}[
+  font=\small,
+  >=Stealth,
+  card/.style={draw=#1, fill=#1!8, rounded corners=3.5pt, line width=0.95pt, inner sep=6.5pt, align=center}
+]
+  \definecolor{navy}{HTML}{1A365D}
+  \definecolor{tealc}{HTML}{1B6B5A}
+  \definecolor{crim}{HTML}{9B1B30}
+  \definecolor{slatec}{HTML}{4A5568}
+  \definecolor{warmbg}{HTML}{F7F3EA}
+
+  % ==================== PANEL (a): Concrete Two-Spin Dimer Embedding ====================
+  \node[anchor=west, font=\bfseries\normalsize, text=navy] at (0, 6.45)
+    {(a) Concrete Spin-$\tfrac{1}{2}$ Dimer Model};
+
+  \node[card=navy, text width=7.55cm, anchor=north west] (hdim) at (0, 5.95) {%
+    {\normalsize\bfseries Microscopic Spin Space \& Hamiltonian}\\[5pt]
+    $\mathcal{H}_{\mathrm{spin}} = \mathbb{C}^2 \otimes \mathbb{C}^2 \cong \mathbb{C}^4$\\[4pt]
+    $H_{\mathrm{dimer}} = J\,\mathbf{S}_1 \cdot \mathbf{S}_2 \quad (J > 0)$\\[5pt]
+    Unique exact ground state ($E_0 = -\tfrac{3}{4}J$):\\[3pt]
+    $\ket{\psi_{\mathrm{s}}} = \tfrac{1}{\sqrt{2}}\bigl(\ket{\,\uparrow\downarrow} - \ket{\,\downarrow\uparrow}\bigr)$};
+
+  \node[card=tealc, text width=7.55cm, anchor=north west] (fdim) at (0, 1.95) {%
+    {\normalsize\bfseries Embedded $8$-Majorana Fock Space ($\dim = 16$)}\\[5pt]
+    $\mathcal{F}_1 \otimes \mathcal{F}_2 = \bigl(\mathcal{F}_{+,1}\otimes\mathcal{F}_{+,2}\bigr) \oplus \mathcal{F}_+^\perp$\\[4pt]
+    $\ket{\Psi_{\mathrm{singlet}}} = \iota\ket{\psi_{\mathrm{s}}}$ ($D_1 = D_2 = +1$)\\[4pt]
+    Exact covariance $\Omega_{pq} \equiv 0 \;\Longrightarrow\; \langle\sigma_1^z\sigma_2^z\rangle_{\mathrm{Wick}} = 0 \neq -1$};
+
+  \draw[->, tealc, line width=1.35pt] (hdim.south) -- (fdim.north)
+    node[midway, right=6pt, font=\small\bfseries, text=tealc, align=left]
+    {Isometry $\iota = \iota_1 \otimes \iota_2$\\$P_G = P_{+,1} P_{+,2}$};
+
+  % ==================== PANEL (b): Convex Density Matrices vs. Gaussian Manifold ====================
+  \node[anchor=west, font=\bfseries\normalsize, text=navy] at (8.75, 6.45)
+    {(b) Variational Picture: All States $\mathcal{S}$ vs.\ Gaussian $\mathcal{M}_{\mathrm{QF}}$};
+
+  % Outer convex set of all 16x16 density matrices (generous width!)
+  \draw[navy, line width=1.1pt, fill=warmbg, rounded corners=20pt]
+    (8.75, -0.40) rectangle (18.95, 5.95);
+  \node[font=\small\bfseries, text=navy, align=center] at (13.85, 5.36)
+    {Convex space of all density matrices $\mathcal{S}(\mathcal{F}_1\otimes\mathcal{F}_2)$\\
+     $\{\rho \succeq 0 : \operatorname{Tr}\rho = 1\}$ \quad (exact $\min_{\rho\in\mathcal{S}}\operatorname{Tr}(\rho\widehat{H}) = -\tfrac{3}{4}J$)};
+
+  % Non-convex Gaussian (Wick) manifold M_QF inside S
+  \draw[tealc, line width=1.55pt, fill=tealc!14]
+    (9.55, 2.05) .. controls (9.75, 3.68) and (11.75, 3.82) .. (13.45, 2.98)
+    .. controls (14.85, 2.30) and (16.65, 3.35) .. (17.85, 2.10)
+    .. controls (18.20, 0.92) and (16.00, 0.45) .. (13.85, 0.85)
+    .. controls (11.95, 1.18) and (9.30, 0.82) .. (9.55, 2.05) -- cycle;
+
+  \node[font=\small\bfseries, text=tealc, align=center] at (13.70, 1.95)
+    {Non-convex Gaussian manifold $\mathcal{M}_{\mathrm{QF}}$\\
+     Wick's theorem exact ($\Omega \in \mathfrak{so}(8), \|\Omega\|_2 \le 1$)};
+  \node[font=\small, text=tealc] at (13.85, 0.14)
+    {Pure boundary $\mathrm{Gr}(4,8)$ ($\Omega^2 = -\mathds{1}_8$): sc-MFT search space};
+
+  % Singlet point strictly outside M_QF
+  \coordinate (SingP) at (13.45, 4.18);
+  \fill[crim] (SingP) circle (3.5pt);
+  \node[font=\small\bfseries, text=crim, anchor=west] at (13.68, 4.18)
+    {$\rho_{\mathrm{singlet}} = \ket{\Psi_{\mathrm{singlet}}}\bra{\Psi_{\mathrm{singlet}}}$};
+  \node[font=\small, text=crim, anchor=east] at (13.22, 4.18)
+    {$\Omega = \mathbf{0},\; \kappa_4 = -1$};
+
+  % Pure product/paired trial points on boundary of M_QF
+  \coordinate (ProdP) at (10.75, 3.32);
+  \fill[navy] (ProdP) circle (3.0pt);
+  \node[font=\small, text=navy, anchor=south east] at (10.68, 3.40) {$\rho_{\mathrm{N\acute{e}el}}$};
+
+  \coordinate (PairP) at (17.12, 2.75);
+  \fill[navy] (PairP) circle (3.0pt);
+  \node[font=\small, text=navy, anchor=south west] at (17.18, 2.82) {$\rho_{\mathrm{paired}}$};
+
+  % Dashed convex segment crossing OUTSIDE M_QF to illustrate non-convexity
+  \draw[slatec, dashed, line width=0.95pt] (ProdP) -- (PairP);
+\end{tikzpicture}

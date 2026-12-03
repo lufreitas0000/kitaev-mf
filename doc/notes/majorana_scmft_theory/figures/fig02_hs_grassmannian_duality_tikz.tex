@@ -48,31 +48,31 @@
   \fill[navy] (Sing) circle (2.8pt);
   \node[font=\small, text=navy, anchor=west] at (4.95, 4.04) {$\rho_{\mathrm{singlet}}$ ($\kappa_4 \neq 0$)};
 
-  % ==================== RIGHT PANEL: Exact T=0 Dual Derivation ====================
+  % ==================== RIGHT PANEL: Abstracted R-Body Dual Derivation ====================
   \node[anchor=west, font=\bfseries\normalsize, text=navy] at (9.30, 7.80)
-    {(b) $T=0$ Equivalence: HS Saddle $\Longleftrightarrow$ Grassmannian};
+    {(b) General $R$-Body Theory: HS Saddle \& Grassmannian};
 
   \node[nodebox=navy, text width=8.65cm, anchor=north west] (hs1) at (9.30, 7.30) {%
-    {\normalsize\bfseries Grassmann Path Integral \& Convergent HS}\\[4pt]
-    $Z = \int\mathcal{D}\gamma\,\mathcal{D}\Phi\,\mathcal{D}\boldsymbol{\lambda}\,\exp\bigl(-S_{\mathrm{HS}}(\gamma;\Phi,\boldsymbol{\lambda})\bigr)$\\[3pt]
-    Real 2D contours $(u,v)\in\mathbb{R}^2$ for both $g < 0$ and $g > 0$};
+    {\normalsize\bfseries Path Integral for $H_\Lambda = \sum_{r=1}^R H_\Lambda^{(r)}$}\\[3pt]
+    $r = 2$: 2D real HS contours ($g>0$ first, $g<0$); $r \ge 3$: exact $\delta$-constraints\\[2pt]
+    Closed-form $\mathbf{A}_{\mathrm{HS}}(\phi,\boldsymbol{\lambda})$ \& $E_{\mathrm{const}}^{\mathrm{HS}}(\phi)$ in channel $\{\hat{O}_\alpha\}$};
 
-  \node[nodebox=navy, text width=8.65cm, below=0.52cm of hs1] (hs2) {%
-    {\normalsize\bfseries Integrate Out Majoranas ($T\to 0$ Saddle)}\\[4pt]
-    $S_{\mathrm{eff}} = -\ln\operatorname{Pf}\bigl[\partial_\tau + \mathrm{i}\mathbf{A}(\Phi,\boldsymbol{\lambda})\bigr] + \beta E_{\mathrm{const}}(\Phi)$\\[3pt]
-    $\delta S_{\mathrm{eff}}/\delta\Phi = 0 \;\Longrightarrow\; \Phi = \langle\hat{\mathcal{O}}\rangle_\Omega,\;\; \Omega = \mathrm{i}\operatorname{sgn}(\mathrm{i}\mathbf{A})$};
+  \node[nodebox=navy, text width=8.65cm, below=0.42cm of hs1] (hs2) {%
+    {\normalsize\bfseries Integrate Out Majoranas ($T\to 0$ Saddle)}\\[3pt]
+    $S_{\mathrm{eff}} = -\ln\operatorname{Pf}\bigl[\partial_\tau + \mathrm{i}\mathbf{A}_{\mathrm{HS}}(\phi,\boldsymbol{\lambda})\bigr] + \beta E_{\mathrm{const}}^{\mathrm{HS}}(\phi)$\\[2pt]
+    Explicit $\partial\mathbf{A}_{\mathrm{HS}}/\partial\phi_\gamma \;\Longrightarrow\; \phi_\alpha = \langle\hat{O}_\alpha\rangle_\Omega,\;\; \Omega = \mathrm{i}\operatorname{sgn}(\mathrm{i}\mathbf{A})$};
 
-  \node[nodebox=tealc, text width=8.65cm, below=1.28cm of hs2] (var1) {%
-    {\normalsize\bfseries $T=0$ Rayleigh--Ritz on $\mathrm{Gr}(2N,4N)$}\\[4pt]
-    $\mathcal{E}_\lambda(\Omega) = \langle\widehat{H}_\lambda\rangle_\Omega = \tfrac{1}{4}\operatorname{Tr}\bigl(\mathbf{A}(\Omega,\boldsymbol{\lambda})\Omega\bigr) + E_{\mathrm{const}}(\mathsf{U},\mathsf{V})$\\[3pt]
-    Zero modes ($\dim\ker\mathbf{A}=2m$): face $\mathrm{Gr}(m,2m)$};
+  \node[nodebox=tealc, text width=8.65cm, below=1.62cm of hs2] (var1) {%
+    {\normalsize\bfseries $T=0$ Fierz-Free Grassmannian on $\mathrm{Gr}(2N,4N)$}\\[3pt]
+    $A_{pq} = 4(\nabla_\Omega\mathcal{E}_\lambda)_{pq},\;\; E_{\mathrm{const}} = -\sum_{r=2}^R (r-1) E^{(r)}(\Omega)$\\[2pt]
+    All Wick cycles ($r=1,2,3,\dots$); zero modes $\ker\mathbf{A}$: face $\mathrm{Gr}(m,2m)$};
 
   \draw[->, navy, line width=1.15pt] (hs1.south) -- (hs2.north);
   \draw[<->, crim, line width=1.35pt] (hs2.south) -- (var1.north)
-    node[midway, fill=warmbg, draw=crim, rounded corners=3pt, inner sep=4.5pt, font=\small\bfseries, text=crim]
-    {Identical $\mathbf{A}(\Omega,\boldsymbol{\lambda})$, $E_{\mathrm{const}}(\mathsf{U},\mathsf{V})$, and $[\mathbf{A},\Omega] = 0$};
+    node[midway, fill=warmbg, draw=crim, rounded corners=3pt, inner sep=4.5pt, font=\small\bfseries, text=crim, align=center]
+    {Identical on pure channels \& 2PI Hartree--Fock;\\Grassmannian resolves 1PI Fierz ambiguity};
 
   % Footer note strictly below var1.south with generous margin
   \node[font=\small, text=slatec, align=center, anchor=north] at ($(var1.south) + (-4.55, -0.48)$)
-    {Wick's theorem defines the manifold $\mathcal{M}_{\mathrm{QF}}$ (not an operator identity): $T\to 0$ HS saddles equal exact Grassmannian gradients.};
+    {Wick's theorem defines $\mathcal{M}_{\mathrm{QF}}$ (not an operator identity): universal Euler counterterm $-(r-1)E^{(r)}$ holds for all $r$-body terms.};
 \end{tikzpicture}
