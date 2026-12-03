@@ -7,7 +7,7 @@
 \input{../../shared/preamble}
 \input{../../shared/macros}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,calc,positioning}
+\usetikzlibrary{arrows.meta,calc,positioning,decorations.pathmorphing}
 \usepackage[most]{tcolorbox}
 \usepackage{enumitem}
 \usepackage{placeins}
@@ -110,12 +110,12 @@ Formulations, Local Gauge Constraints, General Spin-$S$ Representations, and Cer
 
 \begin{abstract}
 \normalsize
-These self-contained theoretical review notes develop zero-temperature ($T=0$) self-consistent Majorana mean-field theory (sc-MFT) for general spin-$\tfrac{1}{2}$ lattice models in a minimal-symbol, pure-$\gamma^\mu$ $\mathrm{SO}(4)$ formalism, separating exact operator algebra, variational Gaussian approximations, and algorithmic methodology cleanly without presenting empirical phase diagrams or benchmark plots. Across four main sections and five appendices we establish: (1)~the representation-theoretic route from Abrikosov complex fermions to the Clifford algebra $\Cl(4)$, universal $\mathfrak{so}(4) \cong \mathfrak{su}(2)_L \oplus \mathfrak{su}(2)_R$ generators $(\Lgen^a, \Rgen^a)$ and quantized operators $(\Lhat_i^a, \Rhat_i^a)$, cast rigorously as constrained kinematics of an algebraic quantum field theory (AQFT) via the canonical isometric inclusion $\iota$, $*$-embedding $\pi_+$, surjective compression $*$-homomorphism $\Ccomp$, and unphysical two-sided ideal $\Iunphys$, fixing Kitaev's single-pair lift $\Lhat_j^a - \Rhat_j^a = \frac{\ii}{2}\gamma_j^a\gamma_j^0$ across the main text; (2)~a general-graph / hypergraph $R$-body reformulation $H_\Lambda = \sum_{r=1}^R H_\Lambda^{(r)}$ (anchored first by a concrete two-spin dimer counterexample), deriving closed-form Hubbard--Stratonovich path-integral matrices $\mathbf{A}_{\mathrm{HS}}(\phi,\bm{\lambda})$ and explicit saddle derivatives alongside the Fierz-free $T=0$ orthogonal Grassmannian theory (including explicit closed-form $\mathbf{A}^{(1)}, \mathbf{A}^{(2)}(\Omega), \mathbf{A}^{(3)}(\Omega)$, the universal Euler counterterm $E_{\mathrm{const}} = -\sum_{r=2}^R (r-1)E^{(r)}$, and zero-mode degeneracies $\dim\ker\mathbf{A} = 2m$) before specializing cleanly to the general two-body plus Zeeman (and chiral three-spin) spin-$\tfrac{1}{2}$ model; (3)~the geometry of $T=0$ local gauge constraints and Karush--Kuhn--Tucker (KKT) min--max stationarity, covering the exact Bloch--gauge hypersphere bound, unprojected vs.\ projected magnetization, single-spin Zeeman feasibility, gap-closing superdifferential kinks, Elitzur's theorem, projective symmetry groups (PSGs), and the Gutzwiller projection gap; (4)~two purely analytical honeycomb-lattice instantiations---exact solvability of the pure Kitaev honeycomb model via pure-Majorana $\mathbb{Z}_2$ link pairing and spectral twins, followed by the extended $J\text{--}K\text{--}\Gamma\text{--}\Gamma'\text{--}D\text{--}\mathbf{h}$ magnet; and (Appendices~\ref{app:rep-classification}--\ref{app:certificates}) the general Lie-algebraic classification of arbitrary spin-$S$ Majorana representations (contrasting minimal-$M$ embeddings against Han Ma's $M=8S$ construction~\cite{Ma2023}), constructive spin-lift reduction ($C \to \eta \in [-1,+1]$), the general-$M$ Pl\"ucker simple-bivector theorem, Whitney and Chapman--Flammia line-graph duality, concise finite-temperature and Pauli-normalized reference formulas, real-arithmetic solvers (Track~A vs.\ Track~B), and deterministic four-gate convergence certification.
+These self-contained theoretical review notes develop zero-temperature ($T=0$) self-consistent Majorana mean-field theory (sc-MFT) for general spin-$\tfrac{1}{2}$ lattice models in a minimal-symbol, pure-$\gamma^\mu$ $\mathrm{SO}(4)$ formalism, separating exact operator algebra, variational Gaussian approximations, and algorithmic methodology cleanly without presenting empirical phase diagrams or benchmark plots. Across four main sections and five appendices we establish: (1)~the representation-theoretic route from Abrikosov complex fermions to the Clifford algebra $\Cl(4)$, universal $\mathfrak{so}(4) \cong \mathfrak{su}(2)_L \oplus \mathfrak{su}(2)_R$ generators $(\Lgen^a, \Rgen^a)$ and quantized operators $(\Lhat_i^a, \Rhat_i^a)$, cast rigorously as constrained kinematics of an algebraic quantum field theory (AQFT) via the canonical isometric inclusion $\iota$, $*$-embedding $\pi_+$, surjective compression $*$-homomorphism $\Ccomp$, and unphysical two-sided ideal $\Iunphys$, fixing Kitaev's single-pair lift $\Lhat_j^a - \Rhat_j^a = \frac{\ii}{2}\gamma_j^a\gamma_j^0$ across the main text; (2)~a general-graph / hypergraph $R$-body reformulation $H_\Lambda = \sum_{r=1}^R H_\Lambda^{(r)}$ (anchored first by a concrete two-spin dimer counterexample), deriving closed-form Hubbard--Stratonovich path-integral matrices $\mathbf{A}_{\mathrm{HS}}(\phi,\bm{\lambda})$ alongside the Fierz-free $T=0$ orthogonal Grassmannian theory ($\mathbf{A}^{(1)}, \mathbf{A}^{(2)}(\Omega), \mathbf{A}^{(3)}(\Omega)$, universal Euler counterterm $E_{\mathrm{const}} = -\sum_{r=2}^R (r-1)E^{(r)}$, and zero-mode degeneracies $\dim\ker\mathbf{A} = 2m$), followed by a dedicated diagrammatic and functional analysis of four-Majorana Fierz channels ($D, F_1, F_2$), $1\mathrm{PI}$ vs.\ $2\mathrm{PI}$ Luttinger--Ward / Cornwall--Jackiw--Tomboulis (CJT) effective actions, and exact proofs of $1\mathrm{PI}$ channel bias before specializing cleanly to the general two-body plus Zeeman (and chiral three-spin) spin-$\tfrac{1}{2}$ model; (3)~the geometry of $T=0$ local gauge constraints and Karush--Kuhn--Tucker (KKT) min--max stationarity, covering the exact Bloch--gauge hypersphere bound, unprojected vs.\ projected magnetization, single-spin Zeeman feasibility, gap-closing superdifferential kinks, Elitzur's theorem, projective symmetry groups (PSGs), and the Gutzwiller projection gap; (4)~two purely analytical honeycomb-lattice instantiations---exact solvability of the pure Kitaev honeycomb model via pure-Majorana $\mathbb{Z}_2$ link pairing and spectral twins, followed by the extended $J\text{--}K\text{--}\Gamma\text{--}\Gamma'\text{--}D\text{--}\mathbf{h}$ magnet; and (Appendices~\ref{app:rep-classification}--\ref{app:certificates}) the general Lie-algebraic classification of arbitrary spin-$S$ Majorana representations (contrasting minimal-$M$ embeddings against Han Ma's $M=8S$ construction~\cite{Ma2023}), constructive spin-lift reduction ($C \to \eta \in [-1,+1]$), the general-$M$ Pl\"ucker simple-bivector theorem, Whitney and Chapman--Flammia line-graph duality, concise finite-temperature and Pauli-normalized reference formulas, real-arithmetic solvers (Track~A vs.\ Track~B), and deterministic four-gate convergence certification.
 \end{abstract}
 
 \clearpage
 \setcounter{tocdepth}{2}
-{\small\setlength{\parskip}{0.04em}\vspace*{-1.2em}\tableofcontents}
+{\small\setlength{\parskip}{0.00em}\vspace*{-1.5em}\tableofcontents}
 \clearpage
 
 % ==============================================================================
@@ -819,10 +819,8 @@ Substituting Eqs.~\eqref{eq:dA-HS-explicit}--\eqref{eq:dEconst-HS-explicit} into
 \end{equation}
 which is solved self-consistently by $\phi_\alpha = \langle\hat{O}_\alpha\rangle_\Omega = -\frac{1}{4}\Tr(\mathsf{W}_\alpha\Omega)$ together with $\Omega = \ii\sgn(\ii\mathbf{A}_{\mathrm{HS}}(\phi,\bm{\lambda}))$ and $\langle\Rhat_i^a\rangle_\Omega = 0$!
 
-\begin{pitfallbox}[Fierz Channel Ambiguity in 1PI Hubbard--Stratonovich vs.\ Unbiased Grassmannian Theory]
-Look closely at what Eq.~\eqref{eq:A-HS-closed} produced: because we decoupled $\widehat{H}^{(2)}$ strictly in the \emph{on-site} bilinear basis $\{\hat{O}_{(i,a)}\}$, $\mathbf{A}_{\mathrm{HS}}(\phi,\bm{\lambda})$ contains \emph{only} on-site Hartree matrices $\mathsf{W}_\alpha$ and zero inter-site Fock hopping! Conversely, if one first Fierz-rearranges a quartic bond term into inter-site link bilinears $\hat{O}_{ij}^{\mu\nu} = \ii\gamma_i^\mu\gamma_j^\nu$ (as in the pure Kitaev bond $-\frac{K}{4}(\ii\gamma_i^c\gamma_j^c)(\ii\gamma_i^0\gamma_j^0)$) and applies Eq.~\eqref{eq:hs-repulsive-exact} in that basis, Eq.~\eqref{eq:A-HS-closed} yields \emph{only} inter-site Fock hopping and zero Hartree magnetization! Inside an \emph{exact} single-time-slice Grassmann integral, any Fierz split $\widehat{H}^{(2)} = \alpha_H \widehat{H}^{(2)}_{\mathrm{Hartree}} + \alpha_F \widehat{H}^{(2)}_{\mathrm{Fock}}$ must obey $\alpha_H + \alpha_F = 1$ (putting weight $1$ on both simultaneously would double-count $\widehat{H}^{(2)}$), so a naive 1PI static HS saddle depends artificially on the arbitrary Fierz parameter $\alpha_H \in [0,1]$.
-
-Resolving this Fierz ambiguity cleanly---so that \emph{every} Hartree and Fock channel enters simultaneously with exact unit combinatorial weight $1$ and zero free parameters---requires either promoting the path integral to a two-particle-irreducible (2PI) Luttinger--Ward effective action $\Gamma(\Omega)$ or working directly with the algebraic Grassmannian variational principle developed next in Section~\ref{sec:grassmannian-derivation}. On channel-pure saddles (such as the pure Kitaev spin liquid where $\Vmat_i = \mathbf{0}$, or the polarized limit where $\Umat_{ij} = \mathbf{0}$), single-channel HS and the Grassmannian agree term-by-term identically.
+\begin{pitfallbox}[Fierz Channel Ambiguity at the 1PI Static Saddle (Full Analysis in Section~\ref{sec:fierz-1pi-2pi})]
+Look closely at what Eq.~\eqref{eq:A-HS-closed} produced: because we decoupled $\widehat{H}^{(2)}$ strictly in the \emph{on-site} bilinear basis $\{\hat{O}_{(i,a)}\}$, $\mathbf{A}_{\mathrm{HS}}(\phi,\bm{\lambda})$ contains \emph{only} on-site Hartree matrices $\mathsf{W}_\alpha$ and zero inter-site Fock hopping! Conversely, Fierz-rearranging into inter-site link bilinears yields \emph{only} Fock hopping and zero Hartree magnetization, while any exact single-time-slice $1\mathrm{PI}$ split must budget weights summing to unity ($\alpha_D + \alpha_{F_1} + \alpha_{F_2} = 1$). After developing the Fierz-free algebraic Grassmannian theory in Section~\ref{sec:grassmannian-derivation}, we devote Section~\ref{sec:fierz-1pi-2pi} to a complete physical, functional, and diagrammatic resolution of this $1\mathrm{PI}$ vs.\ $2\mathrm{PI}$ distinction.
 \end{pitfallbox}
 
 % ------------------------------------------------------------------------------
@@ -1004,6 +1002,248 @@ In the canonical skew-Schur basis $\mathbb{R}^{4N} = (\ker\mathbf{A})^\perp \opl
 
 \input{figures/fig02_hs_grassmannian_duality}
 
+% ------------------------------------------------------------------------------
+\subsection{Fierz Channel Ambiguity, \texorpdfstring{$1\mathrm{PI}$}{1PI} vs.\ \texorpdfstring{$2\mathrm{PI}$}{2PI} Effective Actions, and Diagrammatic Channels}
+\label{sec:fierz-1pi-2pi}
+% SOURCE [VERIFIED]: Luttinger & Ward (1960), Phys. Rev. 118, 1417; Baym (1962), Phys. Rev. 127, 1391; Cornwall, Jackiw & Tomboulis (1974), Phys. Rev. D 10, 2428; Jaeckel & Wetterich (2003), Phys. Rev. D 68, 025020; Baier, Bick & Wetterich (2004), Phys. Rev. B 70, 125111
+
+At first sight, Sections~\ref{sec:hs-derivation} and~\ref{sec:grassmannian-derivation} present a genuine physical paradox. Both start from the exact same microscopic $R$-body Hamiltonian~\eqref{eq:H-abstract-majorana}, yet Derivation~I (Hubbard--Stratonovich) produced a single-particle matrix $\mathbf{A}_{\mathrm{HS}}(\phi, \bm{\lambda})$ containing \emph{only} on-site Hartree matrices $\mathsf{W}_\alpha$ (Eq.~\eqref{eq:A-HS-closed}), whereas Derivation~II (the Grassmannian variational principle) produced $\mathbf{A}^{(2)}(\Omega)$ containing \emph{both} on-site Hartree matrices and inter-site Fock hopping $\frac{1}{2}\sum K^{(2)}_{\alpha\beta}\mathsf{W}_\alpha\Omega\mathsf{W}_\beta$ with exact unit weight (Eq.~\eqref{eq:abstract-A2}). Why do two supposedly exact derivations disagree at the static mean-field level, what happens physically when an interaction is split across competing decoupling channels, and how does quantum field theory resolve this mismatch completely?
+
+\begin{mentalimagebox}[Mental Image: Budgeting One Dollar Across Three Channels vs.\ Counting Every Wick Loop]
+Think of a single four-Majorana bond interaction as a single physical process that can be viewed from three different vantage points---a local magnetic exchange ($D$), a Kitaev gauge--matter bond ($F_1$), or a cross-flavor hybridization ($F_2$). In a $1\mathrm{PI}$ Hubbard--Stratonovich decoupling, you must divide one unit of interaction strength among those three bosonic auxiliary fields ($\alpha_D + \alpha_{F_1} + \alpha_{F_2} = 1$) before taking the saddle point; dropping bosonic fluctuations freezes your arbitrary budget into the phase diagram. In the $2\mathrm{PI}$ Luttinger--Ward / Grassmannian formalism, you never split the interaction at all: you keep the bare four-leg vertex intact and vary the full Majorana propagator $G$ itself, so every Wick contraction enters automatically with exact unit weight $(1, 1, 1)$ and zero free parameters.
+\end{mentalimagebox}
+
+\paragraph{1. Exact Four-Majorana Fierz Identity and the Three Unoriented Channels ($D, F_1, F_2$).}
+To see the algebra transparently, isolate a single quartic interaction built from four \emph{distinct} real Majorana operators on two vertices $i \neq j$, writing shorthand $A \equiv \gamma_i^\mu$, $B \equiv \gamma_i^\nu$, $C \equiv \gamma_j^\rho$, $D \equiv \gamma_j^\sigma$ ($\mu \neq \nu$, $\rho \neq \sigma$):
+\begin{equation}
+  V_{ij} \equiv g\,(\ii\gamma_i^\mu\gamma_i^\nu)(\ii\gamma_j^\rho\gamma_j^\sigma)
+  = g\,(\ii AB)(\ii CD)
+  = -g\,ABCD.
+  \label{eq:fierz-V-def}
+\end{equation}
+Because distinct Majorana operators strictly anticommute ($\{A, B\} = \{B, C\} = \dots = 0$) and are self-conjugate ($\gamma^p = (\gamma^p)^\dagger$), there are exactly $3!! = 3$ ways to group these four unoriented fermion legs into two Hermitian commuting bilinears---the exact Majorana counterpart of the Mandelstam $s, t, u$ (direct, exchange, and Cooper) channels of complex-fermion field theory:
+\begin{itemize}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{Direct / Hartree Channel ($D$, on-site pairing):} Keep each site's Majoranas paired locally, $(\ii AB)(\ii CD) = -ABCD$. Physically, this mediates local magnetic/Weiss-field exchange governed by the vertex $0$-cochains $\Vmat_i, \Vmat_j$.
+  \item \textbf{Parallel Fock Channel ($F_1$, one anticommutation swap):} Move $C$ past $B$, picking up a single minus sign: $(\ii AC)(\ii BD) = -ACBD = +ABCD = -(\ii AB)(\ii CD)$. On a Kitaev bond ($\mu = \rho = c$, $\nu = \sigma = 0$), this is precisely the exact Kitaev spin-liquid channel $-\frac{K}{4}(\ii\gamma_i^c\gamma_j^c)(\ii\gamma_i^0\gamma_j^0)$ governed by the diagonal $1$-cochain link entries $\Umat_{ij}^{cc}, \Umat_{ij}^{00}$.
+  \item \textbf{Crossed Fock Channel ($F_2$, two anticommutation swaps):} Move $D$ past $B$ and $C$, returning to a plus sign: $(\ii AD)(\ii BC) = -ADBC = -ABCD = +(\ii AB)(\ii CD)$. On a Kitaev bond, this is the cross-flavor hybridization channel $+\frac{K}{4}(\ii\gamma_i^c\gamma_j^0)(\ii\gamma_i^0\gamma_j^c)$ governed by off-diagonal $1$-cochain entries $\Umat_{ij}^{c0}, \Umat_{ij}^{0c}$ (which vanish in a $\mathbb{Z}_2$-symmetric pure Kitaev state but turn on once $\Gamma$ or Heisenberg terms hybridize matter and gauge Majoranas).
+\end{itemize}
+Because Majoranas carry no $\U(1)$ charge arrow, $F_1$ and $F_2$ seamlessly unify what complex-fermion theory separates into particle--hole (Fock) and particle--particle (Cooper/BCS pairing) channels. Collecting all three reorderings yields the \textbf{exact four-Majorana operator Fierz identity} (Fig.~\ref{fig:1pi-2pi-fierz}a):
+\begin{equation}
+\begin{aligned}
+  V_{ij}
+  &= g\Bigl[
+      \alpha_D\,(\ii AB)(\ii CD)
+      - \alpha_{F_1}\,(\ii AC)(\ii BD)
+      + \alpha_{F_2}\,(\ii AD)(\ii BC)
+    \Bigr], \\
+  &\qquad\quad \forall\,(\alpha_D, \alpha_{F_1}, \alpha_{F_2}) \in \mathbb{R}^3
+  \quad\text{with}\quad \alpha_D + \alpha_{F_1} + \alpha_{F_2} = 1.
+\end{aligned}
+  \label{eq:majorana-fierz-exact}
+\end{equation}
+Now contrast the operator weight constraint~\eqref{eq:majorana-fierz-exact} with the \textbf{exact Gaussian Wick expectation} of $V_{ij}$ (Definition~\ref{def:quasifree}, with $\Omega_{pq} = \ii\langle\gamma^p\gamma^q\rangle$ for $p \neq q$):
+\begin{equation}
+  \omega_\Omega(V_{ij})
+  = -g\,(-\ii)^2\Pf\bigl[\Omega\bigr]_{A,B,C,D}
+  = g\Bigl[
+      \underbrace{1}_{D}\cdot\Omega_{AB}\Omega_{CD}
+      - \underbrace{1}_{F_1}\cdot\Omega_{AC}\Omega_{BD}
+      + \underbrace{1}_{F_2}\cdot\Omega_{AD}\Omega_{BC}
+    \Bigr].
+  \label{eq:fierz-vs-wick}
+\end{equation}
+Every single channel enters $\omega_\Omega(V_{ij})$ with exact \textbf{unit weight $(1, 1, 1)$}---their sum is $3$, not $1$! Moreover, for $\hat{O}_\alpha = \frac{\ii}{2}AB$ and $\hat{O}_\beta = \frac{\ii}{2}CD$ (so $V_{ij} = 4g\,\hat{O}_\alpha\hat{O}_\beta$), the two trace structures in Eq.~\eqref{eq:abstract-E2} organize the three channels with striking economy:
+\begin{equation}
+\begin{aligned}
+  o_\alpha o_\beta &= \frac{1}{4}\Omega_{AB}\Omega_{CD}
+  &&(\text{channel } D), \\
+  -\frac{1}{8}\Tr\bigl(\mathsf{W}_\alpha\Omega\mathsf{W}_\beta\Omega\bigr)
+  &= \frac{1}{4}\bigl(-\Omega_{AC}\Omega_{BD} + \Omega_{AD}\Omega_{BC}\bigr)
+  &&(\text{channels } F_1 + F_2\text{ unified}).
+\end{aligned}
+  \label{eq:oyster-unifies-F1F2}
+\end{equation}
+Thus both inter-site exchange channels ($F_1$ and $F_2$) reside automatically inside the single Majorana trace $-\frac{1}{8}\Tr(\mathsf{W}_\alpha\Omega\mathsf{W}_\beta\Omega)$.
+
+\paragraph{2. The $1\mathrm{PI}$ Effective Action $\Gamma_{1\mathrm{PI}}[\phi_{\mathrm{cl}}]$ and Exact Proofs of Tree-Level HS Bias.}
+Why did Eq.~\eqref{eq:A-HS-closed} in Derivation~I lose the Fock channels? Introduce a linear external source $J(\tau)$ coupled to the auxiliary HS fields $\phi = (\phi_D, \phi_{F_1}, \phi_{F_2})$ obtained by decoupling Eq.~\eqref{eq:majorana-fierz-exact} with fixed weights $\alpha_D + \alpha_{F_1} + \alpha_{F_2} = 1$. Integrating out the Majorana fermions yields the exact bosonic Helmholtz functional $W[J]$ and classical expectation $\phi_{\mathrm{cl}}(\tau)$:
+\begin{equation}
+  W[J] \equiv -\ln \int \mathcal{D}\phi\,\exp\Bigl(-S_{\mathrm{eff}}[\phi; \bm{\alpha}] + \int_0^\beta\dd\tau\,J(\tau)\cdot\phi(\tau)\Bigr),
+  \qquad
+  \phi_{\mathrm{cl}}(\tau) \equiv \langle\phi(\tau)\rangle_J = -\frac{\delta W[J]}{\delta J(\tau)}.
+  \label{eq:W-1pi-def}
+\end{equation}
+The \textbf{one-particle-irreducible ($1\mathrm{PI}$) effective action} is the single-source Legendre transform
+\begin{equation}
+\begin{aligned}
+  \Gamma_{1\mathrm{PI}}[\phi_{\mathrm{cl}}]
+  &\equiv W[J] + \int_0^\beta\dd\tau\,J(\tau)\cdot\phi_{\mathrm{cl}}(\tau) \\
+  &= \underbrace{S_{\mathrm{eff}}[\phi_{\mathrm{cl}}; \bm{\alpha}]}_{\text{tree level ($\Gamma_{1\mathrm{PI}}^{(0)}$, static HS)}}
+    + \underbrace{\frac{1}{2}\Tr\ln\left(\frac{\delta^2 S_{\mathrm{eff}}}{\delta\phi\,\delta\phi}\right)_{\!\phi_{\mathrm{cl}}}}_{\text{1-boson-loop RPA fluctuations}}
+    + \;\mathcal{O}(\text{2-boson-loop}),
+\end{aligned}
+  \label{eq:Gamma-1pi-expansion}
+\end{equation}
+whose diagrammatic expansion sums all connected vacuum graphs that remain connected when any \emph{single} bosonic $\phi$-propagator line is cut~\cite{AltlandSimons2023,JaeckelWetterich2003}.
+
+Equation~\eqref{eq:Gamma-1pi-expansion} exposes the exact anatomy of the \textbf{Fierz ambiguity}~\cite{JaeckelWetterich2003,BaierBickWetterich2004}. When \emph{all} bosonic loop orders are summed, $W[0]$ and the full $\Gamma_{1\mathrm{PI}}$ are strictly independent of $(\alpha_D, \alpha_{F_1}, \alpha_{F_2})$: for example, if you decouple purely in the Hartree channel ($\alpha_D = 1, \alpha_{F_1} = \alpha_{F_2} = 0$), the missing Fock exchange diagrams are regenerated by integrating out fluctuations of the Hartree boson $\delta\phi_D(\tau)$ starting at one-boson-loop order! Conversely, truncating Eq.~\eqref{eq:Gamma-1pi-expansion} at \textbf{tree level in the boson} ($\Gamma_{1\mathrm{PI}} \approx \Gamma_{1\mathrm{PI}}^{(0)} = S_{\mathrm{eff}}[\phi_{\mathrm{cl}}; \bm{\alpha}]$, i.e., static HS mean-field theory) discards every bosonic $\delta\phi$-loop and leaves the saddle-point interaction energy frozen at
+\begin{equation}
+  E_{\mathrm{1PI}}(\Omega;\, \bm{\alpha})
+  = g\Bigl[\alpha_D\,\Omega_{AB}\Omega_{CD} - \alpha_{F_1}\,\Omega_{AC}\Omega_{BD} + \alpha_{F_2}\,\Omega_{AD}\Omega_{BC}\Bigr],
+  \qquad \alpha_D + \alpha_{F_1} + \alpha_{F_2} = 1.
+  \label{eq:E-1pi-weighted}
+\end{equation}
+Notice two immediate pathologies: (i) trying to put $\alpha_D = \alpha_{F_1} = \alpha_{F_2} = 1$ inside a $1\mathrm{PI}$ path integral secretly triples the microscopic Hamiltonian ($3 V_{ij}$ instead of $V_{ij}$), whereas obeying the exact sum rule $\sum \alpha_c = 1$ systematically underweights active channels whenever more than one channel competes or coexists; and (ii) because $E_{\mathrm{1PI}}(\Omega; \bm{\alpha}) \neq \omega_\Omega(V_{ij})$, static $1\mathrm{PI}$ HS theory \emph{loses the Rayleigh--Ritz variational upper bound} $E_0 \le E_{\mathrm{trial}}$! The following elementary proposition proves both failures analytically on two benchmark problems.
+
+\begin{proposition}[Exact $1\mathrm{PI}$ HS Pathologies: Halved Critical Field, Variational Violation, and Sweeping Boundaries]
+\label{prop:1pi-pathologies}
+Let $\widehat{H}$ be decoupled via a static $1\mathrm{PI}$ HS split obeying $\alpha_D + \alpha_{F_1} + \alpha_{F_2} = 1$ with $\alpha_{F_2} = 0$ (so $\alpha_{F_1} = 1 - \alpha_D$, $\alpha_D \in [0, 1]$).
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{Antiferromagnetic Kitaev--Zeeman Dimer ($H = K S_1^z S_2^z - h(S_1^z + S_2^z)$, $K > 0$, $h > 0$):} On the physical spin space, the exact ground state switches at $h_c^{\mathrm{exact}} = \frac{K}{2}$ from an antiparallel/entangled state ($E_0 = -\frac{K}{4}$) to the polarized state $\ket{\,\uparrow\uparrow}$ ($E_0 = +\frac{K}{4} - h$). Comparing the two feasible ($\langle\hat{\mathbf{R}}_i\rangle = \mathbf{0}$) Gaussian branches---the pure $F_1$ Kitaev bond state ($\Vmat_i = \mathbf{0}$, $u_{12}^{zz} = u_{12}^{00} = +1$) and the pure $D$ polarized state ($m_1^z = m_2^z = +\frac{1}{2}$, $\Umat_{12} = \mathbf{0}$):
+  \begin{align}
+    2\mathrm{PI}\text{/Gr:}\quad
+    &E_{2\mathrm{PI}}^{\mathrm{QSL}} = -\frac{K}{4},
+    \quad
+    E_{2\mathrm{PI}}^{\mathrm{pol}} = +\frac{K}{4} - h
+    \;\Longrightarrow\;
+    h_c^{2\mathrm{PI}} = \frac{K}{2} = h_c^{\mathrm{exact}},
+    \label{eq:dimer-hc-2pi} \\
+    1\mathrm{PI}\text{ HS:}\quad
+    &E_{1\mathrm{PI}}^{\mathrm{QSL}} = -(1 - \alpha_D)\frac{K}{4},
+    \quad
+    E_{1\mathrm{PI}}^{\mathrm{pol}} = +\alpha_D\frac{K}{4} - h
+    \;\Longrightarrow\;
+    h_c^{1\mathrm{PI}} = \frac{K}{4} = \frac{1}{2}\,h_c^{\mathrm{exact}}.
+    \label{eq:dimer-hc-1pi}
+  \end{align}
+  Thus \emph{every} $1\mathrm{PI}$ split $\alpha_D \in [0, 1]$ halves the exact critical field to $h_c^{1\mathrm{PI}} = K/4$! Worse, for every $\alpha_D < 1$ and $h > K/2$, $E_{1\mathrm{PI}}^{\mathrm{pol}} = \alpha_D\frac{K}{4} - h < \frac{K}{4} - h = E_0$ drops \textbf{strictly below the exact ground-state energy}, violating the variational principle.
+  \item \textbf{Competing Attractive Orders (QSL in $F_1$ vs.\ Magnet in $D$):} Whenever a spin-liquid phase ($E_{\mathrm{QSL}} < 0$ in $F_1$) competes with a magnetically ordered phase ($E_{\mathrm{mag}} < 0$ in $D$, e.g., Kitaev--Heisenberg or Kitaev--$\Gamma$ models), $2\mathrm{PI}$ / Grassmannian places the first-order boundary at $E_{\mathrm{QSL}} = E_{\mathrm{mag}}$, whereas $1\mathrm{PI}$ static HS shifts it to
+  \begin{equation}
+    (1 - \alpha_D)\,E_{\mathrm{QSL}} = \alpha_D\,E_{\mathrm{mag}}
+    \qquad\Longleftrightarrow\qquad
+    \frac{E_{\mathrm{QSL}}}{E_{\mathrm{mag}}} = \frac{\alpha_D}{1 - \alpha_D} \;\in\; (0, \infty),
+    \label{eq:1pi-boundary-sweep}
+  \end{equation}
+  allowing the unphysical Fierz parameter $\alpha_D$ to sweep the apparent phase boundary across the entire phase diagram.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Substituting $(\Omega_{AB}, \Omega_{CD}, \Omega_{AC}, \Omega_{BD}) = (0, 0, +1, +1)$ (QSL branch) and $(+1, +1, 0, 0)$ (polarized branch, adding Zeeman energy $-h$) directly into Eqs.~\eqref{eq:fierz-vs-wick} and~\eqref{eq:E-1pi-weighted} at $g = K/4$ yields Eqs.~\eqref{eq:dimer-hc-2pi}--\eqref{eq:dimer-hc-1pi}; setting $E_{1\mathrm{PI}}^{\mathrm{pol}} = E_{1\mathrm{PI}}^{\mathrm{QSL}}$ cancels $\alpha_D$ identically to leave $h_c^{1\mathrm{PI}} = (\alpha_D + 1 - \alpha_D)\frac{K}{4} = \frac{K}{4}$. Equation~\eqref{eq:1pi-boundary-sweep} follows identically by equating $\alpha_{F_1} E_{\mathrm{QSL}} = \alpha_D E_{\mathrm{mag}}$.
+\end{proof}
+
+\paragraph{3. The $2\mathrm{PI}$ Luttinger--Ward / Cornwall--Jackiw--Tomboulis (CJT) Effective Action $\Gamma_{2\mathrm{PI}}[G]$ for Real Majoranas.}
+How does path-integral quantum field theory eliminate the Fierz ambiguity completely---without introducing auxiliary bosonic channels at all? The answer, discovered by Luttinger and Ward~\cite{LuttingerWard1960}, Baym~\cite{Baym1962}, and Cornwall, Jackiw, and Tomboulis~\cite{CornwallJackiwTomboulis1974}, is to promote the variational functional from a function of a hand-picked 1-body boson $\phi$ ($1\mathrm{PI}$) to a functional of the \textbf{full two-point Majorana Green's function $G_{pq}(\tau, \tau')$} ($2\mathrm{PI}$).
+
+Define the Euclidean time-ordered Majorana propagator $G_{pq}(\tau, \tau') \equiv -\langle \mathcal{T}_\tau\,\gamma^p(\tau)\gamma^q(\tau')\rangle$ (antisymmetric under combined swap $(p,\tau) \leftrightarrow (q,\tau')$). For a static quadratic Majorana Hamiltonian $\frac{\ii}{4}\gamma^T\mathbf{A}\gamma$ with $\mathbf{A} \in \mathfrak{so}(4N)$, the Grassmann action~\eqref{eq:grassmann-Z} reads $S_0[\gamma] = -\frac{1}{2}\iint \dd\tau\,\dd\tau'\,\gamma^T(\tau)\,G_0^{-1}(\tau,\tau')\,\gamma(\tau')$, fixing the exact Matsubara Green's function and its equal-time bridge to $\Omega$:
+\begin{align}
+  G(\ii\omega_m) &= 2\bigl(\ii\omega_m\Id - \ii\mathbf{A}\bigr)^{-1},
+  \qquad
+  G(-\ii\omega_m)^T = -G(\ii\omega_m),
+  \qquad
+  \omega_m = \frac{(2m + 1)\pi}{\beta},
+  \label{eq:majorana-G-matsubara} \\
+  G(\tau, \tau^{\mp}) &= \mp\Id + \ii\Omega,
+  \qquad
+  G_{\mathrm{sym}} \equiv \frac{1}{2}\bigl[G(\tau,\tau^-) + G(\tau,\tau^+)\bigr] = \frac{1}{\beta}\sum_{\omega_m} G(\ii\omega_m) = \ii\Omega.
+  \label{eq:majorana-G-equaltime}
+\end{align}
+Notice the exact jump discontinuity $G(\tau, \tau^-) - G(\tau, \tau^+) = -2\Id$ (reflecting $\{\gamma^p, \gamma^q\} = 2\delta_{pq}\Id$) and the symmetric equal-time identity $G_{\mathrm{sym}} = \ii\Omega$, whose zero-temperature limit recovers $\Omega = -\frac{\ii}{2\pi}\int_{-\infty}^\infty \dd\omega\,G(\ii\omega) = \ii\sgn(\ii\mathbf{A})$ cleanly.
+
+Now keep the \emph{entire} multi-body interaction $S_{\mathrm{int}}[\gamma] = \int_0^\beta \dd\tau\sum_{r=2}^R \widehat{H}^{(r)}(\gamma(\tau))$ completely intact---with \textbf{zero HS decoupling and zero Fierz splitting}---and couple a bilocal antisymmetric matrix source $K_{pq}(\tau, \tau') = -K_{qp}(\tau', \tau)$ directly to $\gamma^p(\tau)\gamma^q(\tau')$ alongside the bare quadratic part $G_0^{-1}(\ii\omega_m) = \frac{1}{2}(\ii\omega_m\Id - \ii\mathbf{A}_0)$ ($\mathbf{A}_0 \equiv \mathbf{A}^{(1)} + \sum_{i,a}\lambda_i^a\mathsf{R}_i^a$):
+\begin{equation}
+  W[K] \equiv -\ln \int \mathcal{D}\gamma\,\exp\Bigl(\frac{1}{2}\iint \dd\tau\,\dd\tau'\,\gamma^T(\tau)\bigl[G_0^{-1}(\tau,\tau') + K(\tau,\tau')\bigr]\gamma(\tau') - S_{\mathrm{int}}[\gamma]\Bigr).
+  \label{eq:W-2pi-def}
+\end{equation}
+Varying $K$ gives $\delta W[K] = -\frac{1}{2}\Tr(G\,\delta K)$ (where $\Tr$ sums over both Majorana indices and imaginary time, and the minus sign arises from skew-symmetry $G^T = -G$). Performing the bilocal Legendre transform $\Gamma_{2\mathrm{PI}}[G] \equiv W[K] + \frac{1}{2}\Tr(G\,K)$ yields the \textbf{exact real-Majorana $2\mathrm{PI}$ Luttinger--Ward / CJT effective action}~\cite{LuttingerWard1960,Baym1962,CornwallJackiwTomboulis1974}:
+\begin{equation}
+  \Gamma_{2\mathrm{PI}}[G]
+  = \frac{1}{2}\Tr\ln\bigl(-G\bigr)
+    - \frac{1}{2}\Tr\bigl(G_0^{-1} G - \Id\bigr)
+    + \Phi_{\mathrm{LW}}[G],
+  \label{eq:Gamma-2pi-exact}
+\end{equation}
+where the overall prefactor $\frac{1}{2}$ reflects the Majorana Pfaffian ($\ln\Pf = \frac{1}{2}\Tr\ln$, half that of complex Dirac fermions), and the \textbf{Luttinger--Ward functional} $\Phi_{\mathrm{LW}}[G]$ is the exact sum of all closed, connected \textbf{two-particle-irreducible ($2\mathrm{PI}$) skeleton vacuum diagrams} constructed from bare multi-body vertices $K^{(r)}$ and the \emph{full dressed} propagator $G$---meaning vacuum diagrams that remain connected even after cutting any \emph{two} Majorana propagator lines! Setting the external source $K = 0$ imposes exact stationarity $\delta\Gamma_{2\mathrm{PI}}/\delta G = 0$:
+\begin{equation}
+  G^{-1} = G_0^{-1} - \Sigma[G],
+  \qquad
+  \delta\Phi_{\mathrm{LW}}[G] = \frac{1}{2}\Tr\bigl(\Sigma[G]\,\delta G\bigr)
+  \quad\Longleftrightarrow\quad
+  \Sigma_{qp}(\tau',\tau) = 2\,\frac{\delta\Phi_{\mathrm{LW}}[G]}{\delta G_{pq}(\tau,\tau')}.
+  \label{eq:2pi-dyson}
+\end{equation}
+Diagrammatically, differentiating $\Phi_{\mathrm{LW}}[G]$ with respect to $G$ simply \textbf{cuts one dressed propagator line} out of every closed $2\mathrm{PI}$ vacuum skeleton diagram, generating the complete $1\mathrm{PI}$ Majorana self-energy $\Sigma[G]$ with zero double counting!
+
+\begin{theorem}[Exact Equivalence of Leading $2\mathrm{PI}$ Luttinger--Ward Theory and Grassmannian sc-MFT]
+\label{thm:2pi-grassmannian-equiv}
+Truncate the exact Luttinger--Ward functional $\Phi_{\mathrm{LW}}[G]$ to its leading \textbf{one-vertex} ($2\mathrm{PI}$ Hartree--Fock) vacuum skeleton diagrams across all interaction orders $r = 2, \dots, R$:
+\begin{equation}
+  \Phi_{\mathrm{LW}}^{\mathrm{HF}}[G]
+  \equiv \int_0^\beta \dd\tau\,\sum_{r=2}^{R} E^{(r)}\bigl(\Omega[G(\tau)]\bigr),
+  \qquad
+  \Omega[G(\tau)] \equiv -\ii\,G_{\mathrm{sym}}(\tau, \tau),
+  \label{eq:Phi-LW-HF}
+\end{equation}
+where $E^{(r)}(\Omega) = \omega_\Omega(\widehat{H}^{(r)})$ sums all $(2r-1)!!$ Pfaffian contractions of the $r$-body vertex with exact unit weight $1$. Then for every static dressed propagator $G(\ii\omega_m) = 2(\ii\omega_m\Id - \ii\mathbf{A})^{-1}$:
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{Exact Self-Energy Identity:} Functional differentiation~\eqref{eq:2pi-dyson} yields an instantaneous, purely Fierz-invariant self-energy matching the Grassmannian gradient $\mathbf{A}_{\mathrm{int}}(\Omega) \equiv \sum_{r=2}^R \mathbf{A}^{(r)}(\Omega)$ of Eq.~\eqref{eq:A-gradient-def}:
+  \begin{equation}
+  \begin{aligned}
+    \Sigma_{\mathrm{HF}}(\tau, \tau')
+    &= \frac{\ii}{2}\,\mathbf{A}_{\mathrm{int}}(\Omega)\,\delta(\tau - \tau'), \\
+    G^{-1}(\ii\omega_m) &= G_0^{-1}(\ii\omega_m) - \Sigma_{\mathrm{HF}}
+    = \frac{1}{2}\Bigl(\ii\omega_m\Id - \ii\bigl[\mathbf{A}_0 + \mathbf{A}_{\mathrm{int}}(\Omega)\bigr]\Bigr).
+  \end{aligned}
+    \label{eq:Sigma-HF-exact}
+  \end{equation}
+  \item \textbf{Field-Theoretic Origin of the Universal Euler Counterterm:} At Dyson stationarity $G_0^{-1} - G^{-1} = \Sigma_{\mathrm{HF}}$, the $2\mathrm{PI}$ Legendre subtraction term plus $\Phi_{\mathrm{LW}}^{\mathrm{HF}}$ collapses identically to the universal multi-body double-counting counterterm~\eqref{eq:universal-euler-Econst}:
+  \begin{equation}
+  \begin{aligned}
+    -\frac{1}{2\beta}\Tr\bigl(\Sigma_{\mathrm{HF}}\,G\bigr) + \frac{\Phi_{\mathrm{LW}}^{\mathrm{HF}}}{\beta}
+    &= +\frac{1}{4}\Tr\bigl(\mathbf{A}_{\mathrm{int}}\,\Omega\bigr) + \sum_{r=2}^{R} E^{(r)}(\Omega) \\
+    &= -\sum_{r=2}^{R}(r - 1)\,E^{(r)}(\Omega) = E_{\mathrm{const}}(\Omega).
+  \end{aligned}
+    \label{eq:2pi-euler-legendre}
+  \end{equation}
+  \item \textbf{Exact Zero-Temperature Identity with Grassmannian sc-MFT:} Taking $\beta \to \infty$ yields $\lim_{\beta\to\infty}\Gamma_{2\mathrm{PI}}^{\mathrm{HF}}[G]/\beta = -\frac{1}{2}\sum_{k=1}^{2N}\varepsilon_k + E_{\mathrm{const}}(\Omega) = \mathcal{E}_\lambda(\Omega)$ identically!
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Using $\delta\Omega = -\ii\,\delta G_{\mathrm{sym}}$ and $\delta E^{(r)}(\Omega) = -\frac{1}{4}\Tr(\mathbf{A}^{(r)}\,\delta\Omega)$ (Eq.~\eqref{eq:A-gradient-def}), the variation of Eq.~\eqref{eq:Phi-LW-HF} reads $\delta\Phi_{\mathrm{LW}}^{\mathrm{HF}} = \int_0^\beta\dd\tau\,(-\frac{1}{4})\Tr(\mathbf{A}_{\mathrm{int}}(-\ii\,\delta G_{\mathrm{sym}})) = \frac{1}{2}\int_0^\beta\dd\tau\,\Tr[(\frac{\ii}{2}\mathbf{A}_{\mathrm{int}})\delta G_{\mathrm{sym}}]$, which by Eq.~\eqref{eq:2pi-dyson} establishes Eq.~\eqref{eq:Sigma-HF-exact}. Substituting $G_0^{-1} = G^{-1} + \Sigma_{\mathrm{HF}}$ into Eq.~\eqref{eq:Gamma-2pi-exact} converts $-\frac{1}{2}\Tr(G_0^{-1}G - \Id)$ into $-\frac{1}{2}\Tr(\Sigma_{\mathrm{HF}} G)$; evaluating the Matsubara trace with Eq.~\eqref{eq:majorana-G-equaltime} gives $-\frac{1}{2\beta}\Tr(\Sigma_{\mathrm{HF}} G) = -\frac{1}{2}\Tr[(\frac{\ii}{2}\mathbf{A}_{\mathrm{int}})(\ii\Omega)] = +\frac{1}{4}\Tr(\mathbf{A}_{\mathrm{int}}\Omega) = -\sum_{r=2}^R r\,E^{(r)}(\Omega)$ by Euler's theorem, proving Eq.~\eqref{eq:2pi-euler-legendre}. Finally, evaluating the quadratic Pfaffian free energy $\frac{1}{2\beta}\Tr\ln(-G) \to -\frac{1}{2}\sum_{k=1}^{2N}\varepsilon_k$ as $\beta \to \infty$ (matching Eq.~\eqref{eq:E-mf-T0}) completes the exact equality $\Gamma_{2\mathrm{PI}}^{\mathrm{HF}}/\beta \to \mathcal{E}_\lambda(\Omega)$.
+\end{proof}
+
+Theorem~\ref{thm:2pi-grassmannian-equiv} closes the conceptual loop completely: the universal Euler double-counting subtraction $E_{\mathrm{const}} = -\sum_{r=2}^R (r-1)E^{(r)}$ is not an ad-hoc fix---it is the exact $2\mathrm{PI}$ Legendre remainder $-\frac{1}{2\beta}\Tr(\Sigma_{\mathrm{HF}} G) + \Phi_{\mathrm{LW}}^{\mathrm{HF}}/\beta$.
+
+\paragraph{4. Detailed Diagrammatic Dictionary: From $2\mathrm{PI}$ Vacuum Skeletons to Self-Energies and Beyond.}
+Figure~\ref{fig:1pi-2pi-fierz}b displays the complete Majorana diagrammatic hierarchy generated by Eq.~\eqref{eq:Gamma-2pi-exact} (remembering that real Majorana lines carry no arrows):
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{Two-Body Double-Bubble ($D$, 1 contraction) $\longrightarrow$ Hartree Tadpole:} Two equal-site $G$-loops joined by a wavy interaction line $K^{(2)}_{\alpha\beta}$ encode $\frac{1}{2}\sum K^{(2)}_{\alpha\beta}o_\alpha o_\beta$ (vertex $0$-cochains $\Vmat_i, \Vmat_j$). Cutting either loop produces the \emph{Hartree tadpole} self-energy $\Sigma_D = \frac{\ii}{2}\sum K^{(2)}_{\alpha\beta}o_\beta\mathsf{W}_\alpha$, building the Weiss field inside $\mathbf{B}_i(\Vmat,\bm{\lambda})$.
+  \item \textbf{Two-Body Oyster ($F_1 + F_2$ unified, 2 contractions) $\longrightarrow$ Fock Exchange Arc:} A single Majorana loop bisected by one wavy interaction chord $K^{(2)}_{\alpha\beta}$ encodes $-\frac{1}{16}\sum K^{(2)}_{\alpha\beta}\Tr(\mathsf{W}_\alpha\Omega\mathsf{W}_\beta\Omega)$, automatically combining \emph{both} the parallel Kitaev-link channel $F_1$ and the crossed hybridization channel $F_2$ via Eq.~\eqref{eq:oyster-unifies-F1F2} ($1$-cochain $\Umat_{ij}$). Cutting either arc produces the \emph{Fock exchange arc} $\Sigma_F = \frac{\ii}{4}\sum K^{(2)}_{\alpha\beta}\mathsf{W}_\alpha\Omega\mathsf{W}_\beta$, building $\mathbf{A}_{ij}(\Umat)$.
+  \item \textbf{Three-Body Skeletons ($r = 3$, 15 contractions) $\longrightarrow$ $\mathbf{A}^{(3)}(\Omega)$:} A six-leg vertex $K^{(3)}_{\alpha\beta\delta}$ closes into three $2\mathrm{PI}$ topologies: the \emph{triple-bubble} ($HHH$, 1 pairing), the \emph{bubble--oyster} ($HF$, 6 pairings), and the \emph{three-site Fock ring} ($F_3$, 8 pairings). Cutting one propagator line generates every term of Eq.~\eqref{eq:abstract-A3}---including the pure two-step next-nearest-neighbor hopping $\frac{1}{2}\mathsf{W}_\alpha\Omega\mathsf{W}_\beta\Omega\mathsf{W}_\delta$---with Legendre counterterm $-2 E^{(3)}(\Omega)$.
+  \item \textbf{Beyond Static sc-MFT: Two-Vertex Sunset / Basketball Skeletons $\Phi_{\mathrm{LW}}^{(2)}[G]$:} Adding the next $2\mathrm{PI}$ skeleton class---two interaction vertices at \emph{distinct} imaginary times $\tau \neq \tau'$ linked by four dressed Majorana propagators $G(\tau, \tau')$ (Fig.~\ref{fig:1pi-2pi-fierz}b, bottom)---produces a \emph{frequency-dependent (dynamical) self-energy} $\Sigma(\ii\omega_m)$ upon cutting one line. Physically, $\Phi_{\mathrm{LW}}^{(2)}[G]$ captures finite quasiparticle lifetimes, spin-wave and vison-continuum renormalization, and connected four-point cumulants $\kappa_4 \neq 0$ (the exact ingredient missing from the dimer singlet of Proposition~\ref{prop:singlet-counterexample}), while remaining strictly \textbf{Baym--Kadanoff ($\Phi$-derivable) conserving}~\cite{Baym1962}: every global conservation law and Ward identity holds automatically whenever $\Sigma = 2\,\delta\Phi_{\mathrm{LW}}/\delta G$.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{3.8cm} >{\raggedright\arraybackslash}p{4.1cm} >{\raggedright\arraybackslash}X @{}}
+\toprule
+\textbf{Property} & \textbf{Static $1\mathrm{PI}$ HS ($\Gamma_{1\mathrm{PI}}^{(0)}[\phi]$)} & \textbf{Leading $2\mathrm{PI}$ ($\Gamma_{2\mathrm{PI}}^{\mathrm{HF}}[G]$ = Grassmannian)} & \textbf{Higher $2\mathrm{PI}$ ($\Phi_{\mathrm{LW}}^{\mathrm{HF}} + \Phi_{\mathrm{LW}}^{(2+)}[G]$)} \\
+\midrule
+Variational variable & Auxiliary boson $\phi_c$ (chosen channel) & Full Majorana propagator $G$ (static $\Omega$) & Full dynamical propagator $G(\ii\omega_m)$ \\
+Channel weights ($D, F_1, F_2$) & Artificial budget $\alpha_D + \alpha_{F_1} + \alpha_{F_2} = 1$ & Exact Fierz-free unit weights $(1, 1, 1)$ & Exact Fierz-free $(1, 1, 1)$ + multi-vertex mixing \\
+Rayleigh--Ritz bound $E_0 \le E_{\mathrm{trial}}$ & \textbf{Violated} (e.g., $E_{1\mathrm{PI}}^{\mathrm{pol}} < E_0$ for $\alpha_D < 1$) & \textbf{Guaranteed} on extended Fock space $\mathcal{F}_\Lambda$ & Non-variational in general; exact conserving ($\Phi$-derivable) \\
+Double-counting $E_{\mathrm{const}}$ & Auxiliary-field classical term & Exact Legendre remainder $-\sum_{r\ge 2}(r-1)E^{(r)}$ & Exact Luttinger--Ward Legendre functional \\
+Self-energy $\Sigma$ \& cumulants & Static, channel-restricted; $\kappa_4 = 0$ & Static $\frac{\ii}{2}\mathbf{A}_{\mathrm{int}}(\Omega)$ (tadpole + arc); $\kappa_4 = 0$ & Dynamical $\Sigma(\ii\omega_m)$ (lifetimes, visons); $\kappa_4 \neq 0$ \\
+\bottomrule
+\end{tabularx}
+\caption{Side-by-side structural comparison of static $1\mathrm{PI}$ Hubbard--Stratonovich mean-field theory, leading one-vertex $2\mathrm{PI}$ Luttinger--Ward theory (identical at $T=0$ to the Grassmannian variational principle of Section~\ref{sec:grassmannian-derivation}), and higher-order dynamical $2\mathrm{PI}$ conserving approximations.}
+\label{tab:1pi-vs-2pi}
+\end{table}
+
+\input{figures/fig02b_1pi_2pi_fierz_channels}
+
+\FloatBarrier
 % ------------------------------------------------------------------------------
 \subsection{Self-Contained Application to the Concrete Spin-\texorpdfstring{$\tfrac{1}{2}$}{1/2} Two-Body (+ Chiral Three-Spin) Model}
 \label{sec:closed-form-assembly}

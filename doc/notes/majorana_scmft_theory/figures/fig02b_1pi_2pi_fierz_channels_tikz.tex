@@ -1,0 +1,206 @@
+\begin{tikzpicture}[
+  font=\small,
+  >=Stealth,
+  wavy/.style={decorate, decoration={snake, amplitude=1.4pt, segment length=4.6pt}, line width=1.05pt},
+  prop/.style={line width=1.35pt, navy},
+  leg/.style={line width=1.05pt, slatec}
+]
+  \definecolor{navy}{HTML}{1A365D}
+  \definecolor{tealc}{HTML}{1B6B5A}
+  \definecolor{crim}{HTML}{9B1B30}
+  \definecolor{slatec}{HTML}{4A5568}
+  \definecolor{warmbg}{HTML}{F7F3EA}
+
+  % ==================== PANEL (a): Three Exact Majorana Fierz Channels & 1PI HS ====================
+  \node[anchor=west, font=\bfseries\normalsize, text=navy] at (0.0, 9.48)
+    {(a) Four-Majorana Fierz Channels \& 1PI HS Bias};
+
+  % Top vertex card: single 4-leg Majorana interaction
+  \draw[navy, line width=0.95pt, fill=warmbg, rounded corners=4pt]
+    (0.0, 7.22) rectangle (10.60, 9.02);
+  \node[font=\small\bfseries, text=navy] at (5.30, 8.68)
+    {Single Quartic Vertex: $V_{ij} = g\,(\mathrm{i}\gamma_i^\mu\gamma_i^\nu)(\mathrm{i}\gamma_j^\rho\gamma_j^\sigma)$};
+
+  % Draw bare 4-leg vertex diagram inside top box
+  \coordinate (VL) at (4.35, 7.86);
+  \coordinate (VR) at (6.25, 7.86);
+  \draw[leg] (3.20, 8.28) node[left, font=\footnotesize, text=navy] {$\gamma_i^\mu$} -- (VL);
+  \draw[leg] (3.20, 7.44) node[left, font=\footnotesize, text=navy] {$\gamma_i^\nu$} -- (VL);
+  \draw[leg] (7.40, 8.28) node[right, font=\footnotesize, text=navy] {$\gamma_j^\rho$} -- (VR);
+  \draw[leg] (7.40, 7.44) node[right, font=\footnotesize, text=navy] {$\gamma_j^\sigma$} -- (VR);
+  \draw[wavy, crim] (VL) -- (VR) node[midway, above=2.5pt, font=\footnotesize\bfseries, text=crim] {$g$};
+  \fill[navy] (VL) circle (2.2pt) (VR) circle (2.2pt);
+  \node[font=\footnotesize, text=slatec, anchor=west] at (0.30, 7.86) {Site $i$};
+  \node[font=\footnotesize, text=slatec, anchor=east] at (10.30, 7.86) {Site $j$};
+
+  % Three channel cards side by side (each 3.36cm wide, y = 3.28 .. 6.60)
+  % Card 1: Direct / Hartree (D)
+  \draw[navy, line width=0.9pt, fill=navy!6, rounded corners=3.5pt]
+    (0.0, 3.28) rectangle (3.36, 6.60);
+  \node[font=\footnotesize\bfseries, text=navy, align=center] at (1.68, 6.20)
+    {Direct ($D$, Hartree)\\[-1pt]{\scriptsize weight $\alpha_D$}};
+  \coordinate (D1) at (1.12, 5.14);
+  \coordinate (D2) at (2.24, 5.14);
+  \draw[leg] (0.58, 5.54) node[left=-1pt, font=\scriptsize] {$\mu$} -- (D1);
+  \draw[leg] (0.58, 4.74) node[left=-1pt, font=\scriptsize] {$\nu$} -- (D1);
+  \draw[leg] (2.78, 5.54) node[right=-1pt, font=\scriptsize] {$\rho$} -- (D2);
+  \draw[leg] (2.78, 4.74) node[right=-1pt, font=\scriptsize] {$\sigma$} -- (D2);
+  \draw[wavy, navy] (D1) -- (D2) node[midway, above=2.5pt, font=\scriptsize\bfseries, text=navy] {$\phi_D$};
+  \fill[navy] (D1) circle (1.9pt) (D2) circle (1.9pt);
+  \node[font=\scriptsize, text=navy, align=center] at (1.68, 3.92)
+    {$+g\,(\mathrm{i}\gamma_i^\mu\gamma_i^\nu)(\mathrm{i}\gamma_j^\rho\gamma_j^\sigma)$\\[2.5pt]
+     local Weiss ($\mathsf{V}_i, \mathsf{V}_j$)};
+
+  % Card 2: Parallel Fock (F1)
+  \draw[tealc, line width=0.95pt, fill=tealc!8, rounded corners=3.5pt]
+    (3.62, 3.28) rectangle (6.98, 6.60);
+  \node[font=\footnotesize\bfseries, text=tealc, align=center] at (5.30, 6.20)
+    {Parallel Fock ($F_1$)\\[-1pt]{\scriptsize weight $\alpha_{F_1}$}};
+  \coordinate (F1T) at (5.30, 5.50);
+  \coordinate (F1B) at (5.30, 4.78);
+  \draw[leg] (4.35, 5.60) node[left=-1pt, font=\scriptsize] {$\mu$} -- (F1T) -- (6.25, 5.60) node[right=-1pt, font=\scriptsize] {$\rho$};
+  \draw[leg] (4.35, 4.68) node[left=-1pt, font=\scriptsize] {$\nu$} -- (F1B) -- (6.25, 4.68) node[right=-1pt, font=\scriptsize] {$\sigma$};
+  \draw[wavy, tealc] (F1T) -- (F1B) node[midway, right=3pt, font=\scriptsize\bfseries, text=tealc] {$\phi_{F_1}$};
+  \fill[tealc] (F1T) circle (1.9pt) (F1B) circle (1.9pt);
+  \node[font=\scriptsize, text=tealc, align=center] at (5.30, 3.92)
+    {$-g\,(\mathrm{i}\gamma_i^\mu\gamma_j^\rho)(\mathrm{i}\gamma_i^\nu\gamma_j^\sigma)$\\[2.5pt]
+     Kitaev link ($\mathsf{U}_{ij}^{cc}, \mathsf{U}_{ij}^{00}$)};
+
+  % Card 3: Crossed Fock (F2)
+  \draw[slatec, line width=0.9pt, fill=slatec!7, rounded corners=3.5pt]
+    (7.24, 3.28) rectangle (10.60, 6.60);
+  \node[font=\footnotesize\bfseries, text=slatec, align=center] at (8.92, 6.20)
+    {Crossed Fock ($F_2$)\\[-1pt]{\scriptsize weight $\alpha_{F_2}$}};
+  \coordinate (F2T) at (8.92, 5.50);
+  \coordinate (F2B) at (8.92, 4.78);
+  \draw[leg] (7.97, 5.60) node[left=-1pt, font=\scriptsize] {$\mu$} -- (F2T) -- (9.87, 5.60) node[right=-1pt, font=\scriptsize] {$\sigma$};
+  \draw[leg] (7.97, 4.68) node[left=-1pt, font=\scriptsize] {$\nu$} -- (F2B) -- (9.87, 4.68) node[right=-1pt, font=\scriptsize] {$\rho$};
+  \draw[wavy, slatec] (F2T) -- (F2B) node[midway, right=3pt, font=\scriptsize\bfseries, text=slatec] {$\phi_{F_2}$};
+  \fill[slatec] (F2T) circle (1.9pt) (F2B) circle (1.9pt);
+  \node[font=\scriptsize, text=slatec, align=center] at (8.92, 3.92)
+    {$+g\,(\mathrm{i}\gamma_i^\mu\gamma_j^\sigma)(\mathrm{i}\gamma_i^\nu\gamma_j^\rho)$\\[2.5pt]
+     cross-flavor ($\mathsf{U}_{ij}^{c0}, \mathsf{U}_{ij}^{0c}$)};
+
+  % Arrows from top vertex to three channel cards
+  \draw[->, navy, line width=0.95pt] (2.60, 7.22) -- (1.68, 6.60);
+  \draw[->, tealc, line width=0.95pt] (5.30, 7.22) -- (5.30, 6.60);
+  \draw[->, slatec, line width=0.95pt] (8.00, 7.22) -- (8.92, 6.60);
+
+  % Bottom crimson pitfall box (y = -0.35 .. 2.92)
+  \draw[crim, line width=1.1pt, fill=crim!7, rounded corners=4pt]
+    (0.0, -0.35) rectangle (10.60, 2.92);
+  \node[font=\footnotesize\bfseries, text=crim, align=center] at (5.30, 2.58)
+    {Why Static 1PI HS Breaks Fierz Invariance ($\alpha_D + \alpha_{F_1} + \alpha_{F_2} = 1$)};
+  \node[font=\scriptsize, text=black!85, align=left, text width=9.95cm] at (5.30, 1.08) {%
+    $\bullet$ \textbf{Exact path integral:} $\alpha$-independent; missing channels reside in bosonic $\delta\phi$-loops.\\[4.5pt]
+    $\bullet$ \textbf{Tree-level 1PI saddle $\Gamma_{1\mathrm{PI}}^{(0)}[\phi]$:} drops $\delta\phi$-loops $\implies$ weights channels $(\alpha_D,\alpha_{F_1},\alpha_{F_2}) \neq (1,1,1)$.\\[4.5pt]
+    $\bullet$ \textbf{Physical artifacts:} sweeps competing boundaries as $\alpha_D/(1-\alpha_D)$, halves the Kitaev dimer critical field ($h_c^{\mathrm{1PI}} = \tfrac{K}{4}$ vs.\ $\tfrac{K}{2}$), and breaks the variational bound $E_0 \le E_{\mathrm{trial}}$.};
+
+  % ==================== PANEL (b): 2PI Luttinger-Ward / CJT Diagrams ====================
+  \node[anchor=west, font=\bfseries\normalsize, text=navy] at (11.40, 9.48)
+    {(b) 2PI Luttinger--Ward Skeletons $\Phi_{\mathrm{LW}}[G] \to \Sigma[G]$};
+
+  % Top box: 1-vertex 2PI vacuum skeletons Phi_LW^HF[G] (y = 6.00 .. 9.02)
+  \draw[tealc, line width=1.1pt, fill=tealc!7, rounded corners=4pt]
+    (11.40, 6.00) rectangle (22.80, 9.02);
+  \node[font=\footnotesize\bfseries, text=tealc] at (17.10, 8.68)
+    {Leading 2PI Vacuum Skeletons $\Phi_{\mathrm{LW}}^{\mathrm{HF}}[G]$ (Exact Unit Weight $(1,1,1)$)};
+
+  % Diagram B1: Double-bubble (Direct D, r=2)
+  \begin{scope}[shift={(13.20, 7.45)}]
+    \draw[prop] (-0.74, 0) circle (0.39cm);
+    \draw[prop] (+0.74, 0) circle (0.39cm);
+    \draw[wavy, crim] (-0.35, 0) -- (+0.35, 0);
+    \fill[crim] (-0.35, 0) circle (2.0pt) (+0.35, 0) circle (2.0pt);
+    \draw[crim, line width=1.05pt] (1.02, 0.25) -- (1.22, 0.45);
+    \node[font=\scriptsize\bfseries, text=navy, align=center] at (0, -0.84)
+      {Double-bubble ($D$)\\[-1pt]{\scriptsize $o_\alpha o_\beta$ ($\mathsf{V}_i, \mathsf{V}_j$)}};
+  \end{scope}
+
+  % Diagram B2: Oyster (Exchange F1 + F2 combined, r=2)
+  \begin{scope}[shift={(17.10, 7.45)}]
+    \draw[prop] (0, 0) circle (0.52cm);
+    \draw[wavy, crim] (-0.52, 0) -- (+0.52, 0);
+    \fill[crim] (-0.52, 0) circle (2.0pt) (+0.52, 0) circle (2.0pt);
+    \draw[crim, line width=1.05pt] (-0.08, 0.42) -- (+0.08, 0.64);
+    \node[font=\scriptsize\bfseries, text=tealc, align=center] at (0, -0.84)
+      {Oyster ($F_1 + F_2$)\\[-1pt]{\scriptsize $-\tfrac{1}{8}\mathrm{Tr}(\mathsf{W}_\alpha\Omega\mathsf{W}_\beta\Omega)$ ($\mathsf{U}_{ij}$)}};
+  \end{scope}
+
+  % Diagram B3: 3-body Fock ring (r=3)
+  \begin{scope}[shift={(20.90, 7.45)}]
+    \draw[prop] (0, 0) circle (0.52cm);
+    \coordinate (C3) at (0, 0);
+    \coordinate (P1) at (90:0.52cm);
+    \coordinate (P2) at (210:0.52cm);
+    \coordinate (P3) at (330:0.52cm);
+    \draw[wavy, crim] (C3) -- (P1);
+    \draw[wavy, crim] (C3) -- (P2);
+    \draw[wavy, crim] (C3) -- (P3);
+    \fill[crim] (C3) circle (2.2pt) (P1) circle (1.9pt) (P2) circle (1.9pt) (P3) circle (1.9pt);
+    \node[font=\scriptsize\bfseries, text=navy, align=center] at (0, -0.84)
+      {$3$-Body Ring ($r=3$)\\[-1pt]{\scriptsize $HHH, HF, F_3$ ($-2E^{(3)}$)}};
+  \end{scope}
+
+  % Functional cut arrow from Phi_LW^HF to Sigma_HF with centered badge
+  \draw[->, crim, line width=1.35pt] (17.10, 6.00) -- (17.10, 4.96);
+  \node[fill=warmbg, draw=crim, rounded corners=3pt, inner sep=4pt, font=\footnotesize\bfseries, text=crim]
+    at (17.10, 5.50)
+    {Cut $1$ dressed $G$ line: $\Sigma_{\mathrm{HF}} = 2\,\delta\Phi_{\mathrm{LW}}^{\mathrm{HF}}/\delta G = \tfrac{\mathrm{i}}{2}\mathbf{A}_{\mathrm{int}}(\Omega)$};
+
+  % Middle-lower box: Generated 1PI self-energy Sigma_HF (y = 2.52 .. 4.96)
+  \draw[navy, line width=1.0pt, fill=navy!6, rounded corners=4pt]
+    (11.40, 2.52) rectangle (22.80, 4.96);
+  \node[font=\footnotesize\bfseries, text=navy] at (17.10, 4.64)
+    {Generated 1PI Self-Energy $\Sigma_{\mathrm{HF}}[G]$ (Zero Fierz Bias, Universal $E_{\mathrm{const}}$)};
+
+  % Open Diagram S1: Hartree tadpole
+  \begin{scope}[shift={(14.20, 3.24)}]
+    \draw[leg] (-1.35, 0) -- (+1.35, 0);
+    \draw[wavy, crim] (0, 0) -- (0, 0.56);
+    \draw[prop] (0, 0.85) circle (0.29cm);
+    \fill[crim] (0, 0) circle (2.0pt) (0, 0.56) circle (2.0pt);
+    \node[font=\scriptsize, text=navy, align=center] at (0, -0.40)
+      {\textbf{Hartree Tadpole} $\longrightarrow \mathbf{B}_i(\mathsf{V})$};
+  \end{scope}
+
+  \node[font=\normalsize\bfseries, text=navy] at (16.95, 3.52) {$+$};
+
+  % Open Diagram S2: Fock exchange arc
+  \begin{scope}[shift={(19.85, 3.24)}]
+    \draw[leg] (-1.45, 0) -- (-0.65, 0);
+    \draw[prop] (-0.65, 0) -- (+0.65, 0);
+    \draw[leg] (+0.65, 0) -- (+1.45, 0);
+    \draw[wavy, crim] (-0.65, 0) arc (180:0:0.65cm);
+    \fill[crim] (-0.65, 0) circle (2.0pt) (+0.65, 0) circle (2.0pt);
+    \node[font=\scriptsize, text=tealc, align=center] at (0, -0.40)
+      {\textbf{Fock Exchange Arc} ($F_1+F_2$) $\longrightarrow \mathbf{A}_{ij}(\mathsf{U})$};
+  \end{scope}
+
+  % Bottom box: Beyond static sc-MFT — 2-vertex sunset diagram Phi_LW^(2)[G] (y = -0.35 .. 2.24)
+  \draw[slatec, dashed, line width=1.0pt, fill=slatec!5, rounded corners=4pt]
+    (11.40, -0.35) rectangle (22.80, 2.24);
+  \node[font=\footnotesize\bfseries, text=slatec] at (17.10, 1.92)
+    {Beyond Static sc-MFT: $2$-Vertex $\Phi_{\mathrm{LW}}^{(2)}[G]$ (Baym--Kadanoff)};
+
+  % 2-vertex basketball / sunset 2PI diagram on left of bottom box
+  \begin{scope}[shift={(13.05, 0.72)}]
+    \coordinate (T1a) at (-0.70, +0.36);
+    \coordinate (T1b) at (-0.70, -0.36);
+    \coordinate (T2a) at (+0.70, +0.36);
+    \coordinate (T2b) at (+0.70, -0.36);
+    \draw[wavy, crim] (T1a) -- (T1b);
+    \draw[wavy, crim] (T2a) -- (T2b);
+    \draw[prop] (T1a) to[out=28, in=152] (T2a);
+    \draw[prop] (T1a) to[out=-18, in=198] (T2a);
+    \draw[prop] (T1b) to[out=18, in=162] (T2b);
+    \draw[prop] (T1b) to[out=-28, in=208] (T2b);
+    \fill[crim] (T1a) circle (1.9pt) (T1b) circle (1.9pt) (T2a) circle (1.9pt) (T2b) circle (1.9pt);
+    \node[font=\scriptsize, text=slatec] at (-1.06, 0) {$\tau$};
+    \node[font=\scriptsize, text=slatec] at (+1.06, 0) {$\tau'$};
+  \end{scope}
+
+  \node[font=\scriptsize, text=black!85, align=left, text width=7.95cm] at (18.55, 0.72) {%
+    $\bullet$ \textbf{Non-local in $\tau - \tau'$:} generates dynamical self-energy $\Sigma(\mathrm{i}\omega_m)$ (finite quasiparticle lifetimes \& vison continuum).\\[5pt]
+    $\bullet$ \textbf{Beyond Gaussian states:} restores connected cumulants ($\kappa_4 \neq 0$, dimer singlet) \& exact Ward identities.};
+\end{tikzpicture}
