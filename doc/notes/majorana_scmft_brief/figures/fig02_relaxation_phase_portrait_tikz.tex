@@ -1,0 +1,115 @@
+\begin{tikzpicture}
+  \definecolor{navy}{HTML}{1A365D}
+  \definecolor{tealc}{HTML}{1B6B5A}
+  \definecolor{amberc}{HTML}{D27600}
+  \definecolor{crim}{HTML}{B01C3E}
+  \definecolor{slatec}{HTML}{4A5568}
+  \definecolor{bgq4}{HTML}{EDF6F2}
+  \definecolor{bgq2}{HTML}{EAEEF4}
+  \definecolor{bgq1}{HTML}{FAEFF1}
+  \definecolor{bgq3}{HTML}{F2ECEA}
+
+  \pgfplotsset{
+    relaxpanel/.style={
+      width=6.85cm,
+      height=5.65cm,
+      xmin=-1.12, xmax=1.12,
+      ymin=-1.12, ymax=1.12,
+      xtick={-1, 0, 1},
+      ytick={-1, 0, 1},
+      tick label style={font=\scriptsize},
+      label style={font=\footnotesize},
+      title style={font=\footnotesize\bfseries, text=navy, align=center, yshift=-2pt},
+      axis line style={slatec},
+      clip=true,
+      scatter/classes={
+        0={mark=*, mark size=1.25pt, draw=white, line width=0.25pt, fill=tealc},
+        1={mark=*, mark size=1.25pt, draw=white, line width=0.25pt, fill=navy},
+        2={mark=*, mark size=1.25pt, draw=white, line width=0.25pt, fill=amberc},
+        3={mark=*, mark size=1.25pt, draw=white, line width=0.25pt, fill=crim}
+      }
+    }
+  }
+
+  \begin{groupplot}[
+    group style={
+      group size=2 by 2,
+      horizontal sep=1.35cm,
+      vertical sep=1.55cm,
+      x descriptions at=edge bottom,
+      y descriptions at=edge left,
+    },
+    relaxpanel
+  ]
+    % -------- Panel (a): Plain Picard --------
+    \nextgroupplot[
+      title={(a) Plain Picard ($\alpha = 1.0$)\\{\normalfont\scriptsize\color{slatec}[QSL$_+$: 90,\; QSL$_-$: 0,\; period-2 trap: 100]}},
+      ylabel={$\chi_0 \equiv \mathsf{U}_c^{00}$ (matter)},
+    ]
+      \fill[bgq4] (axis cs:0,-1.12) rectangle (axis cs:1.12,0);
+      \fill[bgq2] (axis cs:-1.12,0) rectangle (axis cs:0,1.12);
+      \fill[bgq1] (axis cs:0,0) rectangle (axis cs:1.12,1.12);
+      \fill[bgq3] (axis cs:-1.12,-1.12) rectangle (axis cs:0,0);
+      \draw[slatec!60, line width=0.5pt] (axis cs:-1.12,0) -- (axis cs:1.12,0) (axis cs:0,-1.12) -- (axis cs:0,1.12);
+      \addplot[crim!60, line width=0.45pt, unbounded coords=jump, forget plot] table[x=chi_b, y=chi_0] {figures/data/relax_streams_picard_plain.dat};
+      \addplot[scatter, only marks, scatter src=explicit symbolic] table[x=chi_b0, y=chi_00, meta=fate_code] {figures/data/relax_fates_picard_plain.dat};
+      \addplot[only marks, mark=o, mark size=3.4pt, draw=tealc, line width=1.1pt] coordinates {(0.8588, -0.5179)};
+      \addplot[only marks, mark=o, mark size=3.4pt, draw=navy, line width=1.1pt] coordinates {(-0.8588, 0.5179)};
+      \addplot[only marks, mark=o, mark size=3.4pt, draw=amberc, line width=1.1pt] coordinates {(0, 0)};
+
+    % -------- Panel (b): Damped Picard --------
+    \nextgroupplot[
+      title={(b) Damped Picard ($\alpha = 0.5$)\\{\normalfont\scriptsize\color{slatec}[QSL$_+$: 126,\; QSL$_-$: 64,\; saddle $(0,0)$: 0]}},
+    ]
+      \fill[bgq4] (axis cs:0,-1.12) rectangle (axis cs:1.12,0);
+      \fill[bgq2] (axis cs:-1.12,0) rectangle (axis cs:0,1.12);
+      \fill[bgq1] (axis cs:0,0) rectangle (axis cs:1.12,1.12);
+      \fill[bgq3] (axis cs:-1.12,-1.12) rectangle (axis cs:0,0);
+      \draw[slatec!60, line width=0.5pt] (axis cs:-1.12,0) -- (axis cs:1.12,0) (axis cs:0,-1.12) -- (axis cs:0,1.12);
+      \addplot[navy!55, line width=0.55pt, unbounded coords=jump, forget plot] table[x=chi_b, y=chi_0] {figures/data/relax_streams_picard_damped.dat};
+      \addplot[scatter, only marks, scatter src=explicit symbolic] table[x=chi_b0, y=chi_00, meta=fate_code] {figures/data/relax_fates_picard_damped.dat};
+      \addplot[only marks, mark=o, mark size=3.4pt, draw=tealc, line width=1.1pt] coordinates {(0.8588, -0.5179)};
+      \addplot[only marks, mark=o, mark size=3.4pt, draw=navy, line width=1.1pt] coordinates {(-0.8588, 0.5179)};
+      \addplot[only marks, mark=o, mark size=3.4pt, draw=amberc, line width=1.1pt] coordinates {(0, 0)};
+
+    % -------- Panel (c): DIIS / Anderson --------
+    \nextgroupplot[
+      title={(c) DIIS / Anderson ($m = 3$)\\{\normalfont\scriptsize\color{slatec}[QSL$_+$: 106,\; QSL$_-$: 16,\; saddle $(0,0)$: 68]}},
+      xlabel={$\chi_b \equiv \mathsf{U}_c^{cc}$ (gauge pairing)},
+      ylabel={$\chi_0 \equiv \mathsf{U}_c^{00}$ (matter)},
+    ]
+      \fill[bgq4] (axis cs:0,-1.12) rectangle (axis cs:1.12,0);
+      \fill[bgq2] (axis cs:-1.12,0) rectangle (axis cs:0,1.12);
+      \fill[bgq1] (axis cs:0,0) rectangle (axis cs:1.12,1.12);
+      \fill[bgq3] (axis cs:-1.12,-1.12) rectangle (axis cs:0,0);
+      \draw[slatec!60, line width=0.5pt] (axis cs:-1.12,0) -- (axis cs:1.12,0) (axis cs:0,-1.12) -- (axis cs:0,1.12);
+      \addplot[amberc!70, line width=0.50pt, unbounded coords=jump, forget plot] table[x=chi_b, y=chi_0] {figures/data/relax_streams_diis.dat};
+      \addplot[scatter, only marks, scatter src=explicit symbolic] table[x=chi_b0, y=chi_00, meta=fate_code] {figures/data/relax_fates_diis.dat};
+      \addplot[only marks, mark=o, mark size=3.4pt, draw=tealc, line width=1.1pt] coordinates {(0.8588, -0.5179)};
+      \addplot[only marks, mark=o, mark size=3.4pt, draw=navy, line width=1.1pt] coordinates {(-0.8588, 0.5179)};
+      \addplot[only marks, mark=o, mark size=3.4pt, draw=amberc, line width=1.1pt] coordinates {(0, 0)};
+
+    % -------- Panel (d): Good Broyden --------
+    \nextgroupplot[
+      title={(d) Good Broyden (rank-$1$)\\{\normalfont\scriptsize\color{slatec}[QSL$_+$: 116,\; QSL$_-$: 38,\; saddle $(0,0)$: 36]}},
+      xlabel={$\chi_b \equiv \mathsf{U}_c^{cc}$ (gauge pairing)},
+    ]
+      \fill[bgq4] (axis cs:0,-1.12) rectangle (axis cs:1.12,0);
+      \fill[bgq2] (axis cs:-1.12,0) rectangle (axis cs:0,1.12);
+      \fill[bgq1] (axis cs:0,0) rectangle (axis cs:1.12,1.12);
+      \fill[bgq3] (axis cs:-1.12,-1.12) rectangle (axis cs:0,0);
+      \draw[slatec!60, line width=0.5pt] (axis cs:-1.12,0) -- (axis cs:1.12,0) (axis cs:0,-1.12) -- (axis cs:0,1.12);
+      \addplot[slatec!65, line width=0.50pt, unbounded coords=jump, forget plot] table[x=chi_b, y=chi_0] {figures/data/relax_streams_broyden.dat};
+      \addplot[scatter, only marks, scatter src=explicit symbolic] table[x=chi_b0, y=chi_00, meta=fate_code] {figures/data/relax_fates_broyden.dat};
+      \addplot[only marks, mark=o, mark size=3.4pt, draw=tealc, line width=1.1pt] coordinates {(0.8588, -0.5179)};
+      \addplot[only marks, mark=o, mark size=3.4pt, draw=navy, line width=1.1pt] coordinates {(-0.8588, 0.5179)};
+      \addplot[only marks, mark=o, mark size=3.4pt, draw=amberc, line width=1.1pt] coordinates {(0, 0)};
+  \end{groupplot}
+
+  % Unified crisp bottom legend
+  \node[anchor=north, font=\scriptsize] at ($(group c1r2.south east)!0.5!(group c2r2.south west) + (0, -0.95cm)$) {%
+    \tikz{\fill[tealc] (0,0) circle (2.3pt);} $\mathrm{QSL}_+$ ($\chi_b\!>\!0, \chi_0\!<\!0$) \quad
+    \tikz{\fill[navy] (0,0) circle (2.3pt);} $\mathbb{Z}_2$ twin $\mathrm{QSL}_-$ ($\chi_b\!<\!0, \chi_0\!>\!0$) \quad
+    \tikz{\fill[amberc] (0,0) circle (2.3pt);} Unstable saddle $(0,0)$ \quad
+    \tikz{\fill[crim] (0,0) circle (2.3pt);} Period-$2$ trapped};
+\end{tikzpicture}
