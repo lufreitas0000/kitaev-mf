@@ -178,6 +178,22 @@ def test_issue42_chi_loader_provenance_and_tamper_controls(tmp_path: Path) -> No
     with pytest.raises(FileNotFoundError, match="sidecar"):
         build_issue30_error_budget(chi_dat_path=bare_can)
 
+    # Disabling metadata verification cannot bypass pinned canonical hash mode
+    with pytest.raises(ValueError, match="verify_meta=False"):
+        load_kitaev_numerics_chi_anchors(bare_can, verify_meta=False)
+    with pytest.raises(ValueError, match="verify_meta=False"):
+        build_issue30_error_budget(chi_dat_path=bare_can, verify_chi_meta=False)
+
+    # Disabling both requires custom_file mode (never canonical_export without verified metadata)
+    unver_rows = load_kitaev_numerics_chi_anchors(
+        bare_can, require_canonical_hash=False, verify_meta=False
+    )
+    assert all(r.source_mode == "custom_file" for r in unver_rows)
+    unver_budget = build_issue30_error_budget(
+        chi_dat_path=bare_can, require_canonical_chi_hash=False, verify_chi_meta=False
+    )
+    assert unver_budget.chi_source_mode == "custom_file"
+
     # Contradictory metadata fields (e.g. wrong repo / git_sha / unit_convention) fail closed even with canonical SHA
     good_meta = {
         "source_repo": KITAEV_NUMERICS_CHI_SOURCE_REPO,

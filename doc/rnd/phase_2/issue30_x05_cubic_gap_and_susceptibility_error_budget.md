@@ -18,7 +18,7 @@ We have **closed `IDEA-001` analytically to 15 significant digits** and construc
 Three clear physical conclusions govern how auxiliary 4-Majorana KKT mean-field theory (`scMFT`) relates to exact spin physics at weak $[111]$ magnetic fields:
 
 1. **Exact 1D Elliptic Solution of Auxiliary KKT `scMFT` (`IDEA-001` Closed):**
-   Because the $\mathcal{O}(h)$ off-diagonal Fock bond shift $(\delta U_b)_{0\gamma}$ vanishes identically pointwise across the Brillouin zone, the entire self-consistent weak-field linear response decouples per Cartesian axis into a $2 \times 2$ closed system controlled by just two exact Brillouin-zone constants: the Borwein–Nuyens–Straub–Wan (2012) 3-step walk constant $W_3(1)$ and one 1D complete-elliptic-integral honeycomb-DOS resolvent $I_0(v)$. This yields:
+   Because the $\mathcal{O}(h)$ off-diagonal Fock bond shift $(\delta U_b)_{0\gamma}$ vanishes identically pointwise across the Brillouin zone, the entire self-consistent weak-field linear response decouples per Cartesian axis into a $2 \times 2$ closed system controlled by just two exact Brillouin-zone constants: the Borwein–Nuyens–Straub–Wan (2011) 3-step walk constant $W_3(1)$ and one 1D complete-elliptic-integral honeycomb-DOS resolvent $I_0(v)$. This yields:
    - Exact continuum canonical cubic gap coefficient: **$c_{\mathrm{MF}}^{\mathrm{cont}} = 10.641799801488\dots\,|K|^{-2}$** (explaining why `HC-01`'s finite-$h=0.01$ extrapolation landed at `10.641666`, a `-1.34e-4` finite-field/Dirac-mesh residual, and matching non-Dirac `cubic_gap_perturbation.py` extrapolations to `4.20e-11`);
    - Exact KKT multiplier ratio: **$\|\boldsymbol{\lambda}^*\|_2 / h = 2.237565801497\dots$** (refuting the legacy Phase-1 empirical guess $\sqrt{5} = 2.2360679775$, which sits $-0.0670\%$ below the true elliptic constant);
    - Exact zero-field auxiliary Pauli susceptibility (per site, isotropic): **$\chi_{\mathrm{MF}}^{\mathrm{Pauli}} = 0.753620313431\dots\,|K|^{-1}$** ($\chi_{\mathrm{MF}}^{S=1/2} = 0.188405078358\dots\,|K|^{-1}$).
@@ -37,7 +37,7 @@ In `kitaev-mf` Pauli normalization ($K = -|K| = -1$, $H_{\mathrm{can}}(\mathbf{k
 $$
 v \equiv |\bar{u}_0| = \frac{1}{3} W_3(1), \qquad W_3(1) = \int_{[0,1]^2} |f(\mathbf{k})|\, d^2k.
 $$
-By Borwein, Nuyens, Straub & Wan (2012, Example 5 in preprint), $W_3(1)$ has the exact closed-form Gamma evaluation:
+By Borwein, Nuyens, Straub & Wan (2011, Example 5 in preprint), $W_3(1)$ has the exact closed-form Gamma evaluation:
 $$
 W_3(1) = \frac{3 \cdot 2^{1/3}}{16 \pi^4}\Gamma\!\left(\frac{1}{3}\right)^6 + \frac{32 \pi^2}{2^{1/3}\Gamma(1/3)^6} = 1.574597237551893657\dots,
 $$

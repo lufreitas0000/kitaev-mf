@@ -2,7 +2,7 @@
 
 Resolves `IDEA-001` analytically by reducing the zero-field pure-Kitaev auxiliary KKT scMFT
 linear response and third-order cubic Majorana Dirac mass to exact 1D elliptic Brillouin-zone
-integrals and the Borwein-Nuyens-Straub-Wan (2012) 3-step planar walk constant `W_3(1)`:
+integrals and the Borwein-Nuyens-Straub-Wan (2011) 3-step planar walk constant `W_3(1)`:
 
 1. Exact zero-field bond correlator `v = |u_0| = W_3(1) / 3` and flat gauge-dimer energy
    `E_g = 2 |K| v` (`2 E_g = 4 |K| v = 2.099462983402525 |K|`).
@@ -188,7 +188,7 @@ class Issue30ErrorBudget:
 
 
 def borwein_w3_one() -> float:
-    """Exact Borwein-Nuyens-Straub-Wan (2012) Gamma closed form for `W_3(1)`."""
+    """Exact Borwein-Nuyens-Straub-Wan (2011, Example 5) Gamma closed form for `W_3(1)`."""
     g13 = float(gamma(1.0 / 3.0))
     c2 = float(2.0 ** (1.0 / 3.0))
     return float((3.0 * c2 / (16.0 * (pi**4))) * (g13**6) + (32.0 * (pi**2)) / (c2 * (g13**6)))

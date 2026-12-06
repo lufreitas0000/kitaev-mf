@@ -94,13 +94,18 @@ def load_kitaev_numerics_chi_anchors(
     When ``dat_path is None``, reads ``data/external/kitaev_numerics/zero_field_susceptibility_n8_n12_n18.dat``
     directly with full SHA-256 and sibling ``.meta.json`` verification.
     - Missing ``.dat`` files raise ``FileNotFoundError`` (never silently falling back).
-    - In pinned mode (``require_canonical_hash=True``), ``verify_meta=True`` requires the sibling
-      ``.meta.json`` to exist and match ``sha256``, ``source_repo``, ``git_sha``,
-      ``unit_convention``, and ``geometry``.
+    - In pinned mode (``require_canonical_hash=True``), ``verify_meta=True`` is mandatory (passing
+      ``verify_meta=False`` raises ``ValueError``) and requires the sibling ``.meta.json`` to exist
+      and match ``sha256``, ``source_repo``, ``git_sha``, ``unit_convention``, and ``geometry``.
     - In custom mode (``require_canonical_hash=False``), computes the actual SHA-256 digest and
       verifies any present sibling ``.meta.json`` checksum and provenance types, marking rows
-      ``source_mode="custom_file"`` unless both canonical bytes and pinned metadata match.
+      ``source_mode="custom_file"`` unless both canonical bytes and verified pinned metadata match.
     """
+    if require_canonical_hash and not verify_meta:
+        raise ValueError(
+            "verify_meta=False cannot be combined with require_canonical_hash=True; "
+            "pinned canonical exports require full sidecar provenance verification."
+        )
     path = default_external_chi_export_path() if dat_path is None else Path(dat_path)
     if not path.is_file():
         raise FileNotFoundError(f"Requested susceptibility anchor file not found: {path}")
@@ -140,7 +145,7 @@ def load_kitaev_numerics_chi_anchors(
         if require_canonical_hash and verify_meta:
             _validate_pinned_canonical_meta(raw_meta, actual_sha256, path)
             meta_is_canonical = True
-        else:
+        elif verify_meta:
             meta_is_canonical = (
                 is_canonical_hash
                 and raw_meta.get("sha256") == actual_sha256
@@ -169,7 +174,7 @@ def load_kitaev_numerics_chi_anchors(
 
     source_mode: Literal["canonical_export", "custom_file"] = (
         "canonical_export"
-        if (is_canonical_hash and (not verify_meta or meta_is_canonical))
+        if (is_canonical_hash and verify_meta and meta_is_canonical)
         else "custom_file"
     )
 
