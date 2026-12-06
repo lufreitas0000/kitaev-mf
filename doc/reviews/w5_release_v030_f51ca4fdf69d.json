@@ -1,0 +1,37 @@
+{
+  "schema_version": 2,
+  "review_kind": "W5_red_team",
+  "review_scope": "release_main",
+  "red_team_mode": "R-Audit",
+  "risk": "R2",
+  "uow_id": "KMF-V030-RELEASE",
+  "issue": "lufreitas0000/kitaev-mf#32",
+  "candidate_commit": "f51ca4fdf69d3c5aced425c9fe55ebfb01036056",
+  "base_commit": "abd49b7635beee7ff91de74e38d4ae15338bc349",
+  "branch": "research/wave-2-gutzwiller-and-ports",
+  "author_agent": "blue-kitaev-mf-wave2",
+  "author_lineage": "gemini-4-neon-xhigh",
+  "reviewer_agent": "w5-release-kitaev-mf-codex",
+  "reviewer_lineage": "openai-gpt-6.1-sol",
+  "timestamp_utc": "2026-12-02T17:28:41Z",
+  "verdict": "APPROVE",
+  "prior_art_sources": [
+    "[Kitaev, Anyons in an exactly solved model and beyond, Annals of Physics 321 (2006)](https://arxiv.org/abs/cond-mat/0506438): independently verified the primary-source abstract describing reduction to free fermions in a static Z2 gauge field.",
+    "[Pedrocchi, Chesi and Loss, Physical solutions of the Kitaev honeycomb model, Physical Review B 84 (2011)](https://arxiv.org/abs/1105.4573): independently verified the primary-source abstract describing physical projection and the dependence of fermion parity on vortex configuration and torus boundary conditions.",
+    "[Lahtinen, Interacting non-Abelian anyons as Majorana fermions in the honeycomb lattice model, New Journal of Physics 13 (2011)](https://arxiv.org/abs/1103.0238): independently verified the primary-source abstract describing oscillatory vortex-interaction energies consistent with localized Majorana modes."
+  ],
+  "non_llm_oracles_checked": [
+    "Ran git rev-parse HEAD, git rev-parse main, git branch --show-current, and git rev-list --parents -n 1 HEAD. Candidate, base and branch match the requested values; d730c976df27d49a176f66c451eb06ccfd586b9f is the direct parent. git merge-base --is-ancestor main HEAD passed.",
+    "Read the preceding audit JSON at /home/lu/.gemini/antigravity/brain/5cee9309-a3c5-441b-8fd8-ea8ed3af73c0/scratch/w5_reaudit_kitaev_mf_d730c97.json and inspected the complete git diff d730c97..HEAD. The delta contains exactly six line replacements in KNOWLEDGE_MAP.md and no other changed paths. git diff --check d730c97..HEAD passed.",
+    "Compared complete recursive Git tree entries for parent and candidate: all 484 tracked entries other than KNOWLEDGE_MAP.md have identical modes and object identities. No source, test, configuration, contract or benchmark artifact changed in this remediation.",
+    "Read KNOWLEDGE_MAP.md and all three hypothesis contracts; independently parsed the YAML. HC-01, HC-02 and HC-03 are active version 1.2, each with a recorded 2026-12-02 PI-ratified KMF amendment. No v1.1 reference remains in the knowledge map.",
+    "Verified HC-01 communication against its contract: the map correctly reports residuals 5.54e-3 and 6.84e-3 as satisfying the ratified 8e-3 bound through h=0.05, retains the 5e-3 bound through h=0.04, identifies the resolvent as internal scMFT, and keeps microscopic C_phys open under MF#12/KWG#16. The contract retains its additional tighter low-field criterion.",
+    "Independently checked all 24 archived HC-02 rows for the sandwich inequality and branch-specific width and confidence-interval bounds. All three h=0.50 rows are polarized. The 18 qsl rows have maximum width 0.1553351098 and CI half-width 0.00413716035; the six polarized rows have maximum width 0.2548028381 and CI half-width 0.0093. The table SHA-256 matches its sidecar: f0f589ed749c493349e877dcc8eb17af4c8bc9ed5cc02c77a1d38a7d2eaf2ca7.",
+    "Verified HC-03 communication against certification_scope, support_if and owner_notes: the map limits the certified oscillatory-versus-monotone result to L<=15 and explicitly retains pending_L20 for the larger-system comparison and quantitative inverse-kappa scaling. The Wave-2B, Wave-2C and registered-contract overview entries now consistently identify version 1.2.",
+    "Ran OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .venv/bin/python -B -m pytest -s -p no:cacheprovider test/unit/test_{qsl_convention_bridge,wave1_cubic_and_gutzwiller,wave2_gutzwiller_stability,wave2_vison_binding_and_disorder}.py: 29 passed in 64.53 seconds.",
+    "Ran OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .venv/bin/python -B scripts/sync_external_data.py --verify: passed, with four active external datasets verified and four legacy datasets quarantined.",
+    "Counted all 121 tracked Python files: real_space.py remains unchanged at 940 lines; every other Python file is at most 896 lines. Working-tree status was clean before and after verification. No files were edited."
+  ],
+  "findings": [],
+  "summary": "APPROVE for the requested final delta re-audit. W5-10-REAUDIT is completely resolved: the knowledge map now agrees with HC-01..03 v1.2 and their recorded PI-ratified KMF-1..3 amendments, without promoting the open microscopic prefactor or pending L=20/inverse-kappa work into established results. Exact tracked-file identity outside the map establishes that this remediation introduces no code changes, and the fresh targeted suite passes all 29 tests. This verdict carries forward the preceding scientific audit within its tested finite-system and approximation scopes; it does not claim a new full-suite run, remote CI success, release publication or ledger advancement. Referenced repository rule files 01, 03 and resource_routing are absent in this checkout; the available rules and explicit read-only instructions were followed. Lineage strings are supplied attribution labels; the exact runtime model suffix was not independently exposed. Agent vs. ⭐ PI ownership: no audit corrections remain; release/merge authority remains with the existing owner, and no new PI scientific decision is required."
+}

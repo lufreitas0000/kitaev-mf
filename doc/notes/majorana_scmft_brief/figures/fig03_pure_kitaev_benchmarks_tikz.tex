@@ -1,0 +1,89 @@
+\begin{tikzpicture}
+  \definecolor{navy}{HTML}{1A365D}
+  \definecolor{tealc}{HTML}{1B6B5A}
+  \definecolor{amberc}{HTML}{D27600}
+  \definecolor{crim}{HTML}{B01C3E}
+  \definecolor{slatec}{HTML}{4A5568}
+
+  \pgfplotsset{
+    benchpanel/.style={
+      width=5.15cm,
+      height=4.75cm,
+      tick label style={font=\scriptsize},
+      label style={font=\footnotesize},
+      title style={font=\footnotesize\bfseries, text=navy, yshift=-2pt},
+      legend style={font=\tiny, draw=slatec!50, fill=white, fill opacity=0.92, inner sep=2pt, cells={anchor=west}},
+      grid=major,
+      grid style={slatec!18, line width=0.4pt},
+      axis line style={slatec},
+    }
+  }
+
+  \begin{groupplot}[
+    group style={
+      group size=3 by 1,
+      horizontal sep=1.55cm,
+    },
+    benchpanel
+  ]
+    % -------- Panel (a): 1-parameter integrable anisotropy K_z / K --------
+    \nextgroupplot[
+      title={(a) Pure Kitaev $K_z / K$ ($h = 0$)},
+      xlabel={$K_z / K$},
+      ylabel={Energy / site \& gap ($|K|$)},
+      xmin=0, xmax=3.0,
+      ymin=-0.42, ymax=0.56,
+      legend pos=north west,
+    ]
+      \draw[slatec, dashed, line width=0.7pt] (axis cs:2.0,-0.42) -- (axis cs:2.0,0.56);
+      \node[font=\tiny, text=slatec, anchor=east] at (axis cs:1.95,-0.08) {Dirac};
+      \node[font=\tiny, text=slatec, anchor=west] at (axis cs:2.05,-0.08) {gapped};
+      \addplot[navy, line width=1.15pt] table[x=kz_over_k, y=e_exact_spin] {figures/data/anisotropy_kz.dat};
+      \addlegendentry{Exact $E_0/N$}
+      \addplot[tealc, only marks, mark=o, mark size=1.7pt, each nth point=2] table[x=kz_over_k, y=e_scmft_spin] {figures/data/anisotropy_kz.dat};
+      \addlegendentry{sc-MFT $E_{\mathrm{MF}}/N$}
+      \addplot[crim, line width=1.1pt] table[x=kz_over_k, y=gap_exact] {figures/data/anisotropy_kz.dat};
+      \addlegendentry{Exact gap $\Delta_0$}
+      \addplot[amberc, only marks, mark=triangle, mark size=1.7pt, each nth point=2] table[x=kz_over_k, y=gap_scmft] {figures/data/anisotropy_kz.dat};
+      \addlegendentry{sc-MFT gap}
+
+    % -------- Panel (b): [111] Field Energy Bracket (HC-02 N=12 + sc-MFT) --------
+    \nextgroupplot[
+      title={(b) $[111]$ Field Bracket ($K=-1$)},
+      xlabel={$h / |K|$ (spin-$\tfrac{1}{2}$ units)},
+      ylabel={Energy / site ($|K|$)},
+      xmin=0, xmax=0.255,
+      ymin=-0.315, ymax=-0.115,
+      legend pos=north east,
+    ]
+      \addplot[slatec, dashed, line width=0.95pt] table[x=h_spin, y=e_sdp] {figures/data/field_111_hc02_n12.dat};
+      \addlegendentry{2-RDM SDP ($N\!=\!12$)}
+      \addplot[navy, line width=1.15pt, mark=*, mark size=1.35pt] table[x=h_spin, y=e_ed] {figures/data/field_111_hc02_n12.dat};
+      \addlegendentry{Exact ED ($N\!=\!12$)}
+      \addplot[tealc, line width=1.05pt, mark=square*, mark size=1.25pt] table[x=h_spin, y=e_proj_exact] {figures/data/field_111_hc02_n12.dat};
+      \addlegendentry{$E_{\mathrm{MF}}^{\mathrm{proj}}$ ($P_G$, $N\!=\!12$)}
+      \addplot[crim, line width=1.1pt] table[x=h_spin, y=e_qsl] {figures/data/field_111_qsl_branch.dat};
+      \addlegendentry{Unproj.\ QSL}
+      \addplot[amberc, dotted, line width=1.15pt] table[x=h_spin, y=e_pol] {figures/data/field_111_qsl_branch.dat};
+      \addlegendentry{Polarized branch}
+
+    % -------- Panel (c): Self-consistent QSL observables & KKT multiplier --------
+    \nextgroupplot[
+      title={(c) QSL Branch \& KKT $\lambda^*(h)$},
+      xlabel={$h / |K|$ (spin-$\tfrac{1}{2}$ units)},
+      ylabel={Coupling / expectation},
+      xmin=0, xmax=0.195,
+      ymin=0, ymax=1.08,
+      scaled x ticks=false,
+      xtick={0, 0.05, 0.10, 0.15},
+      xticklabels={0, 0.05, 0.10, 0.15},
+      legend style={at={(0.04, 0.56)}, anchor=west},
+    ]
+      \addplot[tealc, line width=1.2pt] table[x=h_spin, y=u_gauge] {figures/data/field_111_qsl_branch.dat};
+      \addlegendentry{$\chi_b(h)$ (gauge)}
+      \addplot[navy, line width=1.15pt, dashed] table[x=h_spin, y=lam_spin] {figures/data/field_111_qsl_branch.dat};
+      \addlegendentry{$|\boldsymbol{\lambda}^*(h)|/|K|$}
+      \addplot[crim, line width=1.15pt] table[x=h_spin, y=m_spin] {figures/data/field_111_qsl_branch.dat};
+      \addlegendentry{$|\mathbf{m}(h)|$ (spin-$\tfrac{1}{2}$)}
+  \end{groupplot}
+\end{tikzpicture}

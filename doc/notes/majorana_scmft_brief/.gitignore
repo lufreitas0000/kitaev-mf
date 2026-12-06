@@ -1,0 +1,11 @@
+archive_builds/
+aux/.build_meta.tex
+aux/*.aux
+aux/*.bbl
+aux/*.blg
+aux/*.fdb_latexmk
+aux/*.fls
+aux/*.log
+aux/*.out
+aux/*.toc
+*.pdf

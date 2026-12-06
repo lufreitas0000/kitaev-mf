@@ -1,0 +1,333 @@
+\pdfcompresslevel=9
+\pdfobjcompresslevel=2
+\documentclass[10pt,a4paper,onecolumn]{article}
+
+\usepackage[margin=2.10cm]{geometry}
+\usepackage{lmodern}
+\input{../../shared/preamble}
+\input{../../shared/macros}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.18}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{tabularx}
+\usepackage{array}
+
+\IfFileExists{aux/.build_meta.tex}{\input{aux/.build_meta.tex}}{%
+  \newcommand{\noteversion}{v1.0}%
+  \newcommand{\notebuildtime}{\today}%
+}
+
+\warmthemetrue
+\applyprojecttheme
+\setlength{\parskip}{0.42em}
+\setlength{\parindent}{0pt}
+
+\hypersetup{
+    pdftitle={Lecture Notes: Constructive Exact Self-Consistency and Fixed-Point Dynamics in the Pure Kitaev Honeycomb Model},
+    pdfauthor={Lu Freitas}
+}
+
+\definecolor{ochrebanner}{HTML}{9A5208}
+\definecolor{crimson}{HTML}{9B1B30}
+\definecolor{gqbg}{HTML}{F2ECE0}
+\definecolor{ansbar}{HTML}{1B6B5A}
+\definecolor{navy}{HTML}{1A365D}
+
+\newtcolorbox{lecturebox}[2][ochrebanner]{
+  enhanced, breakable,
+  colback=gqbg, colframe=#1,
+  boxrule=0pt, leftrule=2.8pt, arc=2pt,
+  top=6pt, bottom=6pt, left=9pt, right=9pt,
+  before skip=7pt, after skip=7pt,
+  fonttitle=\small\bfseries, coltitle=#1,
+  attach title to upper={\par\vspace{3pt}},
+  title={#2}
+}
+
+\providecommand{\Lgen}{\mathsf{L}}
+\providecommand{\Rgen}{\mathsf{R}}
+\providecommand{\Lhat}{\hat{L}}
+\providecommand{\Rhat}{\hat{R}}
+\providecommand{\Umat}{\mathsf{U}}
+\providecommand{\Vmat}{\mathsf{V}}
+\providecommand{\Id}{\mathds{1}}
+\providecommand{\sgn}{\operatorname{sgn}}
+\providecommand{\ii}{\mathrm{i}}
+\providecommand{\ee}{\mathrm{e}}
+\providecommand{\dd}{\mathrm{d}}
+\providecommand{\sech}{\operatorname{sech}}
+\providecommand{\spec}{\operatorname{spec}}
+
+\begin{document}
+
+% ==================== LECTURE NOTE HEADER ====================
+\begin{center}
+  {\colorbox{ochrebanner}{\parbox{0.96\textwidth}{\centering\vspace{3pt}\color{white}\footnotesize\bfseries\sffamily LECTURE NOTES \quad$\cdot$\quad CONSTRUCTIVE FIXED-POINT DYNAMICS \& FRACTAL BASINS \quad$\cdot$\quad PURE KITAEV\vspace{3pt}}}}\\[9pt]
+  {\Large\bfseries\color{labbookaccent}
+  Constructive Exact Self-Consistency and Fixed-Point Dynamics\\
+  in the Pure Kitaev Honeycomb Model}\\[6pt]
+  {\normalsize Lu Freitas \quad$\cdot$\quad \emph{Self-Contained Pedagogical Lecture Note (\noteversion, \notebuildtime)}}\\[4pt]
+  {\footnotesize\color{gray!70!black}
+  Step-by-step derivation of the $2$-parameter pure-Kitaev self-consistency equations, analytical proofs of Picard sloshing, damping stabilization, $T=0$ trapping rectangles, quasi-Newton fractal basins, and the weak $[111]$ magnetic-field bifurcation.}
+\end{center}
+\vspace{-4pt}
+\hrule height 0.6pt
+\vspace{5pt}
+
+\begin{abstract}
+\noindent
+Even on the integrable zero-field pure Kitaev honeycomb model—where symmetry reduction collapses $60$ mean-field covariances to a closed, exactly solvable $2$-parameter problem $(\chi_b, \chi_0)$ with exact gauge neutrality ($\lambda^* = 0$)—iterative self-consistent mean-field algorithms display remarkably rich nonlinear dynamics. These lecture notes provide a self-contained, constructive derivation of the exact self-consistency maps $\Phi_{T=0}$ and $\Phi_\beta$ in unified spin-$\tfrac{1}{2}$ units ($S_j^a = \tfrac{1}{2}\sigma_j^a$), prove exact theorems governing Plain Picard (bipartite anti-monotone period-$2$ sloshing), Damped Picard (selective eigenvalue stabilization with guaranteed saddle repulsion, plus an exact closed-form horizontal trapping rectangle $\chi_0 \in (0, \bar{u}_0)$ at $T = 0$), DIIS/Anderson acceleration (superlinear energy-blind root-finding with swirling fractal basin filaments), and Good Broyden (multi-petaled Newton-fractal flowers and $T=0$ sawtooth triangles). Every basin portrait is computed via $115{,}200$ independent trajectories per solver without continuity or interpolation assumptions. We conclude by turning on a non-integrable weak $[111]$ magnetic field ($h = 0.12|K|$), verifying how $(0, 0)$ bifurcates into the locally stable Polarized attractor (carrying a nonunique feasibility ball of Lagrange multipliers $\boldsymbol{\lambda}$), how a $\mathbb{Z}_2$ pair of mountain-pass barrier saddles emerges and is captured by DIIS ($25.4\%$ of seeds), and how to visualize such higher-dimensional fixed-point dynamics cleanly in $2\mathrm{D}$ slices.
+\end{abstract}
+
+\noindent\textbf{Conventions.} Spin-$\tfrac{1}{2}$ operators $S_j^a = \tfrac{1}{2}\sigma_j^a$ ($a \in \{x,y,z\}$) are lifted via Kitaev's single-pair map $\hat{O}_j^a \equiv \Lhat_j^a - \Rhat_j^a = \tfrac{\ii}{2}\gamma_j^a\gamma_j^0$ using four Hermitian Majoranas $\{\gamma_j^\mu, \gamma_k^\nu\} = 2\delta_{jk}\delta^{\mu\nu}\Id$ ($\mu \in \{0,x,y,z\}$). Any quantum state carries real skew-symmetric covariance $\Omega_{pq} \equiv \ii\langle\gamma^p\gamma^q - \delta_{pq}\Id\rangle \in \mathfrak{so}(4N)$, partitioned into site blocks $\Vmat_j^{\mu\nu} = \Omega_{jj}^{\mu\nu}$ and directed bond blocks $\Umat_{ij}^{\mu\nu} = \Omega_{ij}^{\mu\nu}$ ($i \in A, j \in B$).
+
+% ====================================================================
+\section{Constructive Exact Reduction of the Pure Kitaev Point (\texorpdfstring{$\mathbf{h} = \mathbf{0}$}{h = 0})}
+\label{sec:exact-reduction}
+% ====================================================================
+
+We start from the isotropic ferromagnetic pure Kitaev honeycomb Hamiltonian ($K_x = K_y = K_z = -|K| < 0$):
+\begin{equation}
+  H_K = -|K|\sum_{\langle i,j\rangle_c} S_i^c S_j^c,
+  \qquad
+  \widehat{H}_K = -|K|\sum_{\langle i,j\rangle_c} \hat{O}_i^c \hat{O}_j^c
+  = \frac{|K|}{4}\sum_{\langle i,j\rangle_c} \gamma_i^c \gamma_i^0 \gamma_j^c \gamma_j^0,
+  \label{eq:kitaev-quartic}
+\end{equation}
+where each $c$-bond $\langle i,j\rangle_c$ ($c \in \{x,y,z\}$) links sublattice $i \in A$ to sublattice $j \in B$.
+
+\paragraph{Step 1.1: Exact Wick evaluation of $E_{\mathrm{var}}(\Omega)$.}
+Because Majoranas on distinct sites $i \neq j$ strictly anticommute, reordering the four operators on a bond gives $\gamma_i^c\gamma_i^0\gamma_j^c\gamma_j^0 = -(\ii\gamma_i^c\gamma_i^0)(\ii\gamma_j^c\gamma_j^0) = +(\ii\gamma_i^c\gamma_j^c)(\ii\gamma_i^0\gamma_j^0) - (\ii\gamma_i^c\gamma_j^0)(\ii\gamma_i^0\gamma_j^c)$. Evaluating $\omega_\Omega(\widehat{H}_K)$ in any quasi-free (Gaussian) state sums all three Wick contractions with exact unit weight $(1, 1, 1)$ (equivalently the one-vertex $2\mathrm{PI}$ Luttinger--Ward functional):
+\begin{equation}
+  \omega_\Omega(\widehat{H}_K) = \frac{|K|}{4}\sum_{\langle i,j\rangle_c}\Bigl[-\Vmat_i^{c0}\Vmat_j^{c0} + \Umat_{ij}^{cc}\Umat_{ij}^{00} - \Umat_{ij}^{c0}\Umat_{ij}^{0c}\Bigr].
+  \label{eq:wick-energy}
+\end{equation}
+
+\paragraph{Step 1.2: Symmetry reduction ($60 \to 5\text{--}6 \to 2+1 \to 2$ parameters).}
+On a primitive $2$-site honeycomb cell ($N_{\mathrm{uc}} = N/2$ unit cells, $3$ bonds per cell), an unrestricted translation-invariant ansatz has $3\times 16 + 2\times 6 = 60$ covariances plus $6$ gauge multipliers. Imposing $C_3$ spin--bond symmetry and uniform sublattices ($A = B$) in a $[111]$ field leaves $5\text{--}6$ mean-field parameters ($\chi_b \equiv \Umat_c^{cc}$, $\chi_0 \equiv \Umat_c^{00}$, $\chi_{0b}, \chi_{b0}, m, g$) plus $1$ Lagrange multiplier $\lambda$. At $\mathbf{h} = \mathbf{0}$ inside the unhybridized spin-liquid sector ($m = \chi_{0b} = \chi_{b0} = 0$), only $(\chi_b, \chi_0;\, \lambda)$ survive. Counting $3N/2$ bonds across $N$ sites gives the exact variational energy density:
+\begin{equation}
+  \frac{E_{\mathrm{var}}(\chi_b, \chi_0)}{N}
+  = \frac{1}{N}\cdot\frac{|K|}{4}\cdot\frac{3N}{2}\,\chi_b\chi_0
+  = +\frac{3}{8}|K|\,\chi_b\chi_0.
+  \label{eq:evar-2param}
+\end{equation}
+Already at this step, the central geometric feature of the entire problem is visible: $E_{\mathrm{var}}(\chi_b, \chi_0)$ is a \textbf{hyperbolic saddle surface} on $[-1, 1]^2$, negative strictly when $\chi_0\chi_b < 0$ (Quadrants~IV and~II) and positive when $\chi_0\chi_b > 0$ (Quadrants~I and~III).
+
+\paragraph{Step 1.3: Constructive mean-field Hamiltonian and exact $8\times 8$ Bloch diagonalization.}
+Differentiating $\mathcal{E} = E_{\mathrm{var}}$ via $\dd\mathcal{E} = -\tfrac{1}{4}\Tr(\mathbf{A}\,\dd\Omega) = \tfrac{1}{2}\sum_{p<q} A_{pq}\,\dd\Omega_{pq}$ gives $A_{pq} = 2\,\partial \mathcal{E}/\partial \Omega_{pq}$ ($p < q$), yielding nonvanishing bond blocks (for $i \in A, j \in B$ on a $c$-bond):
+\begin{equation}
+  (\mathbf{A}_{ij})_{00} = +\frac{|K|}{2}\,\chi_b,
+  \qquad
+  (\mathbf{A}_{ij})_{cc} = +\frac{|K|}{2}\,\chi_0,
+  \qquad
+  E_{\mathrm{const}} = -E^{(2)} = -\frac{3N}{8}|K|\,\chi_b\chi_0.
+  \label{eq:A-blocks}
+\end{equation}
+We verify the sign and Euler counterterm directly: $\widehat{H}_{\mathrm{MF}} = \frac{\ii}{2}\sum_{\langle i,j\rangle_c}[(\mathbf{A}_{ij})_{00}\gamma_i^0\gamma_j^0 + (\mathbf{A}_{ij})_{cc}\gamma_i^c\gamma_j^c] + E_{\mathrm{const}}$ evaluates in $\omega_\Omega$ to $\frac{1}{2}\cdot\frac{3N}{2}(\frac{|K|}{2}\chi_b\chi_0 + \frac{|K|}{2}\chi_0\chi_b) - \frac{3N}{8}|K|\chi_b\chi_0 = +\frac{3N}{8}|K|\chi_b\chi_0 = E_{\mathrm{var}}$.
+
+Transforming to Bloch momentum $\mathbf{k}$ with bond vectors $\boldsymbol{\delta}_z = \mathbf{0}$, $\boldsymbol{\delta}_x = -\mathbf{a}_1$, $\boldsymbol{\delta}_y = -\mathbf{a}_2$ and honeycomb structure factor $f(\mathbf{k}) \equiv 1 + \ee^{-\ii\mathbf{k}\cdot\mathbf{a}_1} + \ee^{-\ii\mathbf{k}\cdot\mathbf{a}_2}$, the $8\times 8$ Hermitian Bloch kernel $\mathcal{H}(\mathbf{k}) \equiv \ii\mathbf{A}(\mathbf{k})$ at $\lambda = 0$ decouples identically into \textbf{four independent $2\times 2$ blocks}:
+\begin{equation}
+  \mathcal{H}_{\text{matter}}(\mathbf{k}) = \frac{|K|}{2}\,\chi_b
+  \begin{pmatrix} 0 & \ii f(\mathbf{k}) \\ -\ii f^*(\mathbf{k}) & 0 \end{pmatrix},
+  \qquad
+  \mathcal{H}_{\text{gauge},c}(\mathbf{k}) = \frac{|K|}{2}\,\chi_0
+  \begin{pmatrix} 0 & \ii\ee^{-\ii\mathbf{k}\cdot\boldsymbol{\delta}_c} \\ -\ii\ee^{+\ii\mathbf{k}\cdot\boldsymbol{\delta}_c} & 0 \end{pmatrix}.
+  \label{eq:bloch-blocks}
+\end{equation}
+Their exact positive quasiparticle energies are an itinerant Dirac cone and three completely flat gauge bands:
+\begin{equation}
+  \varepsilon_0(\mathbf{k}) = \frac{|K|}{2}\,|\chi_b|\,|f(\mathbf{k})|,
+  \qquad
+  \varepsilon_c(\mathbf{k}) = \frac{|K|}{2}\,|\chi_0| \quad (c \in \{x,y,z\}).
+  \label{eq:exact-bands}
+\end{equation}
+
+\paragraph{Step 1.4: Exact thermal correlator, self-consistency map $\Phi$, and Flat-Band Gauge Neutrality.}
+For a single Majorana pair $\hat{h} = \frac{\ii}{2}\varepsilon\,\gamma_A\gamma_B = \varepsilon(d^\dagger d - \frac{1}{2})$ with $d \equiv \frac{1}{2}(\gamma_A + \ii\gamma_B)$ and $\ii\gamma_A\gamma_B = 2d^\dagger d - 1$, thermal occupation $\langle d^\dagger d\rangle_\beta = (\ee^{\beta\varepsilon} + 1)^{-1}$ gives the exact identity
+\begin{equation}
+  \langle\ii\gamma_A\gamma_B\rangle_\beta = 2\langle d^\dagger d\rangle_\beta - 1 = -\tanh\!\left(\frac{\beta\varepsilon}{2}\right)
+  \;\xrightarrow{\;\beta \to \infty\;}\; -\sgn(\varepsilon).
+  \label{eq:pair-tanh}
+\end{equation}
+Applying Eq.~\eqref{eq:pair-tanh} to the three flat gauge dimers ($\varepsilon = \frac{|K|}{2}\chi_0$) yields $\chi_b^{\mathrm{out}} = -\tanh(\frac{\beta|K|\chi_0}{4})$. For the matter bond, averaging the $C_3$-symmetric bond phase $\operatorname{Re}(\ee^{+\ii\mathbf{k}\cdot\boldsymbol{\delta}_c} f(\mathbf{k})/|f(\mathbf{k})|)$ over $c = x, y, z$ uses $\sum_c \ee^{+\ii\mathbf{k}\cdot\boldsymbol{\delta}_c} = f^*(\mathbf{k})$, reducing the weight identically to $|f(\mathbf{k})|/3$. Hence the \textbf{exact closed-form self-consistency map} $x = (\chi_b, \chi_0) \mapsto \Phi(x)$ is:
+\begin{equation}
+\begin{aligned}
+  \Phi_\beta(\chi_b, \chi_0) &= \left(-\tanh\!\frac{\beta|K|\chi_0}{4},\; -\frac{A_{\mathrm{uc}}}{3}\!\int_{\mathrm{BZ}}\!\frac{\dd^2 k}{(2\pi)^2}\,|f(\mathbf{k})|\,\tanh\!\frac{\beta|K|\chi_b|f(\mathbf{k})|}{4}\right), \\
+  \Phi_{T=0}(\chi_b, \chi_0) &= \bigl(-\sgn\chi_0,\; -\bar{u}_0\sgn\chi_b\bigr),
+  \qquad
+  \bar{u}_0 \equiv \frac{A_{\mathrm{uc}}}{3}\!\int_{\mathrm{BZ}}\!\frac{\dd^2 k}{(2\pi)^2}\,|f(\mathbf{k})| = \frac{1}{3}W_3(1) \approx 0.52486575,
+\end{aligned}
+  \label{eq:exact-phi}
+\end{equation}
+where $A_{\mathrm{uc}} = \tfrac{\sqrt{3}}{2}$ normalizes the Brillouin-zone measure~\cite{Borwein2012}. Because $\mathcal{H}(\mathbf{k})$ at $\lambda = 0$ is purely bipartite ($A \leftrightarrow B$), every on-site covariance block vanishes identically ($\Vmat_A = \Vmat_B \equiv \mathbf{0} \implies \mathbf{g}_i \equiv \mathbf{0}$), and at $T = 0$ saturating $|\chi_b| = 1$ exhausts the row-norm budget $\sum_r \Omega_{pr}^2 = 1$ on every gauge Majorana. Thus $\lambda^* = 0$ uniquely maximizes the concave dual $d_{\mathrm{quad}}(\lambda)$ (\textbf{Flat-Band Gauge Neutrality}), justifying the exact $2$-parameter reduction.
+
+% ====================================================================
+\section{Fixed Points, Gauge Equivalence, and Linear Stability}
+\label{sec:fixed-points}
+% ====================================================================
+
+For any $\beta|K| > 4$, $\Phi_\beta(x_*) = x_*$ admits exactly three fixed points:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt,topsep=3pt]
+  \item \textbf{$\mathrm{QSL}_+$ ($\chi_b^* > 0, \chi_0^* < 0$):} At $T = 0$, $x_+^* = (+1, -\bar{u}_0)$ reproduces Kitaev's exact thermodynamic energy density $E_{\mathrm{MF}}/N = -\frac{|K|}{8}W_3(1) \approx -0.196825|K|$~\cite{Kitaev2006} (subject on finite periodic tori to the global matter-parity selection rule $\Pf(\Omega) = +1$~\cite{PedrocchiChesiLoss2011,ZschockeVojta2015}). At smooth $\beta|K| = 10$ ($T = 0.1|K|$, $32\times 32$ midpoint BZ), $x_+^* \approx (+0.860525, -0.518149)$.
+  \item \textbf{$\mathrm{QSL}_-$ ($\chi_b^* < 0, \chi_0^* > 0$):} $x_-^* = -x_+^*$, degenerate with $x_+^*$.
+  \item \textbf{Trivial Saddle $(0, 0)$:} $x_0^* = (0, 0)$, where $\mathbf{A} \equiv \mathbf{0}$ and $E_{\mathrm{MF}} = 0$.
+\end{enumerate}
+
+\paragraph{Gauge classification: $\mathrm{QSL}_+$ and $\mathrm{QSL}_-$ are the same physical phase.}
+The unitary sublattice sign flip $U_A : \gamma_{A,\mathbf{r}}^\mu \mapsto -\gamma_{A,\mathbf{r}}^\mu$, $\gamma_{B,\mathbf{r}}^\mu \mapsto +\gamma_{B,\mathbf{r}}^\mu$ ($\forall \mu$) leaves every local parity $D_j = \gamma_j^x\gamma_j^y\gamma_j^z\gamma_j^0$ ($ (-1)^4 = +1$) and every single-site spin bilinear $\hat{O}_j^a = \frac{\ii}{2}\gamma_j^a\gamma_j^0$ ($ (-1)^2 = +1$) strictly invariant—it is an exact local $\mathbb{Z}_2$ gauge transformation! On inter-sublattice bonds it maps $(\chi_b, \chi_0) \mapsto (-\chi_b, -\chi_0)$, leaving $E_{\mathrm{var}} \propto \chi_b\chi_0$, the hexagonal plaquette flux $\mathcal{W}_p = \prod_{b\in\partial p}\chi_b = (\pm 1)^6 = +1$, and $\varepsilon_0(\mathbf{k})$ completely unchanged. Restricting initial seeds to $\chi_b > 0$ therefore mods out only this $\mathbb{Z}_2$ gauge redundancy; it does \emph{not} restrict the energy sign $\chi_0\chi_b$, intentionally retaining both the negative-energy valley $Q_{\mathrm{IV}}$ ($\chi_0 < 0$) and the repulsive positive-energy hill $Q_{\mathrm{I}}$ ($\chi_0 > 0$).
+
+\paragraph{Exact Jacobian $J_\Phi(x)$ and saddle spectrum.}
+Differentiating Eq.~\eqref{eq:exact-phi} gives the exact purely off-diagonal Jacobian
+\begin{equation}
+  J_\Phi(\chi_b, \chi_0) = -\frac{\beta|K|}{4}
+  \begin{pmatrix}
+    0 & \sech^2\!\bigl(\tfrac{\beta|K|\chi_0}{4}\bigr) \\[4pt]
+    \frac{A_{\mathrm{uc}}}{3}\!\int_{\mathrm{BZ}}\!\frac{\dd^2 k}{(2\pi)^2}|f(\mathbf{k})|^2\sech^2\!\bigl(\tfrac{\beta|K|\chi_b|f(\mathbf{k})|}{4}\bigr) & 0
+  \end{pmatrix}.
+  \label{eq:exact-jacobian}
+\end{equation}
+At $(0, 0)$, the exact Parseval identity $\frac{A_{\mathrm{uc}}}{3}\int_{\mathrm{BZ}}\frac{\dd^2 k}{(2\pi)^2}|f(\mathbf{k})|^2 = \frac{1}{3}(1^2+1^2+1^2) = 1$ yields
+\begin{equation}
+  J_\Phi(0, 0) = -\frac{\beta|K|}{4}\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix},
+  \qquad
+  \spec\bigl(J_\Phi(0,0)\bigr) = \left\{\,\lambda_+ = +\frac{\beta|K|}{4},\; \lambda_- = -\frac{\beta|K|}{4}\,\right\}.
+  \label{eq:saddle-eigs}
+\end{equation}
+For $\beta|K| = 10$, the attractive QSL direction $v_+ = \frac{1}{\sqrt{2}}(1, -1)^T$ has unstable eigenvalue $\lambda_+ = +2.5 > +1$, while the repulsive anti-QSL diagonal $v_- = \frac{1}{\sqrt{2}}(1, +1)^T$ has oscillatory eigenvalue $\lambda_- = -2.5 < -1$. At the QSL minimum $x_+^*$, $\rho(J_\Phi(x_+^*)) \approx 0.267 \ll 1$ (strong local contraction).
+
+% ====================================================================
+\section{Constructive Comparison of the Four Fixed-Point Algorithms}
+\label{sec:algorithms}
+% ====================================================================
+
+\subsection{Plain Picard (\texorpdfstring{$x_{k+1} = \Phi(x_k)$}{x\_k+1 = Phi(x\_k)}): Exact Attracting Sloshing 2-Cycle}
+
+Near a smooth fixed point $x_*$, Ostrowski's theorem guarantees local convergence for $\rho(J_\Phi(x_*)) < 1$ and divergence for $\rho(J_\Phi(x_*)) > 1$. Globally, however, the off-diagonal sign structure of $\Phi$ creates a permanent trap across the entire positive-energy half of parameter space:
+
+\begin{lecturebox}[crimson]{Theorem 1 (Bipartite Anti-Monotone Period-2 Sloshing Attractor)}\label{thm:sloshing}
+For every $\beta|K| > 4$ (and at $T = 0$), Plain Picard leaves $Q_{\mathrm{I}} \cup Q_{\mathrm{III}} = \{\chi_0\chi_b > 0\}$ strictly invariant: $\Phi(Q_{\mathrm{I}}) \subset Q_{\mathrm{III}}$ and $\Phi(Q_{\mathrm{III}}) \subset Q_{\mathrm{I}}$. Every seed in $Q_{\mathrm{I}}$ converges monotonically to a \textbf{nonlinearly stable period-$2$ limit cycle} $x_{\mathrm{trap}} \leftrightarrow -x_{\mathrm{trap}}$ with $x_{\mathrm{trap}} = (+\chi_b^*, |\chi_0^*|) \in Q_{\mathrm{I}}$ ($\pm(1, \bar{u}_0)$ at $T = 0$).
+\end{lecturebox}
+
+\noindent\textit{Constructive Proof.} Let $F_\beta(u) \equiv \frac{A_{\mathrm{uc}}}{3}\int_{\mathrm{BZ}}\frac{\dd^2 k}{(2\pi)^2}|f|\tanh(\frac{\beta|K|u|f|}{4})$, which is odd and strictly increasing on $(0, \infty)$. For any $(\chi_b, \chi_0) \in Q_{\mathrm{I}}$ ($\chi_b > 0, \chi_0 > 0$), $\Phi_b = -\tanh(\frac{\beta|K|\chi_0}{4}) < 0$ and $\Phi_0 = -F_\beta(\chi_b) < 0$, placing $\Phi(x)$ strictly inside $Q_{\mathrm{III}}$. By oddness $\Phi(-x) = -\Phi(x)$, $\Phi(Q_{\mathrm{III}}) \subset Q_{\mathrm{I}}$, so no orbit starting in $Q_{\mathrm{I}}$ can ever enter $Q_{\mathrm{II}}$ or $Q_{\mathrm{IV}}$. Forming the two-step composition $\Psi \equiv \Phi\circ\Phi$ on $Q_{\mathrm{I}}$ decouples the two coordinates completely:
+\begin{equation}
+  \Psi(\chi_b, \chi_0) = \Bigl(\tanh\!\bigl(\tfrac{\beta|K|}{4}F_\beta(\chi_b)\bigr),\; F_\beta\!\bigl(\tanh(\tfrac{\beta|K|\chi_0}{4})\bigr)\Bigr).
+  \label{eq:two-step-psi}
+\end{equation}
+Each component is strictly increasing, strictly concave on $(0,\infty)$, bounded above by $(1, \bar{u}_0)$, and has slope $(\frac{\beta|K|}{4})^2 > 1$ at the origin; therefore each $1\mathrm{D}$ map has a unique globally attracting fixed point in $(0, \infty)$, yielding the attracting $2$-cycle $x_{\mathrm{trap}} \leftrightarrow -x_{\mathrm{trap}}$ with two-step contraction factor $\rho(J_\Psi(x_{\mathrm{trap}})) = \rho(J_\Phi(x_+^*))^2 \approx 0.071 \ll 1$ ($\beta = 10$; identically $0$ at $T = 0$). \hfill $\square$
+
+\noindent\textbf{Physical origin (universal Hartree--Fock / spinon sloshing).} Whenever two distinct channels couple via an indefinite off-diagonal energy $+uv$ (Kitaev gauge $\times$ matter, bipartite antiferromagnetic sublattices $m_A \leftrightarrow m_B$, or exchange channels), an unmixed update flips both channels simultaneously across zero, synchronizing a self-reinforcing ping-pong oscillation.
+
+\subsection{Damped Picard (\texorpdfstring{$x_{k+1} = (1-\alpha)x_k + \alpha\Phi(x_k)$}{Damped Picard}): Selective Stabilization \& Exact \texorpdfstring{$T=0$}{T=0} Rectangle}
+
+Damping transforms every eigenvalue linearly via $\mu(\lambda) = 1 - \alpha + \alpha\lambda$ ($\alpha \in (0, 1)$).
+
+\begin{lecturebox}[ansbar]{Theorem 2 (Selective Damping with Exact Saddle Repulsion)}\label{thm:damping}
+\begin{enumerate}[leftmargin=1.4em,itemsep=1pt,topsep=1pt]
+  \item Every eigenvalue with $\operatorname{Re}\lambda < 1$ satisfies $|\mu(\lambda)| < 1$ whenever $0 < \alpha < \dfrac{2(1 - \operatorname{Re}\lambda)}{|1 - \lambda|^2}$.
+  \item No unstable saddle eigenvalue with $\operatorname{Re}\lambda > 1$ can \emph{ever} be stabilized by any $\alpha \in (0, 1]$, since $\operatorname{Re}\mu(\lambda) = 1 + \alpha(\operatorname{Re}\lambda - 1) > 1$.
+\end{enumerate}
+\end{lecturebox}
+
+At smooth $\beta|K| = 10$, stabilizing $\lambda_- = -2.5$ requires $\alpha < \frac{2(3.5)}{12.25} = \frac{4}{7} \approx 0.571$. Choosing $\alpha = 0.5$ maps $\lambda_- = -2.5 \mapsto \mu_- = -0.75$ (sloshing damped!) while leaving $\lambda_+ = +2.5 \mapsto \mu_+ = +1.75$ (saddle strictly repelling!). Consequently, \textbf{every generic seed in the smooth plane converges to $\mathrm{QSL}_\pm$ with zero saddle captures and zero traps} (Fig.~\ref{fig:smooth-basins}b), separated cleanly by the $1\mathrm{D}$ stable manifold $W^s(0,0)$, at the cost of linear decay (median $34$ steps).
+
+At discontinuous $T = 0$, however, damping still leaves a sharp analytical trap whose exact boundary we derive constructively:
+
+\begin{lecturebox}[navy]{Proposition 3 (Exact Trapping Rectangle of Damped Picard at $T = 0$)}\label{prop:t0-rect}
+Under $\Phi_{T=0}(\chi_b, \chi_0) = (-\sgn\chi_0, -\bar{u}_0\sgn\chi_b)$ with $\alpha \in (0, 1)$, a seed $(\chi_b, \chi_0) \in Q_{\mathrm{I}}$ maps into $Q_{\mathrm{III}}$ on step~$1$ if and only if
+\begin{equation}
+  \chi_b < \frac{\alpha}{1-\alpha} \qquad\text{and}\qquad \chi_0 < \frac{\alpha}{1-\alpha}\,\bar{u}_0.
+  \label{eq:t0-rect}
+\end{equation}
+Every seed in this rectangle contracts at geometric rate $(1-\alpha)^2$ onto the shrunken period-$2$ cycle $x_{\mathrm{cycle},\alpha} = \pm\frac{\alpha}{2-\alpha}(1, \bar{u}_0)$. At $\alpha = 0.5$, $\frac{\alpha}{1-\alpha} = 1$, so the exact trapped subset of $(0, 1]^2$ is the \textbf{horizontal rectangle $(0, 1)\times(0, \bar{u}_0)$} (exact area fraction $\bar{u}_0 = 52.49\%$ of $Q_{\mathrm{I}}$), while every seed with $\chi_0 > \bar{u}_0$ escapes to $\mathrm{QSL}_-$ on the very first step.
+\end{lecturebox}
+
+\noindent\textit{Constructive Proof.} For $x \in Q_{\mathrm{I}}$, $\Phi_\alpha(x) = ((1-\alpha)\chi_b - \alpha,\; (1-\alpha)\chi_0 - \alpha\bar{u}_0)$, whose components are both negative iff Eq.~\eqref{eq:t0-rect} holds. On $Q_{\mathrm{III}}$, $\Phi_{T=0} = (+1, +\bar{u}_0)$, so the two-step map $\Phi_\alpha^2(x) = (1-\alpha)^2 x + \alpha(1-\alpha)(1, \bar{u}_0)$ preserves Eq.~\eqref{eq:t0-rect} and contracts linearly toward the unique cycle $\Phi_\alpha(+x) = -x \iff (2-\alpha)x = \alpha(1, \bar{u}_0)$. If instead $\chi_0 > \frac{\alpha}{1-\alpha}\bar{u}_0$ while $\chi_b < \frac{\alpha}{1-\alpha}$, step~$1$ yields $\chi_b^{(1)} < 0, \chi_0^{(1)} > 0$, entering the attractive quadrant $Q_{\mathrm{II}}$ immediately (Fig.~\ref{fig:t0-basins}b). \hfill $\square$
+
+\subsection{DIIS / Anderson Acceleration and Good Broyden: Energy-Blind Root-Finders \& Fractals}
+
+Rather than iterating $x \mapsto \Phi(x)$, quasi-Newton accelerators solve the nonlinear root equation $R(x) \equiv \Phi(x) - x = \mathbf{0}$ directly:
+\begin{itemize}[leftmargin=1.5em,itemsep=2.5pt,topsep=3pt]
+  \item \textbf{DIIS / Anderson Acceleration ($m$-step KKT subspace~\cite{Pulay1980,WalkerNi2011}):} Given the last $m$ iterates $\{x_j\}$ and residuals $\{r_j\}$, DIIS minimizes $\frac{1}{2}\|\sum_{j=1}^m c_j r_j\|_2^2$ subject to $\sum_j c_j = 1$ via the $(m+1)\times(m+1)$ KKT system with regularized Gram matrix $\Omega_{pq} = \langle r_p, r_q\rangle + \varepsilon_{\mathrm{reg}}\delta_{pq}\max(\|r_p\|_2^2, 10^{-14})$:
+  \begin{equation}
+    \begin{pmatrix} \Omega & -\mathbf{1} \\ -\mathbf{1}^T & 0 \end{pmatrix}
+    \begin{pmatrix} c \\ \nu \end{pmatrix} = \begin{pmatrix} \mathbf{0} \\ -1 \end{pmatrix},
+    \qquad
+    x_{k+1} = \sum_{j=1}^m c_j\bigl(x_j + \beta_{\mathrm{mix}}\,r_j\bigr).
+    \label{eq:diis-kkt}
+  \end{equation}
+  \item \textbf{Good Broyden (rank-$1$ inverse-Jacobian update~\cite{Broyden1965}):} Maintaining $H_k \approx [J_R(x_k)]^{-1}$ ($H_0 = -\alpha\Id$) with $s_k = x_k - x_{k-1}$ and $y_k = r_k - r_{k-1}$, Sherman--Morrison enforces the secant condition $H_{k+1}y_k = s_k$ via minimum-Frobenius update:
+  \begin{equation}
+    H_{k+1} = H_k + \frac{(s_k - H_k y_k)\,s_k^T H_k}{s_k^T H_k y_k},
+    \qquad
+    x_{k+1} = x_k - H_{k+1} r_k.
+    \label{eq:broyden}
+  \end{equation}
+\end{itemize}
+
+\textbf{Why both accelerate by $\approx 4\times$ yet capture unstable saddles and create fractal boundaries:}
+At any root $x_*$ where $J_R(x_*) = J_\Phi(x_*) - \Id$ is \emph{invertible}, quasi-Newton updates converge superlinearly regardless of energy curvature. At the unstable trivial saddle $(0,0)$ ($\beta|K| = 10$), $\spec(J_R(0,0)) = \{+1.5, -3.5\}$ has no zero eigenvalue—so DIIS and Good Broyden treat $(0,0)$ as a completely valid superlinear attractor! Worse, because secant denominators ($\det\Omega \to 0$ or $s_k^T H_k y_k \to 0$) amplify tiny perturbations across nonlinear folds, their basin boundaries become genuinely \textbf{fractal}—producing a swirling vortex eye in DIIS and multi-petaled Newton flowers in Good Broyden that even spill across $\chi_0 = 0$ into the negative-energy Quadrant~IV near the origin!
+
+% ====================================================================
+\section{Interpolation-Free Pixel-Exact Basin Atlas (\texorpdfstring{$115{,}200$}{115,200} Seeds/Solver)}
+\label{sec:basin-atlas}
+% ====================================================================
+
+Because quasi-Newton basin boundaries are non-smooth and fractal, interpolating contours from sparse seeds falsely assumes continuity. In this $2$-parameter slice ($\lambda = 0$), evaluating every pixel independently ($240\times 480 = 115{,}200$ exact trajectories per solver) takes under $2\,\mathrm{s}$ in vectorized NumPy and exposes the exact topology without assumption (Figs.~\ref{fig:smooth-basins}--\ref{fig:t0-basins} and Table~\ref{tab:basin-summary}).
+
+\input{figures/fig01_smooth_basins_115k}
+\input{figures/fig02_t0_basins_115k}
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabularx}{\textwidth}{@{}l l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X c c@{}}
+    \toprule
+    \textbf{Regime} & \textbf{Solver} & \textbf{Quadrant~IV ($\chi_0 < 0$, $57{,}600$)} & \textbf{Quadrant~I ($\chi_0 > 0$, $57{,}600$)} & \textbf{Med.\ It.} & \textbf{Edges (Q4/Q1)} \\
+    \midrule
+    Smooth $\beta\!=\!10$ & Plain Picard & $100.0\%$ QSL$_+$ & $100.0\%$ period-$2$ trap & $10.0$ & $0 / 0$ \\
+     & Damped ($\alpha\!=\!0.5$) & $100.0\%$ QSL$_+$ & $32.5\%$ QSL$_+$, $67.5\%$ QSL$_-$, \textbf{$0\%$ sad.} & $34.0$ & $0 / 385$ \\
+     & DIIS ($m\!=\!3$) & $94.3\%$ QSL$_+$, \textbf{$4.3\%$ sad.}, $1.4\%$ QSL$_-$ & $15.4\%$ QSL$_+$, $17.7\%$ QSL$_-$, \textbf{$66.9\%$ sad.} & $8.0$ & $975 / 5{,}587$ \\
+     & Broyden ($\alpha\!=\!0.5$) & $95.2\%$ QSL$_+$, \textbf{$3.0\%$ sad.}, $1.8\%$ QSL$_-$ & $20.6\%$ QSL$_+$, $41.2\%$ QSL$_-$, \textbf{$38.3\%$ sad.} & $9.0$ & $928 / 5{,}316$ \\
+    \midrule
+    Exact $T\!=\!0$ & Plain Picard & $100.0\%$ QSL$_+$ & $100.0\%$ period-$2$ trap & $1.0$ & $0 / 0$ \\
+     & Damped ($\alpha\!=\!0.5$) & $100.0\%$ QSL$_+$ & $0.2\%$ QSL$_+$, $47.5\%$ QSL$_-$, \textbf{$52.3\%$ rect.} & $27.0$ & $0 / 366$ \\
+     & DIIS ($m\!=\!3$) & $100.0\%$ QSL$_+$ & $7.3\%$ QSL$_+$, $57.2\%$ QSL$_-$, $35.5\%$ trap & $2.0$ & $0 / 706$ \\
+     & Broyden ($\alpha\!=\!0.5$) & $100.0\%$ QSL$_+$ & $16.1\%$ QSL$_+$, $64.1\%$ QSL$_-$, $19.8\%$ trap & $2.0$ & $0 / 1{,}158$ \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Exact $115{,}200$-seed/solver fate breakdown across $\chi_b \in [0.004, 1],\; \chi_0 \in [-1, 1]$ (zero interpolation; cross-checked against production solvers). Boundary edge counts (adjacent differing pixels) separate razor-smooth $1\mathrm{D}$ separatrices ($\sim 380$ edges) from genuine $2\mathrm{D}$ fractal filaments ($>5{,}000$ edges).}
+  \label{tab:basin-summary}
+\end{table}
+
+\FloatBarrier
+% ====================================================================
+\section{Weak Uniform \texorpdfstring{$[111]$}{[111]} Magnetic Field (\texorpdfstring{$h > 0$}{h > 0}): Bifurcation \& Visualization}
+\label{sec:weak-field}
+% ====================================================================
+
+Turning on a non-integrable uniform Zeeman field $\mathbf{h} = h\,\hat{\mathbf{n}}_{[111]}$ ($h > 0$) activates matter--gauge hybridization, magnetization $\mathbf{m}$, and a nonzero KKT gauge multiplier $\boldsymbol{\lambda}$. Three exact structural changes govern the relaxation landscape:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt,topsep=3pt]
+  \item \textbf{Exact $\mathbb{Z}_2$ sublattice symmetry survives with a \emph{unique} $\lambda_{\mathrm{QSL}}^*(h)$:} Because both $-\mathbf{h}\cdot\hat{\mathbf{O}}_j$ and $\boldsymbol{\lambda}\cdot\hat{\mathbf{R}}_j$ are single-site bilinears, $U_A$ remains an exact symmetry. Hence $\mathrm{QSL}_+$ and $\mathrm{QSL}_-$ remain an exact degenerate gauge pair sharing identical $|\mathbf{m}^*(h)|$, identical energy, and a single unique converged Lagrange multiplier $|\boldsymbol{\lambda}_{\mathrm{QSL}}^*(h)|$!
+  \item \textbf{The origin $(0,0)$ bifurcates from an unstable saddle into the locally stable Polarized attractor ($\mathrm{POL}$) with a \emph{nonunique} $\boldsymbol{\lambda}$ ball:} At $\chi_b = \chi_0 = 0$, the spins polarize fully ($|\mathbf{m}| = \tfrac{1}{2}$, $E_{\mathrm{POL}}/N = -\tfrac{1}{8}|K| - \tfrac{1}{2}h$). Because $\mathrm{POL}$ is a gapped atomic product state with effective Weiss field $\mathbf{h}_{\mathrm{eff}}$, it becomes a locally stable metastable minimum for $0 < h < h_c^{\mathrm{unproj}} \approx 0.166|K|$, and \emph{every} multiplier inside the open single-spin feasibility ball $|\boldsymbol{\lambda} + \mathbf{h}_{\mathrm{eff}}| < |\mathbf{h}_{\mathrm{eff}}|$ yields the identical physical state ($\mathbf{g} = \mathbf{0}$)—producing multiplier nonuniqueness on $\mathrm{POL}$!
+  \item \textbf{Emergence of $\mathbb{Z}_2$-symmetric mountain-pass barrier saddles ($\mathrm{Saddle}_\pm$):} Because $(0,0)$ is now a local minimum separated from two deeper $\mathrm{QSL}_\pm$ minima, Morse / Mountain-Pass geometry requires an unstable transition-state saddle pair $\mathrm{Saddle}_\pm$ between $\mathrm{POL}$ and $\mathrm{QSL}_\pm$.
+\end{enumerate}
+
+Figure~\ref{fig:weak-field-h012} demonstrates a clean $2\mathrm{D}$ visualization protocol on a full coupled $6\times 6$ Bloch calculation at $h = 0.12|K|$ ($209$ initial seeds in $(\chi_b, \chi_0)$ initialized uniformly with $\boldsymbol{\lambda}_0 = \mathbf{0}, \mathbf{m}_0 = \mathbf{0}$):
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt,topsep=2pt]
+  \item \textbf{Damped Picard ($\alpha = 0.5$, Fig.~\ref{fig:weak-field-h012}a):} Steers $198/209$ seeds cleanly to $\mathrm{QSL}_\pm$ (all $198$ hitting the identical unique $|\boldsymbol{\lambda}_{\mathrm{QSL}}^*| = 0.206583 \pm 10^{-7}$, $|\mathbf{m}^*| = 0.0974$, $E/N = -0.20249$), keeps $(0,0)$ on $\mathrm{POL}$ ($E/N = -0.18500$), and captures \textbf{zero} barrier saddles.
+  \item \textbf{DIIS ($m = 5$, Fig.~\ref{fig:weak-field-h012}b--c):} Converges rapidly to $\mathrm{QSL}_\pm$ ($153$ seeds, same unique $|\boldsymbol{\lambda}^*| = 0.206583$), captures $3$ seeds onto $\mathrm{POL}$ spanning the nonunique feasibility band $|\boldsymbol{\lambda}^*| \in [0, 0.353]$, and pulls \textbf{$53/209$ ($25.4\%$)} of seeds straight onto the newly bifurcated unstable mountain-pass barrier $\mathrm{Saddle}_\pm$ ($\chi_b^* = \pm 0.338, |\mathbf{m}^*| = 0.449$, unique $|\boldsymbol{\lambda}^*| = 0.353438$, energy $E/N = -0.18425 > E_{\mathrm{POL}}$)!
+\end{itemize}
+Pairing the $2\mathrm{D}$ $(\chi_b, \chi_0)$ initial-seed fate slice (colored by gauge-invariant converged attractor) with the $(|\mathbf{m}^*|, |\boldsymbol{\lambda}^*|)$ projection (Fig.~\ref{fig:weak-field-h012}c) thus gives an immediate, exact diagnostic of both phase competition and KKT multiplier uniqueness in non-integrable regimes.
+
+\input{figures/fig03_weak_field_h012}
+
+\FloatBarrier
+\bibliographystyle{unsrt}
+{\footnotesize\bibliography{refs_fixed_point_dynamics}}
+
+\end{document}
