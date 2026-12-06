@@ -146,6 +146,7 @@ def test_staggered_su2_r_gutzwiller_exact_and_vmc_invariance_n8_and_n18_h025() -
             assert r.matrix_rotation_norm > 1.0
             assert r.z_eff_diff_norm > 1.0
         assert r.cond_rel_diff < 1e-12
+        assert r.cond_base < 10.0
         assert r.max_probe_amp_diff < 1e-12
         assert r.max_probe_eloc_diff < 1e-12
         assert r.probe_verified
