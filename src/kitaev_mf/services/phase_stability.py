@@ -170,9 +170,42 @@ def klein_sublattice_labels(cell: UnitCell) -> tuple[tuple[str, ...], bool]:
     )
 
 
-def apply_klein_duality_state(state: MeanFieldState, cell: UnitCell) -> MeanFieldState:
-    """Apply exact 4-sublattice Klein operator ``T_Klein`` to a ``MeanFieldState``."""
+def _rectangular_oz_mixing_norm(state: MeanFieldState) -> float:
+    """Return max deviation from ``O_Z``-block-diagonality across ``V``, ``U``, and ``lambdas``."""
+    o_z = KLEIN_O4["Z"]
+    r_z = KLEIN_R3["Z"]
+    oz_mix = 0.0
+    for s in range(state.V.shape[0]):
+        oz_mix = max(oz_mix, float(np.max(np.abs(o_z @ state.V[s] @ o_z - state.V[s]))))
+        oz_mix = max(oz_mix, float(np.max(np.abs(r_z @ state.lambdas[s] - state.lambdas[s]))))
+    for b_idx in range(state.U.shape[0]):
+        oz_mix = max(oz_mix, float(np.max(np.abs(o_z @ state.U[b_idx] @ o_z - state.U[b_idx]))))
+    return oz_mix
+
+
+def apply_klein_duality_state(
+    state: MeanFieldState,
+    cell: UnitCell,
+    *,
+    strict_domain: bool = True,
+) -> MeanFieldState:
+    """Apply exact 4-sublattice Klein operator ``T_Klein`` to a ``MeanFieldState``.
+
+    On ``rectangular_4site`` (which carries an ``O_Z`` periodic boundary twist), exact duality
+    holds strictly on the ``O_Z``-block-diagonal domain (``z``-polarized collinear orders and
+    ``O_Z``-symmetric QSLs). When ``strict_domain=True`` (default), states with off-block
+    ``O_Z`` mixing ``> 1e-10`` raise ``ValueError``; use ``make_honeycomb_supercell(2, 2)`` for
+    unrestricted ``x``, ``y``, or tilted spin orientations.
+    """
     labels, use_oz_twist = klein_sublattice_labels(cell)
+    if use_oz_twist and strict_domain:
+        oz_mix = _rectangular_oz_mixing_norm(state)
+        if oz_mix > 1e-10:
+            raise ValueError(
+                f"rectangular_4site Klein duality requires an O_Z-block-diagonal state "
+                f"(oz_mixing_norm={oz_mix:.3e} > 1e-10); use make_honeycomb_supercell(2, 2) "
+                f"for x, y, or tilted spin orientations."
+            )
     num_sub = cell.num_sublattices
     v_dual = np.empty_like(state.V)
     lam_dual = np.empty_like(state.lambdas)
@@ -202,8 +235,23 @@ def make_magnetic_order_seed(
     *,
     axis: Literal["x", "y", "z"] = "z",
 ) -> MeanFieldState:
-    """Construct canonical polarized FM, Neel, z-Stripy, or z-Zigzag seed on Klein-compatible cells."""
-    labels, _ = klein_sublattice_labels(cell)
+    """Construct canonical polarized FM, Neel, ``axis``-Stripy, or ``axis``-Zigzag seed.
+
+    Here ``axis`` specifies both the spin polarization axis and, for ``"stripy"`` / ``"zigzag"``,
+    the Klein-dual magnetic domain (``a``-Stripy has ``a``-bonds ferromagnetic and the other
+    two bond types antiferromagnetic; ``a``-Zigzag has ``a``-bonds antiferromagnetic and the
+    other two ferromagnetic). Because ``rectangular_4site`` only fits the periodic ``z``-bond
+    domain (``axis="z"``) for Stripy/Zigzag, requesting ``axis in {"x", "y"}`` for Stripy or
+    Zigzag on ``rectangular_4site`` raises ``ValueError``; use ``make_honeycomb_supercell(2, 2)``
+    for ``x``/``y`` Stripy or Zigzag domains.
+    """
+    labels, use_oz_twist = klein_sublattice_labels(cell)
+    if use_oz_twist and order in {"stripy", "zigzag"} and axis != "z":
+        raise ValueError(
+            f"rectangular_4site cannot represent periodic {axis}-{order} domain "
+            f"(only axis='z' is compatible with its boundary twist); use "
+            f"make_honeycomb_supercell(2, 2) for x/y {order} domains."
+        )
     axis_idx = {"x": 1, "y": 2, "z": 3}[axis]
     m_mat = M_MATRICES[axis_idx]
     r_axis_diag = {"x": 0, "y": 1, "z": 2}[axis]
@@ -279,13 +327,8 @@ def verify_klein_duality_invariance(
     e_dual = compute_gaussian_energy(state_dual, cell, params_dual).per_site
     e_diff = abs(e_orig - e_dual)
 
-    # Measure O_Z off-block mixing norm (matters only on rectangular_4site)
-    o_z = KLEIN_O4["Z"]
-    oz_mix = 0.0
-    for s in range(cell.num_sublattices):
-        oz_mix = max(oz_mix, float(np.max(np.abs(o_z @ state.V[s] @ o_z - state.V[s]))))
-    for b_idx in range(len(cell.bonds)):
-        oz_mix = max(oz_mix, float(np.max(np.abs(o_z @ state.U[b_idx] @ o_z - state.U[b_idx]))))
+    # Measure O_Z off-block mixing norm (enforced on rectangular_4site inside apply_klein_duality_state)
+    oz_mix = _rectangular_oz_mixing_norm(state)
 
     k_grid = cell.make_k_grid(*k_grid_shape)
     h_orig = build_bloch_hamiltonian(k_grid, cell, params_orig, state)
