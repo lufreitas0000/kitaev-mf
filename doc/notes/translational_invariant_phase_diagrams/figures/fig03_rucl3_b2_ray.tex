@@ -38,12 +38,12 @@
     \addplot[color=crimson, line width=1.25pt, densely dashed, mark=square*, mark size=1.8pt]
       table[x=Gamma_pauli, y=rpa_lam_full]
       {../../../data/processed/benchmarks/wave3/hc04_cut_b2_rucl3_ray_multicell.dat};
-    \addlegendentry{Full RPA $\lambda_{\min}^{\mathrm{full}}$ ($K$-point Fock)}
+    \addlegendentry{Full RPA $\lambda_{\min}^{\mathrm{full}}$ (incomm./$K$ Fock)}
 
     \node[font=\scriptsize, text=orange!75!black, align=left, fill=white, inner sep=1.5pt, anchor=west]
       at (axis cs:0.415, 0.37) {Unproj.\ 4-site Zigzag\\crosses QSL at $\Gamma=0.40$};
     \node[font=\scriptsize, text=crimson!85!black, align=right, fill=white, inner sep=1.5pt, anchor=east]
-      at (axis cs:0.38, -0.46) {Full RPA softens at $\Gamma\approx 0.44$;\\Spin $M$-point softens at $\Gamma\approx 0.54$};
+      at (axis cs:0.38, -0.46) {Full RPA softens at $\Gamma=0.45$ (incomm.);\\$K$-point for $\Gamma\ge 0.50$; Spin $M$ at $\Gamma\approx 0.54$};
 
     \node[anchor=south west, font=\small\bfseries, fill=white, inner sep=2pt]
       at (axis cs:0.00, -0.63) {(a)};
@@ -128,7 +128,7 @@
   \end{axis}
 \end{tikzpicture}
 \caption{\textbf{Slice~B2: $\alpha$-$\mathrm{RuCl}_3$-inspired ray ($K=-1$, $\Gamma'=-0.10$, $\Gamma\in[0,0.65]$) and the leakage-asymmetry projection reversal.}
-(a)~Static RPA spin channel detects $M$-point Zigzag softening ($\lambda_{\min}^{\mathrm{spin}} \le 0$ for $\Gamma \ge 0.55$), while the full Hartree--Fock RPA detects $K$-point Fock softening earlier ($\Gamma \ge 0.45$).
+(a)~Static RPA spin channel detects $M$-point Zigzag softening ($\lambda_{\min}^{\mathrm{spin}} \le 0$ for $\Gamma \ge 0.55$), while the full Hartree--Fock RPA softens earlier via an incommensurate mode at $\Gamma=0.45$ before locking onto $\mathbf{q}^* = \mathbf{K}$ for $\Gamma \ge 0.50$.
 (b)~At the unprojected sc-MFT level, 4-site Zigzag beats 2-site QSL first-order for $\Gamma \ge 0.40$ (and a 6-site $w=0$ Kekul\'e-O ghost plunges below QSL for $\Gamma \ge 0.45$). Upon applying exact Gutzwiller projection $P_G$ on $N=8$ and $N=12$, factorized Zigzag receives zero gain ($w=1$, $\ell_j=0$) whereas the entangled $\Gamma$-QSL gains $-0.54$ to $-0.66/\text{site}$, reversing the winner back to the projected $\Gamma$-QSL within $3\text{--}7\%$ of exact ED.}
 \label{fig:slice-b2}
 \end{figure}

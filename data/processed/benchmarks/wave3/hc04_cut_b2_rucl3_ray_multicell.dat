@@ -1,6 +1,6 @@
 # Benchmark: hc04_cut_b2_rucl3_ray_multicell.dat
-# Generated: 2026-12-02T21:46:55.875503+00:00
-# Git Commit: e3866f6 (e3866f64594a60b9fecfa3e9a5614adbef7c40ad)
+# Generated: 2026-12-06T18:22:57.623367+00:00
+# Git Commit: 6fedaf3 (6fedaf3c84466db59f6ca99c875a078d4f7d3086)
 # Git Dirty: false
 # Conventions: conventions-v3.0 (J_spin12 = 4*J_Pauli, h_spin12 = 2*h_Pauli, Bloch phase exp(-i k.R))
 # Description: Slice B2: alpha-RuCl3-inspired ray K=-1, Gamma'=-0.10, Gamma in [0.00, 0.65] across 2/4/6/18-site cells, static RPA, and exact N=6,8,12 ED/PAV/VAP projection

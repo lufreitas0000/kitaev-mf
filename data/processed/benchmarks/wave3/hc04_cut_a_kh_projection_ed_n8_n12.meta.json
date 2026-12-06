@@ -29,10 +29,10 @@
   ],
   "conventions_version": "conventions-v3.0",
   "dataset": "hc04_cut_a_kh_projection_ed_n8_n12",
-  "generated_utc": "2026-12-02T21:16:04.202913+00:00",
+  "generated_utc": "2026-12-06T18:13:16.253742+00:00",
   "geometry": "torus_2x2_N8 and torus_2x3_N12",
   "git_dirty": false,
-  "git_sha": "658c882b2baa6b32b64443e4fb4d6bed7503e770",
+  "git_sha": "6fedaf3c84466db59f6ca99c875a078d4f7d3086",
   "hypothesis_contract": "HC-04",
   "n_rows": 24,
   "parameters": {
@@ -55,7 +55,7 @@
     "total_zero_weight_rejected": 7
   },
   "schema_version": 2,
-  "sha256": "1423eda1d59bcdd92031d099f8c2a1d8a6aad5cec6267d90839bcb2112f31367",
+  "sha256": "162c3b430b96b6a38d9aae8a7e49c96dac98c0150fb7fe2be88c3e9d8e372e57",
   "source_repo": "kitaev-mf",
   "unit_convention": "conventions-v3.0 (internal Pauli kernel; J_spin12 = 4*J_Pauli, h_spin12 = 2*h_Pauli)"
 }

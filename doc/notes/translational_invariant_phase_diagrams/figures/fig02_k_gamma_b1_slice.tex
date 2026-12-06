@@ -122,9 +122,9 @@
     \addlegendentry{$2\times 2$ VAP ($N=8$)}
 
     \node[font=\scriptsize, text=ansbar, align=left, fill=white, inner sep=1.5pt]
-      at (axis cs:-0.26, -1.72) {6-site VAP beats projected\\2-site QSL at $\Gamma\le -0.40$};
+      at (axis cs:-0.26, -1.72) {6-site \texttt{kekule\_bond} VAP\\beats 2-site QSL at $\Gamma\le -0.40$};
     \draw[->, >=Stealth, ansbar, line width=0.6pt]
-      (axis cs:-0.42, -1.68) -- (axis cs:-0.50, -1.54);
+      (axis cs:-0.42, -1.68) -- (axis cs:-0.50, -1.55);
 
     \node[anchor=south east, font=\small\bfseries, fill=white, inner sep=2pt]
       at (axis cs:0.60, -1.88) {(b)};
@@ -132,7 +132,7 @@
 \end{tikzpicture}
 \caption{\textbf{Slice~B1: Pure $K=-1$, $\Gamma\in[-0.60,+0.60]$, $\Gamma'=0$ across stability diagnostics, multi-cell sc-MFT, and exact projection.}
 (a)~Static RPA minimum fluctuation eigenvalues around the 2-site QSL (spin-only navy circles; full Hartree--Fock crimson squares) together with the rescaled polarized gauge-stability eigenvalue $\frac{1}{4}\lambda_{\min}(-\mathbb{J})$ (teal triangles), which vanishes identically at $\Gamma = +0.50$. For $\Gamma < 0$, first-order $[111]$ FM beats unprojected QSL at $\Gamma = -0.35$ before RPA $K$-point softening crosses zero near $\Gamma \approx -0.40$.
-(b)~Multi-cell unprojected energies compared with exact $N=6$ ($\sqrt{3}\times\sqrt{3}$) and $N=8$ ($2\times 2$) ED and positive-weight VAP. For $\Gamma \ge +0.45$, a decoupled 6-site Kekul\'e-O hexagon plunges below uniform QSL by up to $-0.073/\text{site}$ yet has $w \le 10^{-16}$ (red crosses, rejected by the \#27 gate), whereas physical projected QSL states on $N=6$ and $N=8$ lower the energy by $>0.4/\text{site}$ relative to unprojected branches.}
+(b)~Multi-cell unprojected energies compared with exact $N=6$ ($\sqrt{3}\times\sqrt{3}$) and $N=8$ ($2\times 2$) ED and finite-cluster-KKT positive-weight VAP. For $\Gamma \in \{-0.40, -0.50, -0.60\}$, the oriented-$p_0$ 6-site \texttt{kekule\_bond} branch (\texttt{finite\_cluster\_kkt}) reaches $-1.3824$, $-1.5365$, and $-1.6893$, strictly beating projected 2-site QSL ($-1.3364$, $-1.5064$, $-1.6713$). For $\Gamma \ge +0.45$, a decoupled 6-site Kekul\'e-O hexagon plunges below uniform QSL by up to $-0.073/\text{site}$ yet has $w \le 10^{-16}$ (red crosses, rejected by the \#27 gate).}
 \label{fig:slice-b1}
 \end{figure}
 \FloatBarrier

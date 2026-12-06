@@ -29,10 +29,10 @@
   ],
   "conventions_version": "conventions-v3.0",
   "dataset": "hc04_cut_b2_rucl3_ray_multicell",
-  "generated_utc": "2026-12-02T21:46:55.875503+00:00",
+  "generated_utc": "2026-12-06T18:22:57.623367+00:00",
   "geometry": "2-site, 4-site rect, 6-site sqrt(3), 18-site 3x3 + N=6,8,12 clusters",
   "git_dirty": false,
-  "git_sha": "e3866f64594a60b9fecfa3e9a5614adbef7c40ad",
+  "git_sha": "6fedaf3c84466db59f6ca99c875a078d4f7d3086",
   "hypothesis_contract": "HC-04",
   "n_rows": 14,
   "parameters": {
@@ -56,7 +56,7 @@
     ]
   },
   "schema_version": 2,
-  "sha256": "ce7dfdbcb54657c127f5254e35cf156279d387023b83d8e68f3c9d01256e10b1",
+  "sha256": "cad0000bd51f1ae46d23fa784f1ae1be03eeef5ab75baa107793aef83b5c0120",
   "source_repo": "kitaev-mf",
   "unit_convention": "conventions-v3.0 (internal Pauli kernel; J_spin12 = 4*J_Pauli, h_spin12 = 2*h_Pauli)"
 }
