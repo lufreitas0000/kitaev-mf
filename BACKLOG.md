@@ -132,6 +132,26 @@ Evidence now: exploratory proposal only; no holomorphic/cusp continuation theore
 First feasibility test: trace one small closed loop in $(h, \theta)$ on $L=6$ / $L=12$ using existing fixed-point/Newton solvers and prototype a static $L=32$ relaxation frame series.
 Trigger: M2.3 spinodal/CEP extension or Phase 5 / `NP-007` visualizer milestone.
 
+## IDEA-015 — Weak-to-spinodal [111] field continuation of basin atlas, POL feasibility ball, and barrier collision
+
+Status: inbox (gated on Q1 Feature Freeze / Track B consolidation)
+Domain: nonlinear fixed-point dynamics / KKT bifurcation geometry
+Source: constructive pure-Kitaev fixed-point lecture note (`doc/notes/majorana_scmft_fixed_point_dynamics/`, `main` @ `99244ce`); [Issue #47](https://github.com/lufreitas0000/kitaev-mf/issues/47). (`IDEA-014` is reserved on branch `doc/backlog-idea-014`.)
+Question: As $h/|K|$ sweeps continuously from $0$ past the first-order crossing ($h_c^* \approx 0.166|K|$, spin-$1/2$ units) to the forward spinodal ($h_{c2}^+ \approx 0.200|K|$), how does the mountain-pass barrier $\mathrm{Saddle}_\pm$ (which already captures `53/209` DIIS seeds at $h = 0.12|K|$) collide with $\mathrm{QSL}_\pm$, how does the radius of the nonunique `POL` feasibility ball $|\boldsymbol{\lambda}^*|$ evolve, and does damped-Picard warm-up $\to$ DIIS/Broyden polish eliminate spurious barrier capture across extended $J\text{–}K\text{–}\Gamma\text{–}\Gamma'\text{–}\mathbf{h}$ multi-cell sweeps?
+Evidence now: verified 209-seed full-Bloch slice at $h = 0.12|K|$ (`weak_field_h012_{picard,diis}.dat`); continuous $h$-continuation and extended-coupling multi-cell benchmark remain open.
+First feasibility test: track the three fixed-point branches ($\mathrm{QSL}_\pm$, `POL` feasibility interval, and $\mathrm{Saddle}_\pm$) along $h/|K| \in [0.02, 0.22]$ on a $24\times 24$ Bloch mesh using both damped Picard warm-up and bare DIIS.
+Trigger: closure of Q1 Feature Freeze / Track B foundational consolidation (`#27`, `#29`, `#30`, `#12`, PRs `#40`, `#41`, `#44`, `#46`).
+
+## IDEA-016 — Wave 3 finite-T Kitaev crossover thermodynamics and projected thermal density matrices
+
+Status: inbox (gated on Q1 Feature Freeze / Track B consolidation)
+Domain: finite-temperature 2PI mean-field theory / Gutzwiller thermal projection
+Source: `HORIZON.md` Horizon 4 (Wave 3), `doc/notes/majorana_scmft_theory/` Appendix D (`v1.5`), and `#27` item `F6`; [Issue #48](https://github.com/lufreitas0000/kitaev-mf/issues/48).
+Question: How accurately do smooth finite-$\beta$ Majorana sc-MFT sweeps (using the exact $2\mathrm{PI}$ free energy $F_{\mathrm{var}}(\Omega_T)$) and projected finite-$T$ density matrices reproduce the two-peak Kitaev specific-heat crossover ($T_L \approx 0.012|K|$, $T_H \approx 0.375|K|$) and entropy release $S(T)$ relative to small-cluster thermal ED from `kitaev-numerics`?
+Evidence now: exact finite-$T$ $2\mathrm{PI}$ trace verified on finite witnesses (`v1.5` App. D), and finite-$\beta$ smoothing proven to regularize the $T=0$ map discontinuity; full thermodynamic sweeps and projected thermal density-matrix estimator remain open.
+First feasibility test: pre-register `doc/hypotheses/HC-05.yaml` with PI-owned thresholds and benchmark $C_v(T)/T$, $S(T)$, and $\langle W_p\rangle_T$ on $N=8, 12$ tori against thermal ED.
+Trigger: closure of Q1 Feature Freeze / Track B foundational consolidation (`#27`, `#29`, `#30`, `#12`).
+
 ## Non-IDEA items retained in their authoritative records
 
 - M2.1–M2.4, M3.0–M3.5 and future model phases are already **roadmap milestones**; do not duplicate them as new Issues or active tasks here.

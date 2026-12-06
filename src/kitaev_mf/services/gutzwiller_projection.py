@@ -490,7 +490,11 @@ def evaluate_exact_gutzwiller(
             nn_bond_correlator=nn_bond,
             physical_weight=phys_weight,
         )
-        if best_res is None or cand.e_proj_per_site < best_res.e_proj_per_site:
+        if best_res is None:
+            best_res = cand
+            continue
+        de = cand.e_proj_per_site - best_res.e_proj_per_site
+        if de < -1e-12 or (abs(de) <= 1e-12 and cond < best_res.ref_condition_number):
             best_res = cand
 
     if best_res is None:
