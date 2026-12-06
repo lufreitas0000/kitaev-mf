@@ -1,0 +1,113 @@
+\begin{tikzpicture}[
+  font=\small,
+  >=Stealth,
+  vnode/.style={circle, draw=#1, fill=#1!14, line width=1.1pt, minimum size=23pt, inner sep=1pt, font=\small\bfseries, text=#1},
+  pnode/.style={circle, draw=#1, fill=#1!12, line width=1.1pt, minimum size=25pt, inner sep=1pt, font=\small\bfseries, text=#1}
+]
+  \definecolor{navy}{HTML}{1A365D}
+  \definecolor{tealc}{HTML}{1B6B5A}
+  \definecolor{crim}{HTML}{9B1B30}
+  \definecolor{slatec}{HTML}{4A5568}
+  \definecolor{warmbg}{HTML}{F7F3EA}
+
+  % ==================== PANEL (a): Whitney K_3 vs K_{1,3} ====================
+  \node[anchor=west, font=\bfseries\normalsize, text=navy] at (0, 6.45)
+    {(a) Common-Basis Monomial Triples: Whitney's $\mathcal{L}(K_3) \cong K_3 \cong \mathcal{L}(K_{1,3})$};
+
+  % Left box: Root graph K_3 (eta = +1)
+  \draw[navy, line width=0.95pt, rounded corners=4pt, fill=navy!5] (0, 0.70) rectangle (4.75, 5.95);
+  \node[font=\small\bfseries, text=navy, align=center] at (2.375, 5.42)
+    {Root $\mathcal{G} = K_3$ ($\eta = +1$)\\$\det C = +1$, $\mathrm{SO}(3)$ 3-Maj.};
+  \node[vnode=navy] (gx1) at (1.20, 2.35) {$\gamma^x$};
+  \node[vnode=navy] (gy1) at (3.55, 2.35) {$\gamma^y$};
+  \node[vnode=navy] (gz1) at (2.375, 4.10) {$\gamma^z$};
+  \draw[navy, line width=1.4pt] (gx1) -- node[below=2pt, font=\small, text=navy] {$S^z$} (gy1);
+  \draw[navy, line width=1.4pt] (gy1) -- node[right=2pt, font=\small, text=navy] {$S^x$} (gz1);
+  \draw[navy, line width=1.4pt] (gz1) -- node[left=2pt, font=\small, text=navy] {$S^y$} (gx1);
+  \node[vnode=slatec, dashed] (g01) at (3.95, 4.30) {$\gamma^0$};
+  \node[font=\small, text=slatec, align=center] at (2.375, 1.25) {$\gamma^0$ decoupled;\\bonds share Majoranas};
+
+  % Center box: Frustration graph G = K_3 (generous width for 11pt!)
+  \draw[tealc, line width=1.05pt, rounded corners=4pt, fill=warmbg] (6.15, 1.45) rectangle (11.15, 5.40);
+  \node[font=\small\bfseries, text=tealc, align=center] at (8.65, 4.88)
+    {Frustration Graph $G = K_3$\\$\{S^a, S^b\} = 0$ ($a\neq b$)};
+  \node[pnode=tealc] (sx) at (7.50, 2.45) {$S^x$};
+  \node[pnode=tealc] (sy) at (9.80, 2.45) {$S^y$};
+  \node[pnode=tealc] (sz) at (8.65, 3.95) {$S^z$};
+  \draw[tealc, line width=1.35pt] (sx) -- (sy) -- (sz) -- (sx);
+  \node[font=\small, text=slatec] at (8.65, 1.80) {all $3$ pairs anticommute};
+
+  % Right box: Root graph K_{1,3} (eta = -1, Kitaev)
+  \draw[crim, line width=1.10pt, rounded corners=4pt, fill=crim!6] (12.55, 0.70) rectangle (17.55, 5.95);
+  \node[font=\small\bfseries, text=crim, align=center] at (15.05, 5.42)
+    {Root $\mathcal{G} = K_{1,3}$ ($\eta = -1$)\\$\det C = -1$, Kitaev Claw};
+  \node[vnode=crim, fill=crim!22] (g02) at (15.05, 3.15) {$\gamma^0$};
+  \node[vnode=crim] (gz2) at (15.05, 4.55) {$\gamma^z$};
+  \node[vnode=crim] (gx2) at (13.65, 2.15) {$\gamma^x$};
+  \node[vnode=crim] (gy2) at (16.45, 2.15) {$\gamma^y$};
+  \draw[crim, line width=1.5pt] (g02) -- node[right=2pt, font=\small, text=crim] {$S^z$} (gz2);
+  \draw[crim, line width=1.5pt] (g02) -- node[above left=0pt, font=\small, text=crim] {$S^x$} (gx2);
+  \draw[crim, line width=1.5pt] (g02) -- node[above right=0pt, font=\small, text=crim] {$S^y$} (gy2);
+  \node[font=\small, text=crim, align=center] at (15.05, 1.25) {disjoint leaves $\gamma^x,\gamma^y,\gamma^z$\\$\implies$ conserved $\hat{u}_{ij}^c = \mathrm{i}\gamma_i^c\gamma_j^c$};
+
+  % Line-graph arrows into center
+  \draw[->, navy, line width=1.25pt] (4.82, 3.40) -- (6.08, 3.40)
+    node[midway, above=3pt, font=\small\bfseries, text=navy] {$\mathcal{L}(K_3)$};
+  \draw[->, crim, line width=1.25pt] (12.48, 3.40) -- (11.22, 3.40)
+    node[midway, above=3pt, font=\small\bfseries, text=crim] {$\mathcal{L}(K_{1,3})$};
+
+  % ==================== PANEL (b): Non-Expansive Interval & Fock Scaling ====================
+  \node[anchor=west, font=\bfseries\normalsize, text=navy] at (0, -0.05)
+    {(b) Non-Expansive Slice $\eta \in [-1, +1]$ and Kitaev Matter-Link Fock Factor $(1-\eta)^2/4$};
+
+  % Coordinate frame: x(eta) = 8.78 + 5.25 * eta ; y(val) = -5.30 + 2.55 * val
+  % Shaded admissible band eta in [-1, +1]: x in [3.53, 14.03]
+  \fill[tealc!10] (3.53, -5.30) rectangle (14.03, -1.35);
+  \draw[tealc!60, dashed, line width=0.9pt] (3.53, -5.30) -- (3.53, -1.35);
+  \draw[tealc!60, dashed, line width=0.9pt] (14.03, -5.30) -- (14.03, -1.35);
+
+  % Axes
+  \draw[->, slatec, line width=1.0pt] (0.90, -5.30) -- (16.80, -5.30)
+    node[right, font=\small\bfseries, text=slatec] {$\eta$};
+  \draw[->, slatec, line width=1.0pt] (8.78, -5.30) -- (8.78, -0.92)
+    node[above=2pt, font=\small\bfseries, text=slatec] {Normalized scale};
+
+  % Y-axis ticks (0.25 at y=-4.6625, 1.00 at y=-2.75)
+  \draw[slatec, line width=0.8pt] (8.68, -2.75) -- (8.88, -2.75);
+  \node[font=\small, text=slatec, left=4pt] at (8.68, -2.75) {$1$};
+  \draw[slatec, line width=0.8pt] (8.68, -4.6625) -- (8.88, -4.6625);
+  \node[font=\small, text=slatec, left=4pt] at (8.68, -4.6625) {$0.25$};
+
+  % X-axis ticks
+  \node[font=\small\bfseries, text=crim, below=4pt] at (3.53, -5.30) {$-1$ ($K_{1,3}$)};
+  \node[font=\small\bfseries, text=tealc, below=4pt] at (8.78, -5.30) {$0$ ($\mathsf{L}^a$)};
+  \node[font=\small\bfseries, text=navy, below=4pt] at (14.03, -5.30) {$+1$ ($K_3$)};
+
+  % Operator norm curve: 2||O(L+eta R)||_op = max(1, |eta|)
+  \draw[navy, line width=1.6pt] (1.43, -1.73) -- (3.53, -2.75) -- (14.03, -2.75) -- (16.13, -1.73);
+
+  % Pure-Kitaev Fock scaling curve: (1-eta)^2 / 4
+  \draw[crim, line width=1.7pt, domain=-1.14:1.22, samples=80]
+    plot ({8.78 + 5.25*\x}, {-5.30 + 2.55*((1-\x)*(1-\x)/4.0)});
+
+  % Key landmark dots on Fock curve
+  \fill[crim] (3.53, -2.75) circle (3.5pt);
+  \fill[tealc] (8.78, -4.6625) circle (3.3pt);
+  \fill[navy] (14.03, -5.30) circle (3.3pt);
+
+  % Clean non-overlapping labels strictly inside their open regions (verified at 11pt!)
+  \node[font=\small\bfseries, text=tealc, align=center] at (6.15, -1.85)
+    {Non-expansive hull ($\operatorname{Pf} \ge 0$)};
+  \node[font=\small\bfseries, text=navy, align=center] at (11.42, -2.18)
+    {$2\|\hat{\mathcal{O}}(\mathsf{L}^a+\eta\mathsf{R}^a)\|_{\mathrm{op}} = \max(1,\lvert\eta\rvert)$};
+  \node[font=\small\bfseries, text=crim, align=left, anchor=north west] at (3.68, -4.22)
+    {Matter-link $\tfrac{1}{4}(1-\eta)^2$\\($100\%$ at $-1$: exact QSL)};
+  \draw[->, crim, line width=0.85pt] (5.05, -4.16) -- (5.38, -3.66);
+  \node[font=\small\bfseries, text=tealc, align=left, anchor=west] at (9.35, -3.90)
+    {$25\%$ at $\eta=0$\\(dimer / FM wins)};
+  \draw[->, tealc, line width=0.85pt] (9.42, -4.22) -- (8.94, -4.56);
+  \node[font=\small, text=slatec, align=center] at (1.95, -4.00)
+    {Expansive\\($\lvert\eta\rvert>1$)};
+  \node[font=\small, text=slatec, align=center] at (15.65, -4.00)
+    {Expansive\\($\lvert\eta\rvert>1$)};
+\end{tikzpicture}
