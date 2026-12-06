@@ -556,7 +556,13 @@ def evaluate_exact_gutzwiller(
             plaquette_flux=wp,
             nn_bond_correlator=nn_bond,
         )
-        if best_res is None or cand.e_proj_per_site < best_res.e_proj_per_site:
+        if best_res is None or (
+            cand.e_proj_per_site < best_res.e_proj_per_site - 1e-12
+            or (
+                abs(cand.e_proj_per_site - best_res.e_proj_per_site) <= 1e-12
+                and cand.ref_condition_number < best_res.ref_condition_number - 1e-12
+            )
+        ):
             best_res = cand
 
     if best_res is None:

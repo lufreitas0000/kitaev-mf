@@ -20,6 +20,7 @@ from kitaev_mf.services.gutzwiller_projection import (
     _exact_spin_observables,
     _run_vmc_from_thouless,
     bca_confidence_interval,
+    evaluate_exact_gutzwiller,
     exact_wavefunction_from_thouless,
     torus_bonds,
     torus_plaquettes,
@@ -407,3 +408,11 @@ def test_w5_02_gauge_probe_rejects_orthogonal_18site_product_states_and_single_w
     assert single.n_support_mismatches == 0
     assert np.isnan(single.max_amp_diff)
     assert np.isnan(single.max_eloc_diff)
+
+
+def test_evaluate_exact_gutzwiller_tiebreaks_degenerate_twists_by_condition_number() -> None:
+    """Symmetry-degenerate twists breaking by <=1e-12 must prefer the lower condition number across BLAS builds."""
+    _, st25 = _solve_reference_states()
+    res = evaluate_exact_gutzwiller(2, 2, 0.25, st25, twists=((-1, 1), (-1, -1)))
+    assert res.bc_twist == (-1, -1)
+    assert res.ref_condition_number < 10.0
