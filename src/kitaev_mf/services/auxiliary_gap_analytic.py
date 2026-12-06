@@ -182,6 +182,9 @@ class Issue30ErrorBudget:
     t15_scalar_proxy_111: float
     t15_over_mf_ratio: float
     x05_physical_slot: X05PhysicalCubicMassSlot
+    chi_source_mode: str
+    chi_source_sha256: str
+    chi_source_path: str | None
 
 
 def borwein_w3_one() -> float:
@@ -502,13 +505,21 @@ def verify_hellmann_feynman_and_susceptibility_fd(
 def build_issue30_error_budget(
     *,
     chi_dat_path: str | Path | None = None,
+    require_canonical_chi_hash: bool = True,
+    verify_chi_meta: bool = True,
     x05_slot: X05PhysicalCubicMassSlot | None = None,
 ) -> Issue30ErrorBudget:
     """Assemble the complete `#30` quantitative error budget across ED, auxiliary KKT & `X-05`."""
     cont = compute_auxiliary_kkt_continuum(K=-1.0)
     anchors: tuple[ExternalSusceptibilityAnchor, ...] = load_kitaev_numerics_chi_anchors(
-        chi_dat_path
+        chi_dat_path,
+        require_canonical_hash=require_canonical_chi_hash,
+        verify_meta=verify_chi_meta,
     )
+    prov_keys = {(a.source_mode, a.source_sha256, a.source_path) for a in anchors}
+    if len(prov_keys) != 1:
+        raise ValueError(f"Inconsistent susceptibility anchor provenance across rows: {prov_keys}")
+    chi_source_mode, chi_source_sha256, chi_source_path = next(iter(prov_keys))
     sector_notes = {
         8: "4-vison uniform pi-flux GS (Delta_flux=-0.4561 < 0); chi = 1 + 2/sqrt(3)",
         12: "4-fold GS (1 zero-flux + 3 four-vison, Delta_flux=0); adiab selects zero-flux",
@@ -564,6 +575,9 @@ def build_issue30_error_budget(
         t15_scalar_proxy_111=T15_SCALAR_CUBIC_COEFF_111,
         t15_over_mf_ratio=T15_SCALAR_CUBIC_COEFF_111 / cont.c_mf_canonical_111,
         x05_physical_slot=slot,
+        chi_source_mode=chi_source_mode,
+        chi_source_sha256=chi_source_sha256,
+        chi_source_path=chi_source_path,
     )
 
 

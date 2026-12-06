@@ -230,7 +230,8 @@ def test_spin_ed_susceptibility_oracles_match_kitaev_numerics_export() -> None:
         "/home/lu/Projects/research/qsl/kitaev-numerics/.worktrees/feat-f4-zero-field-chi/"
         "data/exports/zero_field_susceptibility_n8_n12_n18.dat"
     )
-    anchors = {a.n_sites: a for a in load_kitaev_numerics_chi_anchors(sibling_dat)}
+    chi_input = sibling_dat if sibling_dat.is_file() else None
+    anchors = {a.n_sites: a for a in load_kitaev_numerics_chi_anchors(chi_input)}
     assert set(anchors.keys()) == {8, 12, 18}
 
     # N=8 (2x2): exact dense ED matches 2.154700538379 = 1 + 2/sqrt(3)

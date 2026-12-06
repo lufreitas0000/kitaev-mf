@@ -11,10 +11,13 @@ Provides:
 
 from __future__ import annotations
 
+import hashlib
+import json
 from collections.abc import Sequence
 from dataclasses import dataclass
 from math import sqrt
 from pathlib import Path
+from typing import Literal
 
 import numpy as np
 from numpy.typing import NDArray
@@ -71,6 +74,10 @@ class ExternalSusceptibilityAnchor:
     w111_max_eig: float
     method: str
     source_sha256: str = KITAEV_NUMERICS_CHI_EXPORT_SHA256
+    source_mode: Literal["packaged_snapshot", "canonical_export", "custom_file"] = (
+        "packaged_snapshot"
+    )
+    source_path: str | None = None
 
 
 KITAEV_NUMERICS_CHI_ANCHORS: tuple[ExternalSusceptibilityAnchor, ...] = (
@@ -331,13 +338,57 @@ def compute_exact_spin_ed_susceptibility_oracle(
 
 def load_kitaev_numerics_chi_anchors(
     dat_path: str | Path | None = None,
+    *,
+    require_canonical_hash: bool = True,
+    verify_meta: bool = True,
 ) -> tuple[ExternalSusceptibilityAnchor, ...]:
-    """Load `kitaev-numerics#31` static susceptibility anchors from `.dat` or pinned constants."""
-    if dat_path is None or not Path(dat_path).is_file():
+    """Load `kitaev-numerics#31` static susceptibility anchors from `.dat` or packaged snapshot.
+
+    When ``dat_path is None``, returns the packaged ``KITAEV_NUMERICS_CHI_ANCHORS`` snapshot
+    with ``source_mode="packaged_snapshot"``. When ``dat_path`` is explicitly provided:
+    - missing files raise ``FileNotFoundError`` (never silently falling back to packaged values);
+    - the actual file SHA-256 is computed and verified against a sibling ``.meta.json`` when
+      ``verify_meta=True`` and the sidecar exists;
+    - ``require_canonical_hash=True`` (default) rejects any digest other than
+      ``KITAEV_NUMERICS_CHI_EXPORT_SHA256`` with ``ValueError``;
+    - when ``require_canonical_hash=False`` is passed intentionally for custom data, returned rows
+      carry the file's actual ``source_sha256``, ``source_mode="custom_file"`` (or
+      ``"canonical_export"`` if it matches), and ``source_path=str(path)``.
+    """
+    if dat_path is None:
         return KITAEV_NUMERICS_CHI_ANCHORS
+    path = Path(dat_path)
+    if not path.is_file():
+        raise FileNotFoundError(f"Requested susceptibility anchor file not found: {path}")
+
+    raw_bytes = path.read_bytes()
+    actual_sha256 = hashlib.sha256(raw_bytes).hexdigest()
+
+    if verify_meta:
+        meta_path = path.with_suffix(".meta.json")
+        if meta_path.is_file():
+            meta = json.loads(meta_path.read_text(encoding="utf-8"))
+            if not isinstance(meta, dict) or not isinstance(meta.get("sha256"), str):
+                raise ValueError(f"Invalid susceptibility metadata sidecar: {meta_path}")
+            if meta["sha256"] != actual_sha256:
+                raise ValueError(
+                    f"Metadata SHA-256 mismatch for {path}: "
+                    f"meta={meta['sha256']} actual={actual_sha256}"
+                )
+
+    is_canonical = actual_sha256 == KITAEV_NUMERICS_CHI_EXPORT_SHA256
+    if require_canonical_hash and not is_canonical:
+        raise ValueError(
+            f"Susceptibility anchor SHA-256 mismatch for {path}: "
+            f"actual={actual_sha256} expected={KITAEV_NUMERICS_CHI_EXPORT_SHA256}"
+        )
+
+    source_mode: Literal["canonical_export", "custom_file"] = (
+        "canonical_export" if is_canonical else "custom_file"
+    )
     rows: list[ExternalSusceptibilityAnchor] = []
     header: list[str] | None = None
-    for raw_line in Path(dat_path).read_text(encoding="utf-8").splitlines():
+    for raw_line in raw_bytes.decode("utf-8").splitlines():
         line = raw_line.strip()
         if not line or line.startswith("#"):
             continue
@@ -362,6 +413,11 @@ def load_kitaev_numerics_chi_anchors(
                 float(rec["w111_min_eig"]),
                 float(rec["w111_max_eig"]),
                 rec["method"],
+                source_sha256=actual_sha256,
+                source_mode=source_mode,
+                source_path=str(path),
             )
         )
+    if not rows:
+        raise ValueError(f"Susceptibility anchor file contains no data rows: {path}")
     return tuple(rows)
