@@ -15,6 +15,7 @@ Verifies:
 from __future__ import annotations
 
 from math import sqrt
+from typing import Literal
 
 import numpy as np
 import pytest
@@ -403,3 +404,86 @@ def test_rpa_bz_scan_detects_gamma_m_and_k_instabilities() -> None:
     )
     assert scan_gam.instability_class == "6site_K_120deg"
     assert scan_gam.spin_instability_class == "6site_K_120deg"
+
+
+def _independent_bond_signs(state: MeanFieldState, cell: object) -> dict[int, list[float]]:
+    """Compute direct per-bond spin-sign inner products ``m_i . m_j / (|m_i| |m_j|)``."""
+    from kitaev_mf.domain.lattice import UnitCell
+
+    assert isinstance(cell, UnitCell)
+    sigma_mag, _ = compute_sublattice_magnetizations(state, cell)
+    dots: dict[int, list[float]] = {1: [], 2: [], 3: []}
+    for bond in cell.bonds:
+        si, sj = bond.sublattice_i, bond.sublattice_j
+        denom = float(np.linalg.norm(sigma_mag[si]) * np.linalg.norm(sigma_mag[sj]))
+        dots[bond.bond_type].append(float(np.dot(sigma_mag[si], sigma_mag[sj]) / denom))
+    return dots
+
+
+def test_issue45_rectangular_klein_domain_and_all_axes_2x2_supercell() -> None:
+    """Verify #45 fix: rectangular_4site rejects off-domain axes/states, 2x2 handles all 12."""
+    cell4 = make_honeycomb_4site_rectangular()
+    cell8 = make_honeycomb_supercell(2, 2)
+
+    # 1. Unsupported x/y Stripy & Zigzag on rectangular_4site must fail closed (never emit Neel/FM)
+    bad_orders: tuple[Literal["stripy", "zigzag"], ...] = ("stripy", "zigzag")
+    bad_axes: tuple[Literal["x", "y"], ...] = ("x", "y")
+    for bad_order in bad_orders:
+        for bad_axis in bad_axes:
+            with pytest.raises(ValueError, match="rectangular_4site"):
+                make_magnetic_order_seed(cell4, bad_order, axis=bad_axis)
+
+    # 2. x/y FM & Neel on rectangular_4site generate genuine FM (+,+,+) / Neel (-,-,-) bond signs,
+    #    and rectangular Klein duality rejects O_Z-mixing states (including x/y lambdas).
+    for axis in bad_axes:
+        st_fm = make_magnetic_order_seed(cell4, "fm", axis=axis)
+        fm_dots = _independent_bond_signs(st_fm, cell4)
+        assert all(np.allclose(fm_dots[bt], 1.0, atol=1e-12) for bt in (1, 2, 3))
+
+        st_neel = make_magnetic_order_seed(cell4, "neel", axis=axis)
+        neel_dots = _independent_bond_signs(st_neel, cell4)
+        assert all(np.allclose(neel_dots[bt], -1.0, atol=1e-12) for bt in (1, 2, 3))
+
+        with pytest.raises(ValueError, match="O_Z-block-diagonal"):
+            apply_klein_duality_state(st_fm, cell4)
+        with pytest.raises(ValueError, match="O_Z-block-diagonal"):
+            verify_klein_duality_invariance(cell4, -1.0, -0.25, st_fm, k_grid_shape=(4, 4))
+
+    st_lam_mix = MeanFieldState(
+        U=np.zeros((len(cell4.bonds), 4, 4), dtype=np.float64),
+        V=np.zeros((cell4.num_sublattices, 4, 4), dtype=np.float64),
+        lambdas=np.array([[0.2, 0.0, 0.0]] * 4, dtype=np.float64),
+    )
+    with pytest.raises(ValueError, match="O_Z-block-diagonal"):
+        apply_klein_duality_state(st_lam_mix, cell4)
+
+    # 3. All 12 (order, axis) combinations on supercell(2, 2) match exact bond patterns & Klein duality
+    axis_to_bt = {"x": 1, "y": 2, "z": 3}
+    all_axes: tuple[Literal["x", "y", "z"], ...] = ("x", "y", "z")
+    all_orders: tuple[Literal["fm", "neel", "stripy", "zigzag"], ...] = (
+        "fm",
+        "neel",
+        "stripy",
+        "zigzag",
+    )
+    for ax in all_axes:
+        bt_ax = axis_to_bt[ax]
+        for order in all_orders:
+            st = make_magnetic_order_seed(cell8, order, axis=ax)
+            dots = _independent_bond_signs(st, cell8)
+            for bt in (1, 2, 3):
+                if order == "fm":
+                    exp = 1.0
+                elif order == "neel":
+                    exp = -1.0
+                elif order == "stripy":
+                    exp = 1.0 if bt == bt_ax else -1.0
+                else:
+                    exp = -1.0 if bt == bt_ax else 1.0
+                assert np.allclose(dots[bt], exp, atol=1e-12)
+
+            ver = verify_klein_duality_invariance(cell8, -1.0, -0.25, st, k_grid_shape=(4, 4))
+            assert ver.order_orig == order
+            assert ver.energy_diff < 1e-12
+            assert ver.max_spectral_diff < 1e-12
+            assert ver.fixed_point_equivariance_err < 1e-12
