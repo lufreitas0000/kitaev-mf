@@ -529,17 +529,21 @@ def classify_multicell_order(
         return collinear, aniso, None
 
     # Check 120-degree coplanar order: require 3-sublattice multiple (>=6 sites, zero net spin,
-    # and >=50% off-diagonal spin cosines near +-1/2 so a single tilted spin cannot trigger 120deg).
+    # coplanar rank <= 2, and >=50% off-diagonal spin cosines near +-1/2 so neither a single
+    # tilted spin nor a 3D non-coplanar tetrahedron/antipodal arrangement triggers 120deg).
     unit_spins = sigma_mag / np.maximum(mag_norms[:, None], 1e-12)
     dots = unit_spins @ unit_spins.T
     off_diag = dots[~np.eye(cell.num_sublattices, dtype=bool)]
     net_pol = float(np.linalg.norm(np.mean(unit_spins, axis=0)))
+    svals = np.linalg.svd(unit_spins, compute_uv=False)
+    is_coplanar = bool(svals.size < 3 or float(svals[2]) < 0.15 * max(float(svals[0]), 1e-12))
     frac_120 = float(np.mean(np.abs(np.abs(off_diag) - 0.5) < 0.15)) if off_diag.size > 0 else 0.0
     if (
         cell.num_sublattices >= 6
         and cell.num_sublattices % 3 == 0
         and float(np.min(mag_norms)) > mag_tol
         and net_pol < 0.25
+        and is_coplanar
         and frac_120 >= 0.50
     ):
         return "120deg", aniso, None
@@ -627,9 +631,11 @@ def solve_multicell_competition(
         for name, st in seed_map.items()
     ]
     admissible = [r for r in records if r.is_kkt_admissible]
-    raw_winner = min(admissible, key=lambda r: r.energy_per_site) if admissible else None
-
     phys_pool = [r for r in admissible if not r.is_dimer_zero_weight]
+    # Fail closed when zero physical admissible branches exist (even if raw admissible ghosts exist).
+    raw_winner = (
+        min(admissible, key=lambda r: r.energy_per_site) if (admissible and phys_pool) else None
+    )
     phys_winner = min(phys_pool, key=lambda r: r.energy_per_site) if phys_pool else None
 
     status: Literal["ok", "no_kkt_admissible", "only_zero_weight_ghosts"]

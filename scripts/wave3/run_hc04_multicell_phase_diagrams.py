@@ -567,11 +567,13 @@ def _run_cut_b2_rucl3_ray(repo_root: Path) -> None:
         "n6_e_pav_best",
         "n8_e_ed",
         "n8_e_pav_qsl",
+        "n8_e_pav_bloch_qsl",
         "n8_e_pav_zz",
         "n8_e_vap",
         "n8_proj_rev",
         "n12_e_ed",
         "n12_e_pav_qsl",
+        "n12_e_pav_bloch_qsl",
         "n12_e_pav_zz",
         "n12_e_vap",
         "n12_proj_rev",
@@ -605,10 +607,12 @@ def _run_cut_b2_rucl3_ray(repo_root: Path) -> None:
 
         a6 = audit_cluster_projection_competition(cl6, p, run_vap=False)
         a8 = audit_cluster_projection_competition(cl8, p, run_vap=True, vap_maxiter=25)
+        # Strictly finite_cluster_kkt branches for n8/n12_e_pav_qsl; bloch_ref_e_pav exported separately.
         qsl8 = [
             b.e_proj_per_site
             for b in a8.branches
-            if b.is_kkt_admissible
+            if b.parent_origin == "finite_cluster_kkt"
+            and b.is_kkt_admissible
             and b.is_physical
             and b.order_label == "qsl"
             and b.e_proj_per_site is not None
@@ -616,13 +620,14 @@ def _run_cut_b2_rucl3_ray(repo_root: Path) -> None:
         zz8 = [
             b.e_proj_per_site
             for b in a8.branches
-            if b.is_kkt_admissible
+            if b.parent_origin == "finite_cluster_kkt"
+            and b.is_kkt_admissible
             and b.is_physical
             and b.order_label == "zigzag"
             and b.e_proj_per_site is not None
         ]
 
-        n12_ed = n12_q = n12_z = n12_v = None
+        n12_ed = n12_q = n12_qb = n12_z = n12_v = None
         n12_rev = -1
         if gam in anchor_n12:
             a12 = audit_cluster_projection_competition(
@@ -637,7 +642,8 @@ def _run_cut_b2_rucl3_ray(repo_root: Path) -> None:
             q12 = [
                 b.e_proj_per_site
                 for b in a12.branches
-                if b.is_kkt_admissible
+                if b.parent_origin == "finite_cluster_kkt"
+                and b.is_kkt_admissible
                 and b.is_physical
                 and b.order_label == "qsl"
                 and b.e_proj_per_site is not None
@@ -645,12 +651,14 @@ def _run_cut_b2_rucl3_ray(repo_root: Path) -> None:
             z12 = [
                 b.e_proj_per_site
                 for b in a12.branches
-                if b.is_kkt_admissible
+                if b.parent_origin == "finite_cluster_kkt"
+                and b.is_kkt_admissible
                 and b.is_physical
                 and b.order_label == "zigzag"
                 and b.e_proj_per_site is not None
             ]
             n12_q = min(q12) if q12 else None
+            n12_qb = a12.bloch_ref_e_pav
             n12_z = min(z12) if z12 else None
             n12_v = a12.e_vap_per_site
             n12_rev = int(a12.projection_reversal)
@@ -664,9 +672,9 @@ def _run_cut_b2_rucl3_ray(repo_root: Path) -> None:
             f"{fmt_opt(e2_q)} {fmt_opt(e4_w)} {o4_w:18s} "
             f"{fmt_opt(e4_zz)} {fmt_opt(e6_w)} {o6_w:18s} "
             f"{fmt_opt(e6_gh)} {fmt_opt(e18)} {a6.ed.e_ed_per_site:12.6f} {fmt_opt(a6.e_pav_best_per_site)} "
-            f"{a8.ed.e_ed_per_site:12.6f} {fmt_opt(min(qsl8) if qsl8 else None)} {fmt_opt(min(zz8) if zz8 else None)} "
+            f"{a8.ed.e_ed_per_site:12.6f} {fmt_opt(min(qsl8) if qsl8 else None)} {fmt_opt(a8.bloch_ref_e_pav)} {fmt_opt(min(zz8) if zz8 else None)} "
             f"{fmt_opt(a8.e_vap_per_site)} {int(a8.projection_reversal):1d} "
-            f"{fmt_opt(n12_ed)} {fmt_opt(n12_q)} {fmt_opt(n12_z)} {fmt_opt(n12_v)} {n12_rev:2d}"
+            f"{fmt_opt(n12_ed)} {fmt_opt(n12_q)} {fmt_opt(n12_qb)} {fmt_opt(n12_z)} {fmt_opt(n12_v)} {n12_rev:2d}"
         )
 
     dat_path = repo_root / OUT_SUBDIR / "hc04_cut_b2_rucl3_ray_multicell.dat"

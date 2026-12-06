@@ -283,15 +283,33 @@ def test_positive_weight_projection_sandwich_and_reversals() -> None:
     assert aud_b1.e_pav_best_per_site < e2_proj_b1 - 1e-3
     assert aud_b1.ed.e_ed_per_site <= aud_b1.e_vap_per_site <= aud_b1.e_pav_best_per_site + 1e-10
 
-    # 3. Slice B2 leakage-asymmetry projection reversal (K=-1, Gamma=0.55, Gamma'=-0.10) on N=8
+    # 3. Slice B2 leakage-asymmetry projection reversal (K=-1, Gamma=0.55 and 0.65, Gamma'=-0.10) on N=8:
+    # at Gamma=0.55 finite KKT relaxes to physical dimer while separate Bloch QSL bound beats Zigzag;
+    # at Gamma=0.65 finite KKT converges directly to projected QSL reversal (rev=True).
     p_b2 = ModelParameters(K=-1.0, Gamma=0.55, Gamma_prime=-0.10)
     aud_b2 = audit_cluster_projection_competition(
         cl8, p_b2, seed_branches=("qsl_fm", "zigzag_ac"), run_vap=True, vap_maxiter=20
     )
     assert aud_b2.sandwich_valid is True
     assert aud_b2.e_pav_best_per_site is not None
-    assert aud_b2.projected_winner_order == "qsl"
-    assert aud_b2.ed.e_ed_per_site <= aud_b2.e_pav_best_per_site < -1.40
+    assert aud_b2.projected_winner_origin == "finite_cluster_kkt"
+    assert aud_b2.projected_winner_order == "dimer_vbs_physical"
+    assert aud_b2.bloch_ref_e_pav is not None
+    assert aud_b2.ed.e_ed_per_site <= aud_b2.bloch_ref_e_pav < -1.40
+
+    p_b2_65 = ModelParameters(K=-1.0, Gamma=0.65, Gamma_prime=-0.10)
+    aud_b2_65 = audit_cluster_projection_competition(
+        cl8,
+        p_b2_65,
+        seed_branches=("qsl_fm", "qsl_afm", "zigzag_ac"),
+        run_vap=False,
+    )
+    assert aud_b2_65.sandwich_valid is True
+    assert aud_b2_65.projection_reversal is True
+    assert aud_b2_65.projected_winner_origin == "finite_cluster_kkt"
+    assert aud_b2_65.projected_winner_order == "qsl"
+    assert aud_b2_65.e_pav_best_per_site is not None
+    assert aud_b2_65.ed.e_ed_per_site <= aud_b2_65.e_pav_best_per_site < -1.40
 
     # 4. Slice B3 positive-weight reversal at K=-1, h_[111] = 0.38 on N=8
     comp = 0.38 / math.sqrt(3.0)
@@ -407,10 +425,11 @@ def test_w5_fail_closed_winners_finite_kkt_p0_kekule_and_120deg_guard() -> None:
         cell4, p_fm, cfg4, seeds={"qsl_afm": suite4["qsl_afm"]}
     )
     assert res_ghost_only.status == "only_zero_weight_ghosts"
-    assert res_ghost_only.unprojected_winner is not None
-    assert res_ghost_only.unprojected_winner.order_label == "dimer_ghost_w0"
+    assert res_ghost_only.unprojected_winner is None
     assert res_ghost_only.physical_unprojected_winner is None
     assert res_ghost_only.had_zero_weight_dimer_artifact is True
+    assert len(res_ghost_only.branches) == 1
+    assert res_ghost_only.branches[0].order_label == "dimer_ghost_w0"
 
     cfg_unconv = SolverConfig(
         k_grid_shape=(6, 6),
@@ -446,7 +465,28 @@ def test_w5_fail_closed_winners_finite_kkt_p0_kekule_and_120deg_guard() -> None:
         assert bloch_fm[0].max_gauge_residual > 0.05
         assert bloch_fm[0].is_kkt_admissible is False
         assert aud_b.bloch_ref_e_pav is not None
-        assert all(b.max_gauge_residual <= 1e-10 for b in aud_b.branches if b.is_kkt_admissible)
+        assert all(
+            b.parent_origin == "finite_cluster_kkt" and b.max_gauge_residual <= 1e-10
+            for b in aud_b.branches
+            if b.is_kkt_admissible
+        )
+
+    # Even when a projected 2-site Bloch covariance happens to be gauge-feasible at h=0,
+    # it lacks finite-torus KKT stationarity and must stay separate from finite-cluster winners.
+    aud_z = audit_cluster_projection_competition(
+        cl8,
+        ModelParameters(K=-1.0, Gamma=0.30, Gamma_prime=-0.10),
+        seed_branches=("qsl_fm", "fm_kkt", "zigzag_ac"),
+        run_vap=False,
+    )
+    bloch_z = [b for b in aud_z.branches if b.seed_name == "bloch_2site_qsl_fm"]
+    assert len(bloch_z) == 1
+    assert bloch_z[0].max_gauge_residual <= 1e-10
+    assert bloch_z[0].is_kkt_admissible is False
+    assert aud_z.projected_winner_origin == "finite_cluster_kkt"
+    assert aud_z.projected_winner == "qsl_fm"
+    assert aud_z.projection_reversal is False
+    assert aud_z.bloch_ref_e_pav is not None
 
     # 3. Finite-cluster Kekule-O uses actual p0 hexagon perimeter: 2 each of x, y, z bonds (W5 Finding 3)
     assert cl6.plaquette0_bond_indices is not None
@@ -457,7 +497,7 @@ def test_w5_fail_closed_winners_finite_kkt_p0_kekule_and_120deg_guard() -> None:
     om_kek, _ = _make_cluster_seed(cl6, ModelParameters(K=-1.0, Gamma=-0.5), "kekule_o", (1, 1))
     assert classify_cluster_covariance_order(cl6, om_kek) == "kekule_bond"
 
-    # 4. Tightened 120deg classifier rejects 5+1 outlier state while keeping genuine 120deg (W5 Finding 5)
+    # 4. Tightened 120deg classifier rejects 5+1 outlier and 3D rank-3 antipodal pairs (W5 F5)
     v_51 = np.zeros((6, 4, 4), dtype=np.float64)
     for s in range(5):
         v_51[s] = M_MATRICES[1]
@@ -472,6 +512,24 @@ def test_w5_fail_closed_winners_finite_kkt_p0_kekule_and_120deg_guard() -> None:
     for s in range(6):
         om_51[4 * s : 4 * s + 4, 4 * s : 4 * s + 4] = v_51[s]
     assert classify_cluster_covariance_order(cl6, om_51) == "noncollinear"
+
+    vecs_3d = (
+        (1.0, 0.0, 0.0),
+        (0.5, math.sqrt(3.0) / 2.0, 0.0),
+        (0.5, 1.0 / (2.0 * math.sqrt(3.0)), math.sqrt(2.0 / 3.0)),
+    )
+    v_3d = np.zeros((6, 4, 4), dtype=np.float64)
+    om_3d = np.zeros((24, 24), dtype=np.float64)
+    for idx, (vx, vy, vz) in enumerate([*vecs_3d, *[(-x, -y, -z) for x, y, z in vecs_3d]]):
+        v_3d[idx] = vx * M_MATRICES[1] + vy * M_MATRICES[2] + vz * M_MATRICES[3]
+        om_3d[4 * idx : 4 * idx + 4, 4 * idx : 4 * idx + 4] = v_3d[idx]
+    st_3d = MeanFieldState(
+        U=np.zeros((9, 4, 4), dtype=np.float64),
+        V=v_3d,
+        lambdas=np.zeros((6, 3), dtype=np.float64),
+    )
+    assert classify_multicell_order(st_3d, cell6)[0] == "noncollinear"
+    assert classify_cluster_covariance_order(cl6, om_3d) == "noncollinear"
 
     suite6 = make_multicell_seed_suite(cell6, ModelParameters(K=-1.0))
     assert classify_multicell_order(suite6["120deg_fm"], cell6)[0] == "120deg"

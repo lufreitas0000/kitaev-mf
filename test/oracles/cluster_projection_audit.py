@@ -644,9 +644,10 @@ def audit_cluster_projection_competition(
                 best_bc_for_vap = best_rec.bc_twist
 
     # Optionally project converged thermodynamic 2-site Bloch QSL parents onto cluster.
-    # Record actual finite-cluster gauge residual separately from the Bloch-parent residual; only
-    # admit to KKT pools if the finite-torus covariance itself satisfies <= kkt_tol, while keeping
-    # positive-weight Bloch projections available as variational spin-Hilbert upper bounds.
+    # Keep Bloch projected states strictly separate from finite_cluster_kkt winners and rankings
+    # (even when gauge-feasible, a thermodynamic Bloch covariance is not solved to finite-torus KKT
+    # stationarity and carries a Bloch-cell unprojected energy), while recording their variational
+    # spin-Hilbert upper bounds separately in bloch_ref_* and branch diagnostics.
     bloch_ref_e_pav: float | None = None
     bloch_ref_weight: float | None = None
     bloch_ref_finite_g: float | None = None
@@ -675,7 +676,6 @@ def audit_cluster_projection_competition(
             leak2 = compute_local_gauge_leakage(om_b2)
             g_fin_b2 = float(np.max(np.abs(compute_gauge_residuals(extract_onsite_blocks(om_b2)))))
             ord2 = classify_cluster_covariance_order(cluster, om_b2)
-            is_fin_kkt = bool(g_fin_b2 <= kkt_tol)
             is_phys_b2 = bool(w_p2 > weight_tol and e_p2 is not None)
             rec2 = ClusterProjectionBranch(
                 seed_name=tag,
@@ -688,7 +688,7 @@ def audit_cluster_projection_competition(
                 physical_weight=float(w_p2),
                 e_proj_per_site=e_p2,
                 is_physical=is_phys_b2,
-                is_kkt_admissible=is_fin_kkt,
+                is_kkt_admissible=False,
                 unproj_below_ed=bool(e_u2 < ed_res.e_ed_per_site - 1e-8),
                 status="physical" if is_phys_b2 else "zero_physical_weight",
                 parent_origin="bloch_2site_projected_bound",
@@ -703,17 +703,10 @@ def audit_cluster_projection_competition(
                 bloch_ref_e_pav = e_p2
                 bloch_ref_weight = float(w_p2)
                 bloch_ref_finite_g = g_fin_b2
-            if (
-                is_fin_kkt
-                and is_phys_b2
-                and e_p2 is not None
-                and (best_pav is None or e_p2 < best_pav)
-            ):
-                best_pav = e_p2
-                best_a_mat = a_b2.copy()
-                best_bc_for_vap = bc2
 
-    kkt_pool = [b for b in branches if b.is_kkt_admissible]
+    kkt_pool = [
+        b for b in branches if b.parent_origin == "finite_cluster_kkt" and b.is_kkt_admissible
+    ]
     best_unproj_rec = min(kkt_pool, key=lambda b: b.e_unproj_per_site) if kkt_pool else None
     phys_pool = [b for b in kkt_pool if b.is_physical and b.e_proj_per_site is not None]
     best_proj_rec = (
