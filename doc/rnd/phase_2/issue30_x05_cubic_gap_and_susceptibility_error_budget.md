@@ -1,11 +1,13 @@
 # Track F4-04 (`kitaev-mf#30` / `IDEA-001`): Closed-Form Auxiliary BZ Integral & Quantitative Weak-Field Error Budget
 
-**Status:** Analytical `IDEA-001` closure for auxiliary KKT `scMFT` + quantitative `#30` / `MF-R01` / `MF-R02` error budget against exact finite-torus spin-ED (`kitaev-numerics#31`). Physical weak-field cubic mass $C_{\mathrm{phys}}$ remains explicitly slotted and blocked under cross-repository contract **`X-05`** (`lufreitas0000/kitaev-walk-geometry#16`).  
-**Branch / Lineage:** `feat/f4-issue12-exact-pt-and-issue30-bz-integral` (branched cleanly off `feat/f3-projection-gate-and-phase-skeleton` @ `59f36f9`).  
+**Status:** Analytical `IDEA-001` closure for auxiliary KKT `scMFT` + quantitative `#30` / `MF-R01` / `MF-R02` error budget against ingested external spin-ED anchors (`data/external/kitaev_numerics/zero_field_susceptibility_n8_n12_n18.dat` from `kitaev-numerics#31`). Physical weak-field cubic mass $C_{\mathrm{phys}}$ remains explicitly slotted and blocked under cross-repository contract **`X-05`** (`lufreitas0000/kitaev-walk-geometry#16`).
+
+**Branch / Lineage:** `feat/f4-issue12-exact-pt-and-issue30-bz-integral` (incorporates `main` @ `00b69ed` and targets `main`).
+
 **Companion Code & Tests:**
-- [auxiliary_gap_analytic.py](../../../src/kitaev_mf/services/auxiliary_gap_analytic.py) & [test_issue30_auxiliary_gap_analytic.py](../../../test/unit/test_issue30_auxiliary_gap_analytic.py) (`F4-04`, `#30` & `IDEA-001`)
-- [exact_pt_contracts.py](../../../src/kitaev_mf/services/exact_pt_contracts.py), [exact_pt_spin_oracles.py](../../../src/kitaev_mf/services/exact_pt_spin_oracles.py) & [test_issue12_exact_pt_contracts.py](../../../test/unit/test_issue12_exact_pt_contracts.py) (`F4-02`, `#12` & `W001-FND-02..05`)
-- External read-only anchor: `kitaev-numerics` `zero_field_susceptibility_n8_n12_n18.dat` (`git_sha = 7df0f77177a1c224f1973cd095b15357af616fc0`, `sha256 = ddfa082714e5409f40eb21cc3144a8cb5fc07dfc5f4f3ab7bf9be60cd6f92c9c`)
+- [auxiliary_gap_analytic.py](../../../src/kitaev_mf/services/auxiliary_gap_analytic.py), [external_chi_anchors.py](../../../src/kitaev_mf/services/external_chi_anchors.py) & [test_issue30_auxiliary_gap_analytic.py](../../../test/unit/test_issue30_auxiliary_gap_analytic.py) (`F4-04`, `#30` & `IDEA-001`)
+- Non-production local comparison oracles (`ADR-003`): [exact_pt_contracts.py](../../../test/oracles/exact_pt_contracts.py), [exact_pt_spin_oracles.py](../../../test/oracles/exact_pt_spin_oracles.py) & [test_issue12_exact_pt_contracts.py](../../../test/unit/test_issue12_exact_pt_contracts.py) (`F4-02`, `#12` & `W001-FND-02..05`)
+- Ingested external anchor: `data/external/kitaev_numerics/zero_field_susceptibility_n8_n12_n18.dat` (`git_sha = 7df0f77177a1c224f1973cd095b15357af616fc0`, `sha256 = ddfa082714e5409f40eb21cc3144a8cb5fc07dfc5f4f3ab7bf9be60cd6f92c9c`)
 
 ---
 
@@ -20,8 +22,8 @@ Three clear physical conclusions govern how auxiliary 4-Majorana KKT mean-field 
    - Exact continuum canonical cubic gap coefficient: **$c_{\mathrm{MF}}^{\mathrm{cont}} = 10.641799801488\dots\,|K|^{-2}$** (explaining why `HC-01`'s finite-$h=0.01$ extrapolation landed at `10.641666`, a `-1.34e-4` finite-field/Dirac-mesh residual, and matching non-Dirac `cubic_gap_perturbation.py` extrapolations to `4.20e-11`);
    - Exact KKT multiplier ratio: **$\|\boldsymbol{\lambda}^*\|_2 / h = 2.237565801497\dots$** (refuting the legacy Phase-1 empirical guess $\sqrt{5} = 2.2360679775$, which sits $-0.0670\%$ below the true elliptic constant);
    - Exact zero-field auxiliary Pauli susceptibility (per site, isotropic): **$\chi_{\mathrm{MF}}^{\mathrm{Pauli}} = 0.753620313431\dots\,|K|^{-1}$** ($\chi_{\mathrm{MF}}^{S=1/2} = 0.188405078358\dots\,|K|^{-1}$).
-2. **Real Quantitative Physical Discrepancy Exposed by `kitaev-numerics#31` ED (`MF-R01`/`MF-R02`):**
-   On the first periodic torus whose ground manifold sits strictly in the zero-flux sector ($3 \times 3$, $N = 18$, $g_0 = 3$, $\Delta_{\mathrm{flux}} = +0.216864 > 0$), exact spin-ED gives $\chi_{\mathrm{ED}}^{[111]} = 3.343038701081$ per site in Pauli units ($\chi^{S=1/2} = 0.835759675270$)—**$4.436\times$ larger** than auxiliary KKT `scMFT` ($\chi_{\mathrm{MF}} = 0.753620313431$). Physically, auxiliary `scMFT` replaces the soft physical two-vison threshold ($\Delta_{\mathrm{flux}} \approx 0.264\,|K|$ in bulk, $+0.217\,|K|$ on $3\times 3$) with a rigid, localized flat $b$-dimer gap ($E_g = 2|K|v \approx 1.04973\,|K|$, canonical two-level separation $2 E_g \approx 2.09946\,|K|$). Furthermore, the KKT counter-field $H_\lambda = \sum_i \boldsymbol{\lambda}_i \cdot \mathbf{G}_i$ that drives $c_{\mathrm{MF}}^{\mathrm{cont}}$ inside the enlarged Fock space satisfies **$P_{\mathrm{phys}} H_\lambda P_{\mathrm{phys}} \equiv 0$** identically on the physical subspace $D_i = +1$.
+2. **Discrepancy Relative to Finite-Torus `kitaev-numerics#31` Spin-ED (`MF-R01`/`MF-R02`):**
+   Comparing the exact **thermodynamic continuum** auxiliary KKT `scMFT` susceptibility ($\chi_{\mathrm{MF}}^{\mathrm{Pauli, cont}} = 0.753620313431\,|K|^{-1}$, $\chi_{\mathrm{MF}}^{S=1/2} = 0.188405078358\,|K|^{-1}$) against finite periodic tori in `kitaev-numerics#31` shows ratios $2.8591\times$ ($N=8$, $2\times 2$), $3.8292\times$ / $4.5880\times$ ($N=12$, $2\times 3$), and **$4.4360\times$** on $3 \times 3$ ($N = 18$, $\chi_{\mathrm{ED}}^{[111]} = 3.343038701081$ Pauli / $0.835759675270$ $S=\tfrac{1}{2}$, the smallest periodic torus whose ground manifold sits strictly in the zero-flux sector). Physically, auxiliary `scMFT` replaces the soft physical two-vison excitation gap ($\Delta_{\mathrm{flux}} = +0.2169\,|K|$ on $3\times 3$) with a rigid flat $b$-dimer gap ($E_g = 2|K|v \approx 1.04973\,|K|$, $2 E_g \approx 2.09946\,|K|$), while the KKT counter-field satisfies $P_{\mathrm{phys}} H_\lambda P_{\mathrm{phys}} \equiv 0$; isolating the exact spin finite-size residual beyond $3\times 3$ requires matched-geometry comparisons or controlled spin-ED extrapolations outside `kitaev-mf`.
 3. **Physical $C_{\mathrm{phys}}$ Remains Properly Blocked Under `X-05`:**
    Neither the auxiliary KKT prefactor ($10.6418\,h^3$) nor legacy `t15`'s uncontrolled static scalar-denominator proxy ($4 / 0.2641^2 = 57.3486\,h^3$, $5.389\times$ above `scMFT`) represents the true physical third-order cubic mass $C_{\mathrm{phys}}$, which stays explicitly slotted for SHA-256-verified full-$Q$ virtual-flux resolvent exports from `kitaev-walk-geometry#16`.
 
@@ -35,7 +37,7 @@ In `kitaev-mf` Pauli normalization ($K = -|K| = -1$, $H_{\mathrm{can}}(\mathbf{k
 $$
 v \equiv |\bar{u}_0| = \frac{1}{3} W_3(1), \qquad W_3(1) = \int_{[0,1]^2} |f(\mathbf{k})|\, d^2k.
 $$
-By Borwein, Nuyens, Straub & Wan (2012, Theorem 4.2), $W_3(1)$ has the exact closed-form Gamma evaluation:
+By Borwein, Nuyens, Straub & Wan (2012, Example 5 in preprint), $W_3(1)$ has the exact closed-form Gamma evaluation:
 $$
 W_3(1) = \frac{3 \cdot 2^{1/3}}{16 \pi^4}\Gamma\!\left(\frac{1}{3}\right)^6 + \frac{32 \pi^2}{2^{1/3}\Gamma(1/3)^6} = 1.574597237551893657\dots,
 $$
@@ -83,11 +85,11 @@ $$
 m_{\mathrm{Dirac}}(\mathbf{h}) = +\frac{3\sqrt{3}\, r_\alpha^2 r_\lambda}{E_g^2}\, h_x h_y h_z + \mathcal{O}(\|\mathbf{h}\|^5), \qquad
 \Delta_{\mathrm{can}}(\mathbf{h}) = 4\Delta_K^{\mathrm{MF}}(\mathbf{h}) = 2|m_{\mathrm{Dirac}}(\mathbf{h})| = \frac{6\sqrt{3}\, r_\alpha^2 r_\lambda}{E_g^2}\, |h_x h_y h_z|.
 $$
-Along $[111]$ ($h_x = h_y = h_z = h / \sqrt{3} \implies h_x h_y h_z = h^3 / (3\sqrt{3})$), the $3\sqrt{3}$ cancels cleanly:
+Along $[111]$ ($h_x = h_y = h_z = h / \sqrt{3} \implies h_x h_y h_z = h^3 / (3\sqrt{3})$), the $3\sqrt{3}$ cancels cleanly (noting $\mathcal{J}_{\mathrm{mg}} \propto |K|^{-1}$):
 $$
 c_{\mathrm{MF}}^{\mathrm{cont}} \equiv \lim_{h\to 0}\lim_{N_k\to\infty} \frac{\Delta_{\mathrm{can}}(h)}{h^3}
 = \frac{2\, r_\alpha^2 r_\lambda}{E_g^2}
-= \frac{16\,\mathcal{J}_{\mathrm{mg}}}{|K|^2 v\,\bigl(1 + 2|K|(2v - 1)\mathcal{J}_{\mathrm{mg}}\bigr)^3}
+= \frac{16\,\mathcal{J}_{\mathrm{mg}}}{|K|\, v\,\bigl(1 + 2|K|(2v - 1)\mathcal{J}_{\mathrm{mg}}\bigr)^3}
 = \mathbf{10.641799801488216}\dots\,|K|^{-2}.
 $$
 
@@ -119,7 +121,11 @@ Using the exact finite-torus spin-ED exports from `kitaev-numerics#31` (independ
 | $2\times 3$ ($N = 12$) | $g_0 = 4$ ($1\times 0$-vison $+$ $3\times 4$-vison, $\Delta_{\mathrm{flux}} = 0$) | `2.88576913` / `0.72144228` | `3.45764764` / `0.86441191` | `0.75362031` / `0.18840508` | **3.8292×** | **4.5880×** |
 | $3\times 3$ ($N = 18$) | $g_0 = 3$, strictly zero-flux $P_{\mathrm{ff}}$ ($\Delta_{\mathrm{flux}} = +0.2169 > 0$) | `3.34303870` / `0.83575968` | `3.34303870` / `0.83575968` | `0.75362031` / `0.18840508` | **4.4360×** | **4.4360×** |
 
-Inside auxiliary KKT `scMFT` on $N_k = 25$, controlled finite differences of $e(h) - e(0) = -\frac{1}{2}\chi_{\mathrm{MF}} h^2 + \mathcal{O}(h^4)$ and $m(h) = \chi_{\mathrm{MF}} h + \mathcal{O}(h^3)$ (`h = 0.002, 0.004, 0.008`, Richardson-extrapolated) agree with exact discrete $\chi_{\mathrm{MF}}(25) = 0.753488146671$ to `2.13e-11` (energy) and `2.20e-10` (magnetization), certifying zero solver/discretization ambiguity inside the Gaussian theory and proving that the **$4.44\times$ deficit relative to $N = 18$ ED** is a genuine physical approximation error of unprojected flat-gauge-dimer `scMFT`.
+Within auxiliary KKT `scMFT` (all values at $|K| = 1$), each error-budget component is separated explicitly:
+- **Bare frozen-background bubble vs. KKT-dressed response:** $\chi_0^{\mathrm{bare}} = 2\mathcal{J}_{\mathrm{mg}} = 0.782964786300\,|K|^{-1}$ (Pauli) vs. self-consistent dressed continuum $\chi_{\mathrm{MF}}^{\mathrm{Pauli, cont}} = 0.753620313431\,|K|^{-1}$ (`-3.748%` KKT self-consistency feedback).
+- **Operator normalization:** Spin-$1/2$ susceptibility is $\chi^{S=1/2} = \frac{1}{4}\chi^{\mathrm{Pauli}}$ ($\chi_{\mathrm{MF}}^{S=1/2} = 0.188405078358\,|K|^{-1}$).
+- **Gaussian discretization & solver error ($N_k = 25$ vs continuum):** $\chi_{\mathrm{MF}}(25) = 0.753488146671$ (relative mesh shift `-1.75376e-4`); controlled finite differences of $e(h) - e(0) = -\frac{1}{2}\chi_{\mathrm{MF}} h^2 + \mathcal{O}(h^4)$ and $m(h) = \chi_{\mathrm{MF}} h + \mathcal{O}(h^3)$ (`h = 0.002, 0.004, 0.008`, Richardson-extrapolated) agree with exact discrete $\chi_{\mathrm{MF}}(25)$ to `2.13e-11` (energy) and `2.20e-10` (magnetization).
+- **Finite-torus `kitaev-numerics#31` ED comparison:** Comparing continuum auxiliary KKT theory against the largest currently available periodic torus ($3\times 3$, $N = 18$) gives the finite-$N=18$ discrepancy ratio `4.4360x` (`3.343038701081 / 0.753620313431`); decomposing that `4.4360x` factor into pure Gaussian approximation error versus $N=18 \to \infty$ exact-spin finite-size shift requires matched-torus projected calculations or finite-size ED extrapolation.
 
 ### 3.2 Weak-Field Cubic Majorana Gap Error Budget (`[111]`, Pauli $K = -1$)
 

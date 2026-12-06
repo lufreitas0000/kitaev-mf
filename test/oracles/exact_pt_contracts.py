@@ -18,6 +18,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
+from math import isfinite
 
 import numpy as np
 from numpy.typing import NDArray
@@ -25,18 +26,6 @@ from numpy.typing import NDArray
 from kitaev_mf.domain.lattice import make_honeycomb_2site
 from kitaev_mf.domain.parameters import ModelParameters
 from kitaev_mf.domain.state import MeanFieldState
-from kitaev_mf.services.exact_pt_spin_oracles import (
-    KITAEV_NUMERICS_CHI_ANCHORS,
-    KITAEV_NUMERICS_CHI_EXPORT_GIT_SHA,
-    KITAEV_NUMERICS_CHI_EXPORT_SHA256,
-    ExternalSusceptibilityAnchor,
-    SpinEDSusceptibilityOracle,
-    build_joint_flux_free_projector,
-    build_standard_spin_zeeman_operator,
-    build_torus_spin_hamiltonian_and_plaquettes,
-    compute_exact_spin_ed_susceptibility_oracle,
-    load_kitaev_numerics_chi_anchors,
-)
 from kitaev_mf.services.gutzwiller_projection import (
     _exact_spin_observables,
     assemble_torus_majorana_matrix,
@@ -47,6 +36,13 @@ from kitaev_mf.services.gutzwiller_stability import (
     FluxSectorName,
     build_flux_sector_bonds,
     holonomy_matched_ref,
+)
+from test.oracles.exact_pt_spin_oracles import (
+    SpinEDSusceptibilityOracle,
+    build_joint_flux_free_projector,
+    build_standard_spin_zeeman_operator,
+    build_torus_spin_hamiltonian_and_plaquettes,
+    compute_exact_spin_ed_susceptibility_oracle,
 )
 
 FOUR_TWISTS: tuple[tuple[int, int], ...] = ((1, 1), (1, -1), (-1, 1), (-1, -1))
@@ -97,7 +93,7 @@ class TorusExactPTSpectrum:
     gs_vison_counts: tuple[int, ...]
     q_min_vison_count: int
     adjacent_pair_gap: float
-    separated_pair_min_gap: float
+    separated_pair_min_gap: float | None
     zero_flux_twists: tuple[TorusParitySectorResult, ...]
 
 
@@ -193,17 +189,17 @@ def build_torus_links(
 
 
 def compute_torus_plaquette_fluxes_u(u: NDArray[np.int8]) -> NDArray[np.int8]:
-    """Compute Majorana plaquette fluxes `W[x, y] in {-1, +1}` matching `torus_plaquettes`."""
+    """Compute Majorana plaquette fluxes `W[x, y] in {-1, +1}` matching `torus_plaquettes` index-for-index."""
     nx, ny, n_ax = u.shape
     if n_ax != 3:
         raise ValueError(f"Expected link shape (nx, ny, 3), got {u.shape}")
     w = np.ones((nx, ny), dtype=np.int8)
     for x in range(nx):
-        xp = (x + 1) % nx
+        xm = (x - 1) % nx
         for y in range(ny):
-            ym = (y - 1) % ny
+            yp = (y + 1) % ny
             w[x, y] = int(
-                u[x, y, 0] * u[x, y, 1] * u[xp, ym, 2] * u[xp, ym, 0] * u[x, ym, 1] * u[x, ym, 2]
+                u[x, y, 0] * u[x, y, 2] * u[xm, yp, 1] * u[xm, yp, 0] * u[xm, y, 2] * u[xm, y, 1]
             )
     return w
 
@@ -232,10 +228,10 @@ def build_links_for_flux_mask(
         raise ValueError(f"Periodic torus forbids odd vison count ({len(targets)} requested)")
     u = build_torus_links(nx, ny, bc_twist=bc_twist)
     for tx, ty in targets:
-        for cx in range(tx, 0, -1):
-            u[cx, (ty - 1) % ny, 2] *= -1
+        for cx in range(tx - 1, -1, -1):
+            u[cx, ty, 2] *= -1
         for cy in range(ty, 0, -1):
-            u[0, cy - 1, 1] *= -1
+            u[nx - 1, cy, 1] *= -1
     return u
 
 
@@ -359,6 +355,23 @@ def evaluate_vison_pair_separation_table(
     return table
 
 
+def adjacent_vison_pair_displacements(nx: int, ny: int) -> frozenset[tuple[int, int]]:
+    """Return all nonzero plaquette displacements `(dx, dy)` reachable by flipping one shared bond."""
+    adj: set[tuple[int, int]] = set()
+    for bx in range(nx):
+        for by in range(ny):
+            for ax in ("x", "y", "z"):
+                u_fl = build_torus_links(nx, ny, flipped_bonds=((bx, by, ax),))
+                w_fl = compute_torus_plaquette_fluxes_u(u_fl)
+                coords = [(px, py) for px, py in np.argwhere(w_fl == -1)]
+                if len(coords) == 2:
+                    (p1x, p1y), (p2x, p2y) = coords
+                    adj.add(((int(p2x) - int(p1x)) % nx, (int(p2y) - int(p1y)) % ny))
+                    adj.add(((int(p1x) - int(p2x)) % nx, (int(p1y) - int(p2y)) % ny))
+    adj.discard((0, 0))
+    return frozenset(adj)
+
+
 def enumerate_exhaustive_torus_flux_sectors(
     nx: int, ny: int, *, K: float = 1.0, max_cells: int = 10
 ) -> TorusExactPTSpectrum:
@@ -391,6 +404,10 @@ def enumerate_exhaustive_torus_flux_sectors(
     gs_visons = tuple(sorted({nv for e_val, _, nv in levels if abs(e_val - e0_global) < 1e-9}))
     next_e = next(e_val for e_val, _, _ in levels if e_val > e0_global + 1e-9)
     pair_table = evaluate_vison_pair_separation_table(nx, ny, K=K)
+    adj_disps = adjacent_vison_pair_displacements(nx, ny)
+    adj_gap = min(pair_table[d] for d in adj_disps)
+    sep_vals = [v for d, v in pair_table.items() if d not in adj_disps]
+    sep_min_gap: float | None = min(sep_vals) if sep_vals else None
 
     return TorusExactPTSpectrum(
         nx=nx,
@@ -407,8 +424,8 @@ def enumerate_exhaustive_torus_flux_sectors(
         is_exhaustive_q_cert=True,
         gs_vison_counts=gs_visons,
         q_min_vison_count=q_min_nv,
-        adjacent_pair_gap=pair_table[(0, 1)],
-        separated_pair_min_gap=min(pair_table.values()),
+        adjacent_pair_gap=adj_gap,
+        separated_pair_min_gap=sep_min_gap,
         zero_flux_twists=tuple(zero_flux_list),
     )
 
@@ -464,8 +481,17 @@ def evaluate_compressed_feshbach_contract(
     require_below_q: bool = False,
 ) -> CompressedFeshbachReport:
     """Evaluate exact compressed `P / Q` Feshbach-Schur contract with resolvent validity check."""
+    e_ext = float(external_energy)
+    tol_p = float(pole_tol)
+    if not isfinite(e_ext):
+        raise ValueError(f"external_energy must be finite, got {external_energy!r}")
+    if not isfinite(tol_p) or tol_p < 0.0:
+        raise ValueError(f"pole_tol must be finite and >= 0, got {pole_tol!r}")
+
     h0_c = np.asarray(h0, dtype=np.complex128)
     p_c = np.asarray(p_proj, dtype=np.complex128)
+    if not bool(np.all(np.isfinite(h0_c))) or not bool(np.all(np.isfinite(p_c))):
+        raise ValueError("H0 and P must contain only finite entries")
     if h0_c.ndim != 2 or h0_c.shape[0] != h0_c.shape[1] or p_c.shape != h0_c.shape:
         raise ValueError(f"Mismatched matrix shapes: H0={h0_c.shape}, P={p_c.shape}")
     if float(np.max(np.abs(h0_c - h0_c.conj().T))) > 1e-10:
@@ -487,10 +513,9 @@ def evaluate_compressed_feshbach_contract(
     ev_p = np.linalg.eigvalsh(h_pp)
     ev_q, u_q = np.linalg.eigh(h_qq)
     e_p_min, e_q_min = float(ev_p[0]), float(ev_q[0])
-    e_ext = float(external_energy)
     dist_q = float(np.min(np.abs(ev_q - e_ext)))
-    strictly_below = e_ext < e_q_min - pole_tol
-    if dist_q <= pole_tol:
+    strictly_below = e_ext < e_q_min - tol_p
+    if dist_q <= tol_p:
         raise ResolventPoleError(
             f"External energy E={e_ext:.10g} collides with spec(Q H_0 Q | Ran Q) (dist={dist_q:.2e})"
         )
@@ -505,6 +530,8 @@ def evaluate_compressed_feshbach_contract(
     neumann_ok = None
     if v_pert is not None:
         v_c = np.asarray(v_pert, dtype=np.complex128)
+        if not bool(np.all(np.isfinite(v_c))):
+            raise ValueError("v_pert must contain only finite entries")
         if v_c.shape != h0_c.shape or float(np.max(np.abs(v_c - v_c.conj().T))) > 1e-10:
             raise ValueError("v_pert must be self-adjoint with the same shape as H0")
         v_pp, v_pq, v_qq = vp.conj().T @ v_c @ vp, vp.conj().T @ v_c @ vq, vq.conj().T @ v_c @ vq
@@ -518,7 +545,7 @@ def evaluate_compressed_feshbach_contract(
         neumann = float(np.linalg.norm(v_qq @ r0_q, ord=2))
         neumann_ok = neumann < 1.0
         pert_q = e_ext * np.eye(vq.shape[1], dtype=np.complex128) - (h_qq + v_qq)
-        if float(np.min(np.abs(np.linalg.eigvalsh(0.5 * (pert_q + pert_q.conj().T))))) <= pole_tol:
+        if float(np.min(np.abs(np.linalg.eigvalsh(0.5 * (pert_q + pert_q.conj().T))))) <= tol_p:
             raise ResolventPoleError(f"E={e_ext:.10g} collides with perturbed spec(Q (H_0 + V) Q)")
         f_raw = h_pp + v_pp + v_pq @ np.linalg.solve(pert_q, v_pq.conj().T)
         f_exact = 0.5 * (f_raw + f_raw.conj().T)
@@ -548,16 +575,13 @@ def evaluate_compressed_feshbach_contract(
 
 __all__ = [
     "FOUR_TWISTS",
-    "KITAEV_NUMERICS_CHI_ANCHORS",
-    "KITAEV_NUMERICS_CHI_EXPORT_GIT_SHA",
-    "KITAEV_NUMERICS_CHI_EXPORT_SHA256",
     "CompressedFeshbachReport",
-    "ExternalSusceptibilityAnchor",
     "ResolventPoleError",
     "SpinEDSusceptibilityOracle",
     "TorusExactPTSpectrum",
     "TorusParitySectorResult",
     "Wave2ParityBridgeResult",
+    "adjacent_vison_pair_displacements",
     "build_joint_flux_free_projector",
     "build_links_for_flux_mask",
     "build_matter_matrix_t",
@@ -573,7 +597,6 @@ __all__ = [
     "evaluate_torus_parity_sector",
     "evaluate_vison_pair_separation_table",
     "is_occupation_vector_physical",
-    "load_kitaev_numerics_chi_anchors",
     "pedrocchi_sigma_geom",
     "verify_clifford_sigma_geom",
     "verify_wave2_gutzwiller_parity_bridge",

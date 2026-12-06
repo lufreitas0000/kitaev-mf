@@ -7,15 +7,12 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from kitaev_mf.services.exact_pt_contracts import (
-    KITAEV_NUMERICS_CHI_ANCHORS,
+from kitaev_mf.services.external_chi_anchors import load_kitaev_numerics_chi_anchors
+from test.oracles.exact_pt_contracts import (
     ResolventPoleError,
-    build_joint_flux_free_projector,
+    adjacent_vison_pair_displacements,
     build_links_for_flux_mask,
-    build_standard_spin_zeeman_operator,
     build_torus_links,
-    build_torus_spin_hamiltonian_and_plaquettes,
-    compute_exact_spin_ed_susceptibility_oracle,
     compute_torus_plaquette_fluxes_u,
     compute_torus_wilson_loops_u,
     enumerate_exhaustive_torus_flux_sectors,
@@ -24,10 +21,15 @@ from kitaev_mf.services.exact_pt_contracts import (
     evaluate_torus_parity_sector,
     evaluate_vison_pair_separation_table,
     is_occupation_vector_physical,
-    load_kitaev_numerics_chi_anchors,
     pedrocchi_sigma_geom,
     verify_clifford_sigma_geom,
     verify_wave2_gutzwiller_parity_bridge,
+)
+from test.oracles.exact_pt_spin_oracles import (
+    build_joint_flux_free_projector,
+    build_standard_spin_zeeman_operator,
+    build_torus_spin_hamiltonian_and_plaquettes,
+    compute_exact_spin_ed_susceptibility_oracle,
 )
 
 
@@ -92,9 +94,9 @@ def test_zero_mode_state_versus_energy_physicality_contract() -> None:
 
 def test_exhaustive_small_torus_spectra_match_kitaev_numerics_anchors() -> None:
     """Cross-check exhaustive Pedrocchi parity flux spectra on N=8, 12, 18 against `kitaev-numerics#31`."""
-    expected_map = {a.n_sites: a for a in KITAEV_NUMERICS_CHI_ANCHORS}
+    expected_map = {a.n_sites: a for a in load_kitaev_numerics_chi_anchors()}
 
-    # N=8 (2x2): global GS is 4-vison (pi-flux), Delta_flux < 0
+    # N=8 (2x2): global GS is 4-vison (pi-flux), Delta_flux < 0; all nonzero pairs are adjacent
     s22 = enumerate_exhaustive_torus_flux_sectors(2, 2)
     a8 = expected_map[8]
     assert s22.g0_global == a8.g0 == 1
@@ -102,15 +104,21 @@ def test_exhaustive_small_torus_spectra_match_kitaev_numerics_anchors() -> None:
     assert np.isclose(s22.first_gap, a8.first_gap, atol=1e-9)
     assert s22.gs_vison_counts == (4,)
     assert s22.delta_flux < -0.45  # pi-flux lies below P_ff!
+    assert s22.separated_pair_min_gap is None
 
-    # N=12 (2x3): global GS is 4-fold (1 zero-flux + 3 four-vison), Delta_flux == 0
+    # N=12 (2x3) and (3x2): global GS is 4-fold, Delta_flux == 0, minimum adjacent gap agrees (0.5053)
     s23 = enumerate_exhaustive_torus_flux_sectors(2, 3)
+    s32 = enumerate_exhaustive_torus_flux_sectors(3, 2)
     a12 = expected_map[12]
     assert s23.g0_global == a12.g0 == 4
     assert np.isclose(s23.e0_per_site, a12.energy_per_site, atol=1e-11)
     assert np.isclose(s23.first_gap, a12.first_gap, atol=1e-9)
     assert s23.gs_vison_counts == (0, 4)
     assert np.isclose(s23.delta_flux, 0.0, atol=1e-12)
+    assert s23.separated_pair_min_gap is None
+    assert s32.separated_pair_min_gap is None
+    assert np.isclose(s32.adjacent_pair_gap, s23.adjacent_pair_gap, atol=1e-12)
+    assert np.isclose(s32.adjacent_pair_gap, 0.505328687332, atol=1e-10)
 
     # N=18 (3x3): first torus where P_ff is strictly global GS (g0=3), separated pair < adjacent pair
     s33 = enumerate_exhaustive_torus_flux_sectors(3, 3)
@@ -121,7 +129,18 @@ def test_exhaustive_small_torus_spectra_match_kitaev_numerics_anchors() -> None:
     assert s33.gs_vison_counts == (0,)
     assert s33.q_min_vison_count == 2
     assert np.isclose(s33.delta_flux, a18.first_gap, atol=1e-9)
+    assert s33.separated_pair_min_gap is not None
     assert s33.separated_pair_min_gap < s33.adjacent_pair_gap  # 0.2169 << 0.5731 (`W001-FND-03`)
+
+    # Verify index-for-index coordinate match with spin `torus_plaquettes` on 3x3 (e.g. z-bond flip -> [0, 5])
+    from kitaev_mf.services.gutzwiller_projection import torus_plaquettes
+
+    u_z00 = build_torus_links(3, 3, flipped_bonds=((0, 0, "z"),))
+    w_u = compute_torus_plaquette_fluxes_u(u_z00).ravel()
+    assert list(np.flatnonzero(w_u == -1)) == [0, 5]
+    spin_plaqs = torus_plaquettes(3, 3)
+    assert [i for i, fac in enumerate(spin_plaqs) if (0, "x") in fac or (0, "y") in fac] == [0, 5]
+    assert len(adjacent_vison_pair_displacements(3, 3)) == 6
 
     # M0.4/M0.5: separated vison pairs on 4x4 show finite-size pair variation
     pair44 = evaluate_vison_pair_separation_table(4, 4)
@@ -194,6 +213,12 @@ def test_w001_fnd_02_03_05_feshbach_and_zeeman_repairs() -> None:
     with pytest.raises(ResolventPoleError, match="collides"):
         evaluate_compressed_feshbach_contract(h_base, p_proj, external_energy=-1.0)
 
+    # F3: NaN/inf external energy, negative pole_tol, and non-finite inputs fail closed
+    with pytest.raises(ValueError, match="external_energy"):
+        evaluate_compressed_feshbach_contract(h_base, p_proj, external_energy=float("nan"))
+    with pytest.raises(ValueError, match="pole_tol"):
+        evaluate_compressed_feshbach_contract(h_base, p_proj, external_energy=-1.0, pole_tol=-1e-3)
+
     # W001-FND-02 witness: PVP = 0 does NOT force H_eff^(2) = 0; H_eff^(2) <= 0 strictly!
     v_2x2 = np.array([[0.0, 0.2], [0.2, 0.0]], dtype=np.complex128)
     r_2x2 = evaluate_compressed_feshbach_contract(
@@ -202,8 +227,18 @@ def test_w001_fnd_02_03_05_feshbach_and_zeeman_repairs() -> None:
     assert r_2x2.h_eff_1 is not None and r_2x2.h_eff_2 is not None
     assert float(np.max(np.abs(r_2x2.h_eff_1))) == 0.0
     assert np.isclose(r_2x2.h_eff_2[0, 0].real, -0.02, atol=1e-14)
-    assert r_2x2.h_eff_2_max_eig is not None and r_2x2.h_eff_2_max_eig < 0.0
+    assert r_2x2.h_eff_2_max_eig is not None and r_2x2.h_eff_2_max_eig <= 0.0
     assert r_2x2.neumann_certified is True
+
+    # Rank-two below-Q witness: eigenvalues [-0.02, 0] (negative semidefinite, nonzero kernel on ker(QVP))
+    h_r3 = np.diag([0.0, 0.0, 2.0])
+    p_r2 = np.diag([1.0, 1.0, 0.0])
+    v_r3 = np.array([[0.0, 0.0, 0.2], [0.0, 0.0, 0.0], [0.2, 0.0, 0.0]], dtype=np.complex128)
+    r_semi = evaluate_compressed_feshbach_contract(
+        h_r3, p_r2, external_energy=0.0, v_pert=v_r3, require_below_q=True
+    )
+    assert r_semi.h_eff_2 is not None
+    assert np.allclose(np.linalg.eigvalsh(r_semi.h_eff_2), np.array([-0.02, 0.0]), atol=1e-14)
 
     # Full 2x2 torus (N=8): verify joint P_ff/Q_flux resolvent & in-gap behavior
     h_22, plaqs_22 = build_torus_spin_hamiltonian_and_plaquettes(2, 2, K=1.0)

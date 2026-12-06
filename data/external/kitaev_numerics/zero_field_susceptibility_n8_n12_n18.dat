@@ -1,0 +1,10 @@
+# generator: scripts/export_zero_field_susceptibility.py (static_susceptibility)
+# git_sha: 7df0f77177a1c224f1973cd095b15357af616fc0
+# unit_convention: pauli_k_minus_one_field_111
+# hamiltonian: -sum sigma_i^g sigma_j^g - (h/sqrt(3)) sum (sigma_x+sigma_y+sigma_z)
+# definitions: W_{mm'}^{ab} = (2/N) <0_m|M^a (H_0-E_0)^{-1} Q_0 M^b|0_{m'}>; chi_iso = (1/g0) Tr(W) == KK -1st moment; chi_adiab = lambda_max(W) == -d^2 e_0/dh^2
+# spin_half_conversion: chi_S=1/2 = chi_Pauli / 4.0 (S = sigma / 2)
+N_sites nx ny div3 g0 energy_per_site first_gap chi_iso_111 chi_adiab_111 chi_iso_xx chi_iso_yy chi_iso_zz chi_adiab_xx chi_adiab_yy chi_adiab_zz chi_iso_111_spin_half chi_adiab_111_spin_half chi_fd_111_energy chi_fd_111_mag chi_fd_111_richardson adiab_vs_fd_err max_resolvent_res max_first_order_leak max_off_diag_iso w111_min_eig w111_max_eig iso_adiab_rel_diff method
+8 2 2 0 1 -0.866025403784 0.4560672753 2.154700538379 2.154700538379 2.154700538379 2.154700538379 2.154700538379 2.154700538379 2.154700538379 2.154700538379 0.538675134595 0.538675134595 2.1547006845 2.1547005450 2.1547005384 4.534e-13 0.000e+00 5.551e-17 4.441e-16 2.1547005384 2.1547005384 0.00000000 dense_eigh
+12 2 3 0 4 -0.816690225020 0.4291672597 2.885769132372 3.457647640264 3.143127314621 2.371052767873 3.143127314621 3.851742872470 6.652379785097 4.506559187100 0.721442283093 0.864411910066 3.4576484620 3.4576495344 3.4576476392 1.082e-09 0.000e+00 7.188e-16 7.776e-16 2.6951429631 3.4576476403 0.16539525 dense_eigh
+18 3 3 1 3 -0.793972367896 0.2168642461 3.343038701081 3.343038701081 3.343038701081 3.343038701081 3.343038701081 3.489068581422 3.489068581422 3.489068581422 0.835759675270 0.835759675270 3.3434167657 3.3436063876 3.3430366521 2.049e-06 6.425e-13 2.846e-16 1.186e-14 3.3430387011 3.3430387011 0.00000000 p0_deflated_lanczos_cg

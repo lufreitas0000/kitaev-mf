@@ -21,7 +21,7 @@ artifacts:
   - "test/unit/test_parity_selection.py"
 ---
 
-> **W001 Foundation Audit (`W001-FND-02..05`) & Track F4-02 Contract Repair (`kitaev-mf#12`):** Original historical text below is preserved for provenance. Two concrete defects in the original draft are repaired in Section 4 (`F4-02` Erratum & Verified Finite-Torus Implementation): (1) the odd $\times$ odd torus sign error $\sigma_{\mathrm{geom}} = (-1)^{N_1 + N_2} \mapsto (-1)^{N_1 N_2 + N_1 + N_2}$ (Pedrocchi–Chesi–Loss 2011 Eq. 31, proven by exact $8N$-Majorana Clifford inversion counting and 12-digit agreement with $N = 8, 12, 18$ exact spin-ED); and (2) the `W001-FND-03` zero-mode state-versus-energy contract separating the $2^{n_0 - 1}$ physical ground states from arbitrary occupation vectors. Production implementation and tests live in `src/kitaev_mf/services/exact_pt_contracts.py` and `test/unit/test_issue12_exact_pt_contracts.py`; bulk perturbative coefficients (`W001-FND-04`) remain gated on `X-05` (`kitaev-walk-geometry#16`).
+> **W001 Foundation Audit (`W001-FND-02..05`) & Track F4-02 Contract Repair (`kitaev-mf#12`):** Original historical text below is preserved for provenance. Concrete defects in the original draft are repaired in Section 4 (`F4-02` Erratum & Verified Finite-Torus Implementation): (1) the §1.2 inter-site regrouping sign $(-1)^{3\binom{2N}{2}} = (-1)^N$ and the odd $\times$ odd torus sign error $\sigma_{\mathrm{geom}} = (-1)^{N_1 + N_2} \mapsto (-1)^{N_1 N_2 + N_1 + N_2}$ (Pedrocchi–Chesi–Loss 2011 Eqs. 9–10, 31, and Appendix B, proven by exact $8N$-Majorana Clifford inversion counting and 12-digit agreement with $N = 8, 12, 18$ exact spin-ED); and (2) the `W001-FND-03` zero-mode state-versus-energy contract separating the $2^{n_0 - 1}$ physical ground states from arbitrary occupation vectors. Non-production comparison oracles and tests live in `test/oracles/exact_pt_contracts.py` and `test/unit/test_issue12_exact_pt_contracts.py` per `ADR-003`; bulk perturbative coefficients (`W001-FND-04`) remain gated on `X-05` (`kitaev-walk-geometry#16`).
 
 # T12: Finite-Torus Matter-Parity Selection Rule and Physical State Projector
 
@@ -41,14 +41,10 @@ $$
 \mathbf{D} |\Psi_{\text{phys}}\rangle = \left( \prod_{j=1}^{2N} D_j \right) |\Psi_{\text{phys}}\rangle = +1 \cdot |\Psi_{\text{phys}}\rangle.
 $$
 
-### 1.2 Factorization of Total Constraint
-Order the $2N$ sites in bipartite convention: $A_1, \dots, A_N$ followed by $B_1, \dots, B_N$. Because each $D_j$ is an even element of the Clifford algebra (degree 4), any single matter Majorana $c_j$ commutes with $D_k$ for all $k \neq j$:
+### 1.2 Factorization of Total Constraint (Historical Draft — See §4.1 Erratum)
+Order the $2N$ sites in bipartite convention: $A_1, \dots, A_N$ followed by $B_1, \dots, B_N$. Because each $D_j$ is an even element of the Clifford algebra (degree 4), any single matter Majorana $c_j$ commutes with $D_k$ for all $k \neq j$. *(Erratum noted in §4.1: while $c_j$ commutes with $D_k$ ($k \neq j$), regrouping all $c_j$ to the right past the triple gauge strings $(b_k^x b_k^y b_k^z)$ of every later site $k > j$ introduces $\binom{2N}{2} \equiv N \pmod{2}$ odd-degree exchanges, contributing $(-1)^{3\binom{2N}{2}} = (-1)^N$; see Pedrocchi–Chesi–Loss 2011 Eqs. (9)–(10) and Appendix B with the explicit ordering map `8*m + {0..7}` verified in `test/oracles/exact_pt_contracts.py`.)*
 $$
-c_j D_k = (-1)^4 D_k c_j = D_k c_j.
-$$
-At the same site, $D_j = (b_j^x b_j^y b_j^z) c_j$. Consequently, all matter Majoranas $c_j$ can be commuted to the right without any sign from inter-site crossings:
-$$
-\mathbf{D} = \left[ \prod_{j=1}^{2N} (b_j^x b_j^y b_j^z) \right] \cdot \left[ \prod_{j=1}^{2N} c_j \right] = \mathcal{B} \cdot \mathcal{C}.
+\mathbf{D} = (-1)^N \left[ \prod_{j=1}^{2N} (b_j^x b_j^y b_j^z) \right] \cdot \left[ \prod_{j=1}^{2N} c_j \right] = (-1)^N\,\mathcal{B} \cdot \mathcal{C}.
 $$
 
 ### 1.3 Canonical Pairing and Matter Fermion Parity
@@ -152,13 +148,13 @@ $$
 
 ## 4. Track F4-02 Erratum & Verified Finite-Torus Repair (`kitaev-mf#12`, `W001-FND-03`)
 
-### 4.1 Correction of $\sigma_{\text{geom}}$ for Odd $\times$ Odd Tori
+### 4.1 Correction of §1.2 Regrouping and $\sigma_{\text{geom}}$ for Odd $\times$ Odd Tori
 
-Section 2.2 above omitted the per-cell phase factor $\mathrm{i}^{3N} (-\mathrm{i})^N = (-1)^N$ (with $N = N_1 N_2$) when collecting the Clifford phases between $\mathbf{D} = \prod_{j=1}^{2N} (b_j^x b_j^y b_j^z c_j)$ and $\mathcal{W}_{\text{gauge}}\,\pi_M = \mathrm{i}^{3N}\prod_e (b_A^\alpha b_B^\alpha)\cdot (-\mathrm{i})^N \prod_m (c_{A_m} c_{B_m})$. Collecting the exact $x$-bond shift $(-1)^{N - N_2}$, $y$-bond shift $(-1)^{N - N_1}$, and phase $(-1)^N$ gives the exact Pedrocchi–Chesi–Loss (2011) geometric parity factor:
+Section 1.2 above overlooked the $(-1)^{3\binom{2N}{2}} = (-1)^N$ fermion sign when pulling each $c_j$ past $(b_k^x b_k^y b_k^z)$ for $k > j$, and Section 2.2 combined that with $\mathrm{i}^{3N}(-\mathrm{i})^N = (-1)^N$ in a way that dropped the net $(-1)^N$ offset between $\mathbf{D}$ and $\mathcal{W}_{\mathrm{gauge}}\,\pi_M$ (Pedrocchi–Chesi–Loss 2011 Eqs. 9–10 and Appendix B). Tracking the complete explicit ordering $(b_{A,m}^x, b_{A,m}^y, b_{A,m}^z, c_{A,m}, b_{B,m}^x, b_{B,m}^y, b_{B,m}^z, c_{B,m})$ across $m = 0,\dots,N-1$ with $x$-bond shift $(-1)^{N - N_2}$, $y$-bond shift $(-1)^{N - N_1}$, and phase factors yields the exact Pedrocchi–Chesi–Loss (2011) geometric parity factor:
 $$
 \sigma_{\text{geom}}(N_1, N_2) = (-1)^{N_1 N_2 + N_1 + N_2} \qquad (\text{NOT } (-1)^{N_1 + N_2}).
 $$
-The two formulas agree whenever $N_1 N_2$ is even, but **disagree on every odd $\times$ odd torus** such as $3 \times 3$ ($N = 18$ sites), where $(-1)^{3\cdot 3 + 3 + 3} = -1 \neq +1 = (-1)^{3+3}$. This correction is independently verified in `src/kitaev_mf/services/exact_pt_contracts.py` by:
+The two formulas agree whenever $N_1 N_2$ is even, but **disagree on every odd $\times$ odd torus** such as $3 \times 3$ ($N = 18$ sites), where $(-1)^{3\cdot 3 + 3 + 3} = -1 \neq +1 = (-1)^{3+3}$. This correction is independently verified in `test/oracles/exact_pt_contracts.py` (`ADR-003` test-only comparison oracle) by:
 1. Direct $8N$-Majorana Clifford inversion counting (`verify_clifford_sigma_geom`) across $(2,2), (2,3), (3,2), (3,3), (2,4), (3,4), (4,4)$;
 2. Exact 12-digit agreement of exhaustive flux-sector ground energies, degeneracies, and first gaps against full spin-Hilbert ED (`kitaev-numerics#31`, `zero_field_susceptibility_n8_n12_n18.dat`):
    - $2 \times 2$ ($N = 8$): $e_0 = -0.866025403784$, $g_0 = 1$ (uniform $\pi$-flux, 4 visons), $\Delta_1 = 0.4560672753$;

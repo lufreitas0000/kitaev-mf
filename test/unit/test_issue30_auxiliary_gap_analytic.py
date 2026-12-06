@@ -23,9 +23,13 @@ from kitaev_mf.services.auxiliary_gap_analytic import (
     verify_p_phys_h_lambda_vanishes,
 )
 from kitaev_mf.services.cubic_gap_perturbation import analyze_cubic_gap_at_point
-from kitaev_mf.services.exact_pt_spin_oracles import (
-    KITAEV_NUMERICS_CHI_ANCHORS,
+from kitaev_mf.services.external_chi_anchors import (
+    KITAEV_NUMERICS_CHI_EXPORT_GIT_SHA,
     KITAEV_NUMERICS_CHI_EXPORT_SHA256,
+    KITAEV_NUMERICS_CHI_GEOMETRY,
+    KITAEV_NUMERICS_CHI_SOURCE_REPO,
+    KITAEV_NUMERICS_CHI_UNIT_CONVENTION,
+    default_external_chi_export_path,
     load_kitaev_numerics_chi_anchors,
 )
 
@@ -127,17 +131,11 @@ def test_hellmann_feynman_and_susceptibility_fd_match_analytic() -> None:
 
 def test_issue30_error_budget_and_x05_contract_slot() -> None:
     """Verify complete `#30` side-by-side error budget against `kitaev-numerics#31` and `X-05`."""
-    sibling_dat = Path(
-        "/home/lu/Projects/research/qsl/kitaev-numerics/.worktrees/feat-f4-zero-field-chi/"
-        "data/exports/zero_field_susceptibility_n8_n12_n18.dat"
-    )
-    chi_input = sibling_dat if sibling_dat.is_file() else None
-    budget = build_issue30_error_budget(chi_dat_path=chi_input)
+    budget = build_issue30_error_budget()
     assert len(budget.susceptibility_rows) == 3
     assert budget.chi_source_sha256 == KITAEV_NUMERICS_CHI_EXPORT_SHA256
-    assert budget.chi_source_mode == (
-        "canonical_export" if chi_input is not None else "packaged_snapshot"
-    )
+    assert budget.chi_source_mode == "canonical_export"
+    assert budget.chi_source_path == str(default_external_chi_export_path())
     row18 = next(r for r in budget.susceptibility_rows if r.n_sites == 18)
     assert np.isclose(row18.ed_chi_iso_pauli, 3.343038701081, atol=1e-11)
     assert np.isclose(row18.ratio_ed_iso_over_mf, 3.343038701081 / REF_CHI_MF_PAULI, rtol=1e-10)
@@ -152,38 +150,65 @@ def test_issue30_error_budget_and_x05_contract_slot() -> None:
 
 
 def test_issue42_chi_loader_provenance_and_tamper_controls(tmp_path: Path) -> None:
-    """Verify #42 controls: reject modified/missing files, check .meta.json, preserve actual SHA."""
-    # 1. Explicit packaged snapshot mode (dat_path=None)
-    pkg_rows = load_kitaev_numerics_chi_anchors(None)
-    assert pkg_rows == KITAEV_NUMERICS_CHI_ANCHORS
-    assert all(r.source_mode == "packaged_snapshot" and r.source_path is None for r in pkg_rows)
-    pkg_budget = build_issue30_error_budget(chi_dat_path=None)
-    assert pkg_budget.chi_source_mode == "packaged_snapshot"
-    assert pkg_budget.chi_source_sha256 == KITAEV_NUMERICS_CHI_EXPORT_SHA256
+    """Verify #42 & W5 F1 controls: fail-closed bytes, missing/mismatched sidecar & metadata."""
+    # 1. Default verified external export mode (dat_path=None -> data/external/kitaev_numerics/*.dat)
+    can_default_rows = load_kitaev_numerics_chi_anchors(None)
+    assert len(can_default_rows) == 3
+    assert all(
+        r.source_mode == "canonical_export"
+        and r.source_sha256 == KITAEV_NUMERICS_CHI_EXPORT_SHA256
+        and r.source_repo == KITAEV_NUMERICS_CHI_SOURCE_REPO
+        and r.source_git_sha == KITAEV_NUMERICS_CHI_EXPORT_GIT_SHA
+        for r in can_default_rows
+    )
 
-    # 2. Explicit nonexistent path must fail closed (never silently return packaged snapshot)
+    # 2. Explicit nonexistent path must fail closed
     missing = tmp_path / "does_not_exist.dat"
     with pytest.raises(FileNotFoundError, match="not found"):
         load_kitaev_numerics_chi_anchors(missing)
     with pytest.raises(FileNotFoundError, match="not found"):
         build_issue30_error_budget(chi_dat_path=missing)
 
-    # 3. Tampered table (N=8 chi_iso_111 doubled) fails canonical check & preserves real SHA in custom mode
-    lines = [
-        "# synthetic tampered susceptibility fixture",
-        "N_sites nx ny div3 g0 energy_per_site first_gap chi_iso_111 chi_adiab_111 "
-        "chi_iso_111_spin_half chi_adiab_111_spin_half w111_min_eig w111_max_eig method",
+    # 3. Copy real canonical export bytes; missing sidecar fails closed in pinned canonical mode
+    can_bytes = default_external_chi_export_path().read_bytes()
+    bare_can = tmp_path / "canonical_no_meta.dat"
+    bare_can.write_bytes(can_bytes)
+    with pytest.raises(FileNotFoundError, match="sidecar"):
+        load_kitaev_numerics_chi_anchors(bare_can)
+    with pytest.raises(FileNotFoundError, match="sidecar"):
+        build_issue30_error_budget(chi_dat_path=bare_can)
+
+    # Contradictory metadata fields (e.g. wrong repo / git_sha / unit_convention) fail closed even with canonical SHA
+    good_meta = {
+        "source_repo": KITAEV_NUMERICS_CHI_SOURCE_REPO,
+        "git_sha": KITAEV_NUMERICS_CHI_EXPORT_GIT_SHA,
+        "sha256": KITAEV_NUMERICS_CHI_EXPORT_SHA256,
+        "unit_convention": KITAEV_NUMERICS_CHI_UNIT_CONVENTION,
+        "geometry": KITAEV_NUMERICS_CHI_GEOMETRY,
+    }
+    bad_repo_meta = {**good_meta, "source_repo": "forged-repo", "git_sha": "0" * 40}
+    bare_can.with_suffix(".meta.json").write_text(json.dumps(bad_repo_meta), encoding="utf-8")
+    with pytest.raises(ValueError, match="Pinned metadata"):
+        load_kitaev_numerics_chi_anchors(bare_can)
+    with pytest.raises(ValueError, match="Pinned metadata"):
+        build_issue30_error_budget(chi_dat_path=bare_can)
+
+    # Matching canonical sidecar passes pinned canonical verification
+    bare_can.with_suffix(".meta.json").write_text(json.dumps(good_meta), encoding="utf-8")
+    assert all(
+        r.source_mode == "canonical_export" for r in load_kitaev_numerics_chi_anchors(bare_can)
+    )
+
+    # 4. Tampered table (N=8 chi_iso_111 doubled) fails canonical check & preserves real SHA in custom mode
+    lines = can_bytes.decode("utf-8").splitlines()
+    tampered_lines = [
+        line.replace("2.154700538379 2.154700538379", "4.309401076758 2.154700538379", 1)
+        if line.startswith("8 2 2 ")
+        else line
+        for line in lines
     ]
-    for r in KITAEV_NUMERICS_CHI_ANCHORS:
-        chi_iso = 4.309401076758 if r.n_sites == 8 else r.chi_iso_111
-        lines.append(
-            f"{r.n_sites} {r.nx} {r.ny} {r.div3} {r.g0} {r.energy_per_site:.12f} "
-            f"{r.first_gap:.10f} {chi_iso:.12f} {r.chi_adiab_111:.12f} "
-            f"{r.chi_iso_111_spin_half:.12f} {r.chi_adiab_111_spin_half:.12f} "
-            f"{r.w111_min_eig:.10f} {r.w111_max_eig:.10f} {r.method}"
-        )
     tampered_dat = tmp_path / "tampered_chi.dat"
-    tampered_dat.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    tampered_dat.write_text("\n".join(tampered_lines) + "\n", encoding="utf-8")
     tampered_sha = hashlib.sha256(tampered_dat.read_bytes()).hexdigest()
     assert tampered_sha != KITAEV_NUMERICS_CHI_EXPORT_SHA256
 
@@ -200,7 +225,7 @@ def test_issue42_chi_loader_provenance_and_tamper_controls(tmp_path: Path) -> No
     assert custom_budget.chi_source_sha256 != KITAEV_NUMERICS_CHI_EXPORT_SHA256
     assert custom_budget.chi_source_path == str(tampered_dat)
 
-    # 4. Sibling .meta.json mismatch must be rejected even with require_canonical_hash=False
+    # 5. Sibling .meta.json checksum mismatch rejected even in custom mode
     bad_meta = tampered_dat.with_suffix(".meta.json")
     bad_meta.write_text(json.dumps({"sha256": KITAEV_NUMERICS_CHI_EXPORT_SHA256}), encoding="utf-8")
     with pytest.raises(ValueError, match="Metadata SHA-256 mismatch"):
@@ -212,16 +237,3 @@ def test_issue42_chi_loader_provenance_and_tamper_controls(tmp_path: Path) -> No
     assert all(
         r.source_sha256 == tampered_sha and r.source_mode == "custom_file" for r in custom_rows
     )
-
-    # 5. Positive canonical-file input check when sibling export is present
-    sibling_dat = Path(
-        "/home/lu/Projects/research/qsl/kitaev-numerics/.worktrees/feat-f4-zero-field-chi/"
-        "data/exports/zero_field_susceptibility_n8_n12_n18.dat"
-    )
-    if sibling_dat.is_file():
-        can_rows = load_kitaev_numerics_chi_anchors(sibling_dat)
-        assert all(
-            r.source_sha256 == KITAEV_NUMERICS_CHI_EXPORT_SHA256
-            and r.source_mode == "canonical_export"
-            for r in can_rows
-        )

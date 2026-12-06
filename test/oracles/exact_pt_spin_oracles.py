@@ -1,4 +1,4 @@
-"""Finite-torus exact spin-ED oracles & `kitaev-numerics#31` susceptibility anchors (Track F4-02).
+"""Local finite-torus exact spin-ED comparison oracles (test-only per ADR-003).
 
 Provides:
 1. Standard Pauli Zeeman matrix `V = -sum_i (h_x sigma^x + h_y sigma^y + h_z sigma^z)` fixing
@@ -6,18 +6,14 @@ Provides:
 2. Exact `2^N` spin-Hilbert Kitaev Hamiltonian `H_K`, commuting plaquette operators `{W_p}`,
    and joint flux-free projector `P_ff = prod_p (I + W_p) / 2` (`W001-FND-03`).
 3. Fast sparse `P_0`-deflated real-split CG zero-field susceptibility oracle (`N <= 12`)
-   cross-checked against `kitaev-numerics#31` (`zero_field_susceptibility_n8_n12_n18.dat`).
+   cross-checked against `kitaev-numerics#31` (`data/external/kitaev_numerics/zero_field_susceptibility_n8_n12_n18.dat`).
 """
 
 from __future__ import annotations
 
-import hashlib
-import json
 from collections.abc import Sequence
 from dataclasses import dataclass
 from math import sqrt
-from pathlib import Path
-from typing import Literal
 
 import numpy as np
 from numpy.typing import NDArray
@@ -25,11 +21,6 @@ from scipy.sparse import csr_matrix
 from scipy.sparse.linalg import LinearOperator, cg, eigsh
 
 from kitaev_mf.services.gutzwiller_projection import torus_bonds, torus_plaquettes
-
-KITAEV_NUMERICS_CHI_EXPORT_SHA256 = (
-    "ddfa082714e5409f40eb21cc3144a8cb5fc07dfc5f4f3ab7bf9be60cd6f92c9c"
-)
-KITAEV_NUMERICS_CHI_EXPORT_GIT_SHA = "7df0f77177a1c224f1973cd095b15357af616fc0"
 
 
 @dataclass(frozen=True, slots=True)
@@ -53,83 +44,6 @@ class SpinEDSusceptibilityOracle:
     e_p_ff_min: float | None = None
     e_q_flux_min: float | None = None
     delta_flux: float | None = None
-
-
-@dataclass(frozen=True, slots=True)
-class ExternalSusceptibilityAnchor:
-    """Pinned `kitaev-numerics#31` exact static susceptibility anchor (Pauli K=-1, [111])."""
-
-    n_sites: int
-    nx: int
-    ny: int
-    div3: int
-    g0: int
-    energy_per_site: float
-    first_gap: float
-    chi_iso_111: float
-    chi_adiab_111: float
-    chi_iso_111_spin_half: float
-    chi_adiab_111_spin_half: float
-    w111_min_eig: float
-    w111_max_eig: float
-    method: str
-    source_sha256: str = KITAEV_NUMERICS_CHI_EXPORT_SHA256
-    source_mode: Literal["packaged_snapshot", "canonical_export", "custom_file"] = (
-        "packaged_snapshot"
-    )
-    source_path: str | None = None
-
-
-KITAEV_NUMERICS_CHI_ANCHORS: tuple[ExternalSusceptibilityAnchor, ...] = (
-    ExternalSusceptibilityAnchor(
-        8,
-        2,
-        2,
-        0,
-        1,
-        -0.866025403784,
-        0.4560672753,
-        2.154700538379,
-        2.154700538379,
-        0.538675134595,
-        0.538675134595,
-        2.1547005384,
-        2.1547005384,
-        "dense_eigh",
-    ),
-    ExternalSusceptibilityAnchor(
-        12,
-        2,
-        3,
-        0,
-        4,
-        -0.816690225020,
-        0.4291672597,
-        2.885769132372,
-        3.457647640264,
-        0.721442283093,
-        0.864411910066,
-        2.6951429631,
-        3.4576476403,
-        "dense_eigh",
-    ),
-    ExternalSusceptibilityAnchor(
-        18,
-        3,
-        3,
-        1,
-        3,
-        -0.793972367896,
-        0.2168642461,
-        3.343038701081,
-        3.343038701081,
-        0.835759675270,
-        0.835759675270,
-        3.3430387011,
-        3.3430387011,
-        "p0_deflated_lanczos_cg",
-    ),
-)
 
 
 def build_standard_spin_zeeman_operator(
@@ -334,90 +248,3 @@ def compute_exact_spin_ed_susceptibility_oracle(
         e_q_flux_min=e_q_flux,
         delta_flux=d_flux,
     )
-
-
-def load_kitaev_numerics_chi_anchors(
-    dat_path: str | Path | None = None,
-    *,
-    require_canonical_hash: bool = True,
-    verify_meta: bool = True,
-) -> tuple[ExternalSusceptibilityAnchor, ...]:
-    """Load `kitaev-numerics#31` static susceptibility anchors from `.dat` or packaged snapshot.
-
-    When ``dat_path is None``, returns the packaged ``KITAEV_NUMERICS_CHI_ANCHORS`` snapshot
-    with ``source_mode="packaged_snapshot"``. When ``dat_path`` is explicitly provided:
-    - missing files raise ``FileNotFoundError`` (never silently falling back to packaged values);
-    - the actual file SHA-256 is computed and verified against a sibling ``.meta.json`` when
-      ``verify_meta=True`` and the sidecar exists;
-    - ``require_canonical_hash=True`` (default) rejects any digest other than
-      ``KITAEV_NUMERICS_CHI_EXPORT_SHA256`` with ``ValueError``;
-    - when ``require_canonical_hash=False`` is passed intentionally for custom data, returned rows
-      carry the file's actual ``source_sha256``, ``source_mode="custom_file"`` (or
-      ``"canonical_export"`` if it matches), and ``source_path=str(path)``.
-    """
-    if dat_path is None:
-        return KITAEV_NUMERICS_CHI_ANCHORS
-    path = Path(dat_path)
-    if not path.is_file():
-        raise FileNotFoundError(f"Requested susceptibility anchor file not found: {path}")
-
-    raw_bytes = path.read_bytes()
-    actual_sha256 = hashlib.sha256(raw_bytes).hexdigest()
-
-    if verify_meta:
-        meta_path = path.with_suffix(".meta.json")
-        if meta_path.is_file():
-            meta = json.loads(meta_path.read_text(encoding="utf-8"))
-            if not isinstance(meta, dict) or not isinstance(meta.get("sha256"), str):
-                raise ValueError(f"Invalid susceptibility metadata sidecar: {meta_path}")
-            if meta["sha256"] != actual_sha256:
-                raise ValueError(
-                    f"Metadata SHA-256 mismatch for {path}: "
-                    f"meta={meta['sha256']} actual={actual_sha256}"
-                )
-
-    is_canonical = actual_sha256 == KITAEV_NUMERICS_CHI_EXPORT_SHA256
-    if require_canonical_hash and not is_canonical:
-        raise ValueError(
-            f"Susceptibility anchor SHA-256 mismatch for {path}: "
-            f"actual={actual_sha256} expected={KITAEV_NUMERICS_CHI_EXPORT_SHA256}"
-        )
-
-    source_mode: Literal["canonical_export", "custom_file"] = (
-        "canonical_export" if is_canonical else "custom_file"
-    )
-    rows: list[ExternalSusceptibilityAnchor] = []
-    header: list[str] | None = None
-    for raw_line in raw_bytes.decode("utf-8").splitlines():
-        line = raw_line.strip()
-        if not line or line.startswith("#"):
-            continue
-        parts = line.split()
-        if header is None:
-            header = parts
-            continue
-        rec = dict(zip(header, parts, strict=True))
-        rows.append(
-            ExternalSusceptibilityAnchor(
-                int(rec["N_sites"]),
-                int(rec["nx"]),
-                int(rec["ny"]),
-                int(rec["div3"]),
-                int(rec["g0"]),
-                float(rec["energy_per_site"]),
-                float(rec["first_gap"]),
-                float(rec["chi_iso_111"]),
-                float(rec["chi_adiab_111"]),
-                float(rec["chi_iso_111_spin_half"]),
-                float(rec["chi_adiab_111_spin_half"]),
-                float(rec["w111_min_eig"]),
-                float(rec["w111_max_eig"]),
-                rec["method"],
-                source_sha256=actual_sha256,
-                source_mode=source_mode,
-                source_path=str(path),
-            )
-        )
-    if not rows:
-        raise ValueError(f"Susceptibility anchor file contains no data rows: {path}")
-    return tuple(rows)

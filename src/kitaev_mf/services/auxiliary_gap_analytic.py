@@ -38,7 +38,7 @@ from kitaev_mf.domain.parameters import ModelParameters
 from kitaev_mf.domain.solver import SolverConfig
 from kitaev_mf.services.cubic_gap_perturbation import K_DIRAC
 from kitaev_mf.services.energetics import compute_gaussian_energy
-from kitaev_mf.services.exact_pt_spin_oracles import (
+from kitaev_mf.services.external_chi_anchors import (
     ExternalSusceptibilityAnchor,
     load_kitaev_numerics_chi_anchors,
 )
