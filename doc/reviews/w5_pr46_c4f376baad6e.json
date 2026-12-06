@@ -1,0 +1,35 @@
+{
+  "schema_version": 2,
+  "review_kind": "W5_red_team",
+  "review_scope": "release_main",
+  "red_team_mode": "R-Audit",
+  "risk": "R2",
+  "uow_id": "KMF-PR46-HC04-MULTICELL-PHASE-DIAGRAMS",
+  "issue": "lufreitas0000/kitaev-mf#46",
+  "candidate_commit": "c4f376baad6eefbe1e5f453750c642c1032968a9",
+  "base_commit": "0e644704abd36b41591a973760e015d79f3f7ee7",
+  "branch": "feat/f3b-hc04-multicell-phase-diagrams",
+  "author_agent": "antigravity-execution",
+  "author_lineage": "gemini-4-neon-xhigh",
+  "reviewer_agent": "w5-codex-pr46",
+  "reviewer_lineage": "openai-codex-gpt",
+  "timestamp_utc": "2026-12-06T22:22:05Z",
+  "verdict": "APPROVE",
+  "prior_art_sources": [
+    "[Rau, Lee and Kee (2014), Generic Spin Model for the Honeycomb Iridates beyond the Kitaev Limit](https://journals.aps.org/prl/abstract/10.1103/PhysRevLett.112.077204)",
+    "[Wang, Normand and Liu (2019), One Proximate Kitaev Spin Liquid in the K–J–Γ Model on the Honeycomb Lattice](https://journals.aps.org/prl/abstract/10.1103/PhysRevLett.123.197201)",
+    "[Wang, Zhao, Wang and Liu (2020), Multinode quantum spin liquids on the honeycomb lattice, sections II–III on the K–Γ–Γ′ model and projected trial states](https://arxiv.org/html/2003.10488)"
+  ],
+  "non_llm_oracles_checked": [
+    "git rev-parse HEAD origin/main matched candidate_commit and base_commit. git rev-parse --abbrev-ref HEAD matched the requested branch. git merge-base --is-ancestor origin/main HEAD exited 0. git cat-file -t c4f376baad6eefbe143ee8cf61440c7f79609641f1 failed because the alternate SHA in the opening instructions does not resolve locally. GIT_OPTIONAL_LOCKS=0 git status --porcelain was empty before and after the audit.",
+    "git diff --name-only 3b2b6960ccfefa887ca7189c6062a5af3dba56ff..HEAD -- '*.py' and git diff --name-only f33d81e21bc4eb143ee8cf61440c7f79609641f1..HEAD -- 'data/' 'src/' 'test/' 'scripts/' 'doc/hypotheses/' both returned no paths. The full round-four delta comprised the main TeX note, the Figure 2 and 3 TeX sources, and the discovery log. git diff --check f33d81e21bc4eb143ee8cf61440c7f79609641f1..HEAD exited 0.",
+    "F3-WORDING-B2-REVERSAL passed. The note, Figure 3 caption and discovery log distinguish the Zigzag-versus-QSL trial comparison from the finite-torus ranking. At Γ=0.55 the N=8 dimer remains at −1.062798 with n8_proj_rev=0, and the separate Bloch bound is −1.471138. At Γ=0.65 the N=8 finite-torus ranking switches from the dimer at −1.162033 to the QSL at −1.473893 with n8_proj_rev=1. The N=12 winner is already QSL before projection at both points, with n12_proj_rev=0 and projected energies −1.351205 and −1.473892.",
+    "F3-WORDING-B2-N6 passed. The four committed n6_e_pav_best values at Γ=0.50, 0.55, 0.60 and 0.65 are −1.275362, −1.322077, −1.368520 and −1.414812. The note gives the correctly rounded endpoints −1.2754 and −1.4148.",
+    "F3-WORDING-B1 and F3-FIG02-ED passed. The committed order columns give uniform QSL on the 2- and 4-site cells at every sampled point in [−0.30,+0.40], and on the 6-site cell in [−0.20,+0.40], with kekule_bond winning at −0.30 and −0.25. The spin-1/2 curvature −4(K_Pauli+2Γ_Pauli) gives −0.40 and −0.80 at Γ_Pauli=0.55 and 0.60. Figure 2(a) plots 0.25 times neg_j_min_eig, giving −0.10 and −0.20. Figure 2(b) binds n6_e_ed, n6_e_vap and n8_e_vap, as stated in its caption.",
+    "python3 -B scripts/sync_external_data.py --verify exited 0 and verified six active external datasets. Five legacy datasets were reported in historical_unverified/.",
+    "python3 -B .agents/scripts/repo_governance_gate.py --repo . --base-ref origin/main --json exited 0 with ok=true, no errors and the existing 940-line grandfathering warning for real_space.py. The report listed zero cross-vendor W5 records and an empty target_branch.",
+    "An independent SHA-256 check of git show HEAD:<path> bytes matched all five Wave-3 .dat files to their committed .meta.json sidecars. Both Cut A datasets and Cuts B1, B2 and B3 matched their column lists and row counts. All five sidecars and table headers recorded producer 3b2b6960ccfefa887ca7189c6062a5af3dba56ff and git_dirty=false. Every Python invocation used all six requested environment settings."
+  ],
+  "findings": [],
+  "summary": "All four round-three findings are resolved in the audited local candidate. The B2 wording now identifies the N=8 dimer-to-QSL switch at Γ=0.65 and distinguishes it from the separate Bloch bound at Γ=0.55 and the unchanged N=12 QSL rankings. The audit used the schema’s candidate SHA, which matches HEAD. Agent vs. ⭐ PI ownership — the owning agent handles review-record integration, and ⭐ PI retains the merge decision."
+}
