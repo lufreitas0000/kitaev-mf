@@ -1,0 +1,71 @@
+\begin{tikzpicture}[
+  font=\footnotesize,
+  >=Stealth,
+  card/.style={draw=#1, fill=#1!7, rounded corners=3pt, line width=0.9pt, inner sep=5.5pt, align=left},
+  prop/.style={draw=navy, line width=1.1pt},
+  wavy/.style={decorate, decoration={snake, amplitude=1.4pt, segment length=4.2pt}, line width=0.95pt}
+]
+  \definecolor{navy}{HTML}{1A365D}
+  \definecolor{tealc}{HTML}{1B6B5A}
+  \definecolor{crim}{HTML}{9B1B30}
+  \definecolor{slatec}{HTML}{4A5568}
+  \definecolor{warmbg}{HTML}{F7F3EA}
+
+  % ==================== LEFT COLUMN (a): SO(4) & AQFT Lift Structure ====================
+  \node[card=navy, text width=7.7cm, anchor=north west] (so4) at (0, 0) {%
+    {\bfseries Local Clifford Room $\mathcal{F}_j = \mathcal{F}_{+,j} \oplus \mathcal{F}_{-,j} \cong \mathbb{C}^4$}\\[3pt]
+    $\mathfrak{so}(4) = \mathfrak{su}(2)_L \oplus \mathfrak{su}(2)_R$, \quad $D_j\,\hat{\mathcal{O}}_j(\mathsf{A}) = \hat{\mathcal{O}}_j(\star\mathsf{A})$\\[2pt]
+    $\bullet$ Physical ($D_j\!=\!+1$): $\hat{\mathbf{L}}_j$ ($\star\mathsf{L}^a\!=\!+\mathsf{L}^a$, $\hat{\mathbf{L}}_j^2 = \tfrac{3}{4}P_{+,j}$)\\[1.5pt]
+    $\bullet$ Gauge mirror ($D_j\!=\!-1$): $\hat{\mathbf{R}}_j$ ($\star\mathsf{R}^a\!=\!-\mathsf{R}^a$, $\hat{\mathbf{R}}_j = \mathbf{0}$ on $\mathcal{F}_{+,j}$)};
+
+  \node[anchor=south west, font=\bfseries\footnotesize, text=navy] at ($(so4.north west) + (0, 0.08cm)$)
+    {(a) Constrained $\mathrm{SO}(4)$ Kinematics \& Kitaev Lift};
+
+  \node[card=tealc, text width=7.7cm, anchor=north west] (aqft) at ($(so4.south west) + (0, -0.52cm)$) {%
+    {\bfseries AQFT Compression $\mathcal{C}_\iota$ vs.\ Unphysical Ideal $\mathcal{I}_{\mathrm{unphys}}$}\\[3pt]
+    $\widehat{H} = \begin{pmatrix} H & 0 \\ 0 & \widehat{H}_\perp \end{pmatrix} = \pi_+(H) + \widehat{H}_\perp \in \mathcal{B}_{\mathrm{inv}}$, \quad $\mathcal{C}_\iota(\widehat{H}) = H$\\[2pt]
+    Fixed lift: $\hat{O}_{j}^a \equiv \hat{L}_j^a - \hat{R}_j^a = \tfrac{\mathrm{i}}{2}\gamma_j^a\gamma_j^0$ ($\operatorname{Pf}=0$, claw $K_{1,3}$,\\
+    unit Kitaev matter-link weight; $\pi_+(S_j^a) = \hat{L}_j^a P_G$ globally)};
+
+  \draw[->, navy, line width=1.05pt] (so4.south) -- (aqft.north);
+
+  % ==================== RIGHT COLUMN (b): Non-Convex M_QF & 2PI Resolution ====================
+  \node[card=warmbg, draw=slatec, text width=7.9cm, anchor=north west] (state) at ($(so4.north east) + (0.65cm, 0)$) {%
+    {\bfseries\color{navy} State-Space Hierarchy \& Variational Bracket}\\[3pt]
+    $\mathcal{M}_{\mathrm{QF}}$ (non-convex Wick states, pure $\mathrm{OGr}(2N,4N)$) $\subsetneq \mathcal{S}(\mathcal{F}_\Lambda) \subset \mathcal{S}_{\mathrm{SDP}}^{(2)}$\\[2pt]
+    $\bullet$ AFM singlet ($\Omega\!\equiv\!\mathbf{0},\, \kappa_4\!=\!-1$) lies strictly outside $\mathcal{M}_{\mathrm{QF}}$.\\[1.5pt]
+    $\bullet$ Bracket: $E_{\mathrm{SDP}}^{(2)} \le E_0 \le E_{\mathrm{MF}}^{\mathrm{proj}}$ (requires $\langle\Psi_{\mathrm{G}}|P_G|\Psi_{\mathrm{G}}\rangle > 0$).};
+
+  \node[anchor=south west, font=\bfseries\footnotesize, text=navy] at ($(state.north west) + (0, 0.08cm)$)
+    {(b) Variational Manifold $\mathcal{M}_{\mathrm{QF}}$ \& Fierz-Free $2\mathrm{PI}$ Action};
+
+  % Align bottom-right card top with aqft.north so columns balance cleanly
+  \coordinate (twopiTL) at ($(state.west |- aqft.north)$);
+  \node[card=crim, text width=7.9cm, anchor=north west] (twopi) at (twopiTL) {%
+    {\bfseries $2\mathrm{PI}$ Luttinger--Ward $\Phi_{\mathrm{LW}}^{\mathrm{HF}}[G]$ vs.\ Static $1\mathrm{PI}$ Fierz Bias}\\[4pt]
+    \rule{0pt}{1.52cm}};
+
+  % Draw Hartree double-bubble + Oyster diagrams strictly inside the reserved bottom band of (twopi)
+  \begin{scope}[shift={($(twopi.south west) + (0.44cm, 0.98cm)$)}]
+    % Mini double-bubble
+    \draw[prop] (0,0) circle (0.21cm);
+    \draw[prop] (0.82,0) circle (0.21cm);
+    \draw[wavy, crim] (0.21,0) -- (0.61,0);
+    \fill[crim] (0.21,0) circle (1.2pt) (0.61,0) circle (1.2pt);
+    \node[font=\tiny, text=navy] at (0.41, -0.44) {Hartree ($D$)};
+    % Plus
+    \node[font=\scriptsize\bfseries, text=slatec] at (1.30, 0) {$+$};
+    % Mini oyster
+    \draw[prop] (1.92,0) circle (0.27cm);
+    \draw[wavy, crim] (1.65,0) -- (2.19,0);
+    \fill[crim] (1.65,0) circle (1.2pt) (2.19,0) circle (1.2pt);
+    \node[font=\tiny, text=tealc] at (1.92, -0.44) {Oyster ($F_1\!+\!F_2$)};
+    % Right summary text (clean gutter from Oyster label)
+    \node[font=\scriptsize, text=black!85, align=left, anchor=west] at (2.82, -0.04) {%
+      Exact unit weights $(1,1,1)$\\
+      $\Sigma_{\mathrm{HF}} = \tfrac{\mathrm{i}}{2}\mathbf{A}_{\mathrm{int}}(\Omega)$,\; $E_{\mathrm{const}}\!=\!-E^{(2)}$\\
+      ($1\mathrm{PI}$ dimer bias: $h_c^{\mathrm{sym}} = \tfrac{K}{4} \neq \tfrac{K}{2}$)};
+  \end{scope}
+
+  \draw[->, tealc, line width=1.05pt] (state.south) -- (twopi.north);
+\end{tikzpicture}

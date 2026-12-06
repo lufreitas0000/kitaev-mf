@@ -1,0 +1,44 @@
+{
+  "schema_version": 2,
+  "review_kind": "W5_red_team",
+  "review_scope": "release_main",
+  "red_team_mode": "R-Audit",
+  "risk": "R2",
+  "uow_id": "KMF-PR49-CONVENTIONS-V3",
+  "issue": "lufreitas0000/kitaev-mf#49",
+  "candidate_commit": "f4345ba44ca6b8e86ade7ae43a375c87dde63b03",
+  "base_commit": "9ff662828c45172effa947a1075d596f9c73cf04",
+  "branch": "doc/f1-conventions-v3-v15-sync",
+  "author_agent": "antigravity-execution",
+  "author_lineage": "gemini-4-neon-xhigh",
+  "reviewer_agent": "w5-codex-pr49",
+  "reviewer_lineage": "openai-codex-gpt",
+  "timestamp_utc": "2026-12-06T16:03:31Z",
+  "verdict": "APPROVE",
+  "prior_art_sources": [
+    "Kitaev derives the chiral Majorana hopping and its relation to the gap in section 6. The relative sign between the two software kernels was checked directly. [Kitaev, Anyons in an exactly solved model and beyond](https://arxiv.org/pdf/cond-mat/0506438)",
+    "Equation 19 gives the integer-spin rotation planes with weights 1 through j. The direct-sum lift sign follows by multiplying the endpoints of the lifted rotations in those planes. [Schaden and Reuther, Bilinear Majorana representations for spin operators with spin magnitudes S > 1/2](https://arxiv.org/html/2212.07837)",
+    "The Spin lifting obstruction is the pullback of the universal second Stiefel–Whitney class through the classifying map. [Cohen, The Topology of Fiber Bundles, Theorem 7.38 and Lemma 7.41](https://virtualmath1.stanford.edu/~ralph/math215b/book.pdf#page=222)",
+    "The Fourier representation of the Dirac delta gives the normalized distribution used to evaluate the auxiliary-field slice. [NIST DLMF, Eq. 1.17.12](https://dlmf.nist.gov/1.17.E12)"
+  ],
+  "non_llm_oracles_checked": [
+    "Verified `git rev-parse HEAD` and `git rev-parse origin/main`. The candidate descends from `origin/main` and `eef3a46`. Both `git diff --check origin/main..HEAD` and `git diff --check eef3a46..HEAD` passed. The full `git diff eef3a46..HEAD` contains three line replacements across `KNOWLEDGE_MAP.md` and the theory TeX source. Read the schema reference and the preceding audit record. The working tree remained clean and no repository files were modified.",
+    "F2 passed. `KNOWLEDGE_MAP.md:7` names both `ksl-sc-bilayer` and `kitaev-coherent-spectroscopy` and states their opposite oriented hopping signs at equal positive κ under r = (−m₂, −m₁). On a periodic 4 × 4 torus with κ = 1/8, the live builders agreed entrywise in the nearest-neighbor sector after the bond-color- and sublattice-preserving map and conversion to a common skew-matrix normalization. The same oriented chiral entry was −1/4 in the bilayer kernel and +1/4 in spectroscopy. Reversing the bilayer κ made the full matter matrices agree entrywise.",
+    "F3 passed. The theory notes now assign (−1)^(j(j+1)/2) to one integer-spin block and give the product over blocks for a direct sum. Each rotation plane of weight m contributes (−1)^m to the Spin lift. The integer weights 1 through j sum to j(j+1)/2. Explicit endpoint checks give −1 for each of j = 1 and j = 2, and +1 for W₁ ⊕ W₁ ⊕ ℝ.",
+    "F4 passed. The displayed Fourier identity retains both φ and the real Fourier multipliers, with the full exponent −Δτ[U_int(φ) + Σ_I i μ̃_I(O_I − φ_I)]. Integrating the multipliers distributionally imposes φ_I = O_I on each joint eigenspace. Symbolic delta integration recovered the exact weight on all eight commuting cubic eigenstates. At Δτ = k = 1, the all-positive eigenstate gives exp(−1/8) = 0.8824969025845955. The text separately identifies Eq. `eq:hs-repulsive-exact` as the r = 2 holomorphic integral in (φ₁, φ₂). Gauss–Hermite quadrature on that contour agreed with the quadratic Boltzmann factor to 2.22e−16 for both coupling signs and all four joint eigenstates tested.",
+    "Carried forward the verified F1, F5 and F6 passes from `eef3a46`. The delta preserves the live v2.0 wire-tag distinction, the Markdown table fixes and the corrected coefficient and notation.",
+    "Ran `OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 PYTEST_ADDOPTS='-p no:cacheprovider --capture=sys' .venv/bin/pytest -q test/unit/test_qsl_convention_bridge.py test/unit/test_algebra.py`. All 11 tests passed.",
+    "Ran `python3 -B .agents/scripts/repo_governance_gate.py --repo . --base-ref origin/main --json`. It returned `ok: true` with zero errors and the existing grandfathered 940-line warning for `real_space.py`.",
+    "Verified the existing `majorana_scmft_theory_v1.5.pdf`. Its 72 pages and 1,207,606 bytes match the final LaTeX log, and its extracted text contains the revised lift and slice formulas. The final LaTeX and BibTeX logs each have zero warnings. All 18 tracked TeX and bibliography inputs match their recorded latexmk MD5s and the candidate Git blobs. The PDF MD5 is `2b413b7f7fb615a5131dadab645b2f3f`. The build record provides input digests, page count and byte count. An independent reference digest for the PDF itself was unavailable."
+  ],
+  "findings": [
+    {
+      "id": "F3-NOTE",
+      "severity": "non-blocking",
+      "category": "COHOMOLOGY_NOTATION",
+      "location": "doc/notes/majorana_scmft_theory/majorana_scmft_theory.tex:1807",
+      "observation": "The inherited notation H²(SO(3), ℤ₂) is ambiguous. The Stiefel–Whitney class of the representation is the pullback in H²(BSO(3), ℤ₂). The displayed lift sign and direct-sum product are correct. [Cohen, The Topology of Fiber Bundles, Theorem 7.38 and Lemma 7.41](https://virtualmath1.stanford.edu/~ralph/math215b/book.pdf#page=222)"
+    }
+  ],
+  "summary": "APPROVE the focused final delta re-audit. F2, F3 and F4 are resolved on the pinned candidate. F1, F5 and F6 carry forward from the preceding audit. The requested unit tests and local governance check passed, and the existing PDF matches the candidate source digests and final build log. Agent vs. ⭐ PI ownership — no blocking audit corrections or new PI scientific decisions. The existing owner retains the merge decision."
+}

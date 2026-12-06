@@ -1,0 +1,62 @@
+{
+  "columns": [
+    "model",
+    "angle",
+    "h_pauli",
+    "h_spin12",
+    "pol_gauge_stable",
+    "e_2site_qsl",
+    "e_2site_pol",
+    "unproj_2s_winner",
+    "rpa_lam_min",
+    "n8_e_ed",
+    "n8_unproj_win",
+    "n8_proj_win",
+    "n8_e_pav_best",
+    "n8_e_vap",
+    "n8_vap_w",
+    "n8_proj_rev",
+    "n8_sand_ok",
+    "n8_max_g",
+    "n12_e_ed",
+    "n12_e_pav_best",
+    "n12_e_vap",
+    "n12_proj_rev",
+    "n12_sand_ok"
+  ],
+  "conventions_version": "conventions-v3.0",
+  "dataset": "hc04_cut_b3_field_angles_projection",
+  "generated_utc": "2026-12-06T21:35:01.048752+00:00",
+  "geometry": "primitive_2site (10x10) + torus_2x2_N8 + torus_2x3_N12",
+  "git_dirty": false,
+  "git_sha": "3b2b6960ccfefa887ca7189c6062a5af3dba56ff",
+  "hypothesis_contract": "HC-04",
+  "n_rows": 48,
+  "parameters": {
+    "angles": [
+      "111",
+      "110",
+      "001"
+    ],
+    "fields_pauli": [
+      0.0,
+      0.05,
+      0.1,
+      0.2,
+      0.3,
+      0.38,
+      0.5,
+      0.6
+    ],
+    "models": [
+      "pure_kitaev",
+      "rucl3_ray"
+    ],
+    "n12_projection_reversals": 3,
+    "n8_projection_reversals": 6
+  },
+  "schema_version": 2,
+  "sha256": "e66f223a313073d4b726822502da2d622ad40fa77d5d9dc74aeb51a0079f86e4",
+  "source_repo": "kitaev-mf",
+  "unit_convention": "conventions-v3.0 (internal Pauli kernel; J_spin12 = 4*J_Pauli, h_spin12 = 2*h_Pauli)"
+}

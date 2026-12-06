@@ -1,0 +1,13 @@
+# Benchmark: field_111_hc02_n12.dat (majorana_scmft_brief Fig. 3b)
+# Generated: 2026-12-04T03:19:22+00:00 | Git SHA: 1a39e3a | Source: data/processed/benchmarks/wave1/hc02_ed_sdp_scmft_sandwich.dat (N=12, 2x3 APBC)
+# Units: spin-1/2 (K=-1, h_spin = h_Pauli/2, E_spin = E_Pauli/4); exact sandwich E_SDP <= E_ED <= E_proj_exact
+# Columns: h_spin  e_sdp  e_ed  e_proj_exact  e_mf_unproj  e_pol_analytic
+h_spin e_sdp e_ed e_proj_exact e_mf_unproj e_pol_analytic
+  0.0000    -0.216506    -0.204173    -0.204173    -0.196801    -0.125000
+  0.0100    -0.219565    -0.204346    -0.204291    -0.196839    -0.130000
+  0.0243    -0.223997    -0.205206    -0.204868    -0.197023    -0.137125
+  0.0500    -0.232222    -0.208840    -0.207144    -0.197750    -0.150000
+  0.1250    -0.257757    -0.233514    -0.224030    -0.202943    -0.187500
+  0.1663    -0.272768    -0.250052    -0.240899    -0.208133    -0.208125
+  0.2000    -0.285522    -0.264162    -0.225000    -0.225000    -0.225000
+  0.2500    -0.305130    -0.285725    -0.250000    -0.250000    -0.250000

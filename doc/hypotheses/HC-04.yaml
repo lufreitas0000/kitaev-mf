@@ -1,0 +1,98 @@
+id: HC-04
+title: Extended J-K-Gamma-Gamma'-h Phase-Diagram Skeleton, Klein Duality, RPA Unit-Cell Selection & Physical Projection Gate
+stream: phase-diagram-and-projection
+wave: Wave-3
+status: active
+version: '1.0'
+statement: 'Across the extended J-K-Gamma-Gamma''-h honeycomb phase diagram, (i) 4-sublattice Klein duality maps (K, J) <-> (K + 2J, -J) identically across exact small clusters and multi-sublattice scMFT, (ii) momentum-resolved static RPA H_fluct(q) around the 2-site QSL predicts the minimal magnetic unit cell (2-site Gamma, 4-site M Stripy/Zigzag, 6-site K 120-deg, or incommensurate supercell) needed before dense multi-cell sweeps, and (iii) enforcing the positive-weight (w > 1e-14) Gutzwiller projection gate resolves every unprojected eta=-1 branch-ordering artifact relative to exact ED / projected variational upper bounds.'
+claim: 'Across the extended J-K-Gamma-Gamma''-h honeycomb phase diagram, (i) 4-sublattice Klein duality maps (K, J) <-> (K + 2J, -J) identically across exact small clusters and multi-sublattice scMFT, (ii) momentum-resolved static RPA H_fluct(q) around the 2-site QSL predicts the minimal magnetic unit cell (2-site Gamma, 4-site M Stripy/Zigzag, 6-site K 120-deg, or incommensurate supercell) needed before dense multi-cell sweeps, and (iii) enforcing the positive-weight (w > 1e-14) Gutzwiller projection gate resolves every unprojected eta=-1 branch-ordering artifact relative to exact ED / projected variational upper bounds.'
+model: 'Multi-cell translationally invariant 4-Majorana KKT scMFT (2-site primitive, 4-site rectangular, 8-site 2x2, 6-site sqrt(3)xsqrt(3), and 18-site 3x3) with static RPA chi_MF(q), positive-weight (w > 1e-14) Gutzwiller PAV/VAP projection, and exact finite-torus spin-ED oracles'
+assumptions:
+  - Canonical conventions-v3.0 spin-1/2 vs internal Pauli coupling bridge (J_spin = 4 J_Pauli, h_spin = 2 h_Pauli, pure FM Kitaev K_Pauli = -1.0, Bloch Fourier phase exp(-i k . R))
+  - Uniform 4-sublattice Klein duality applies strictly on the Kitaev-Heisenberg manifold (Gamma = Gamma' = D = 0, h = 0) across rectangular_4site (with O_Z quasi-periodic twist) and even-supercell geometries (2x2 zero-twist)
+  - Unrestricted site-resolved KKT gauge multiplier vectors lambda_i enforcing local <R_hat_i> = 0 to <= 1e-10 (no zero-lambda or scalar-lambda truncation)
+  - Mandatory #27 physical projection gate (w = <Phi|P_G|Phi> > 1e-14) separating unprojected eta=-1 mean-field roots from physical spin-space variational upper bounds
+parameter_domain:
+  cut_a_kh_circle: "K = sin(phi), J = cos(phi) for phi in [0, 2*pi) (multi-cell unprojected & Klein duality + N=8,12 ED/PAV/VAP checks)"
+  cut_b1_k_gamma: "K = -1.0, Gamma in [-0.6, +0.6], Gamma' = 0.0, h = 0"
+  cut_b2_rucl3_ray: "K = -1.0, Gamma' = -0.10, Gamma in [0.0, +0.65], h = 0"
+  cut_b3_field_angles: "h in [0.0, 0.6] along [111], [110], [001] at (K=-1, Gamma=0, Gamma'=0) and (K=-1, Gamma=0.3, Gamma'=-0.10)"
+  unit_cells: "[primitive_2site, rectangular_4site, supercell_8site_2x2, hexagonal_6site_sqrt3, supercell_18site_3x3]"
+  projection_clusters: "[N=8 (2x2 torus), N=12 (2x3 torus)]"
+observable: 'Multi-cell unprojected & Gutzwiller-projected energy per site E/N, Klein-duality residual, polarized -J > 0 gauge-stability spectrum, RPA fluctuation Hessian lambda_min(H_fluct(q)), physical weight w, and ED/VAP/PAV variational ordering'
+observables:
+  - Multi-cell unprojected KKT scMFT energy per site E_MF/N and magnetic/bond order classification
+  - Four-sublattice Klein duality energy & spectral residual |E(K,J) - E(K+2J,-J)|
+  - Polarized KKT multiplier residual ||lambda_v2^* + h_eff||_inf and -J > 0 stability eigenvalues
+  - Static RPA fluctuation Hessian minimum eigenvalue lambda_min(H_fluct(q)) and leading wavevector q^*
+  - Physical Gutzwiller weight w = <Phi|P_G|Phi> and exact finite-torus ordering E_ED <= E_VAP <= E_PAV
+metrology:
+  estimator: 'Exact multi-cell KKT-scMFT energies, static RPA H_fluct(q) eigenvalues, exact 2^N Thouless/Pfaffian PAV & VAP Gutzwiller projection, and exact finite-torus spin-ED oracles'
+  uncertainty_quantifier: 'Deterministic symmetry/FD/ED residuals plus non-parametric BCa 95% bootstrap CIs (N >= 50, B >= 1000) whenever stochastic VMC sampling is invoked'
+  bayesian_criterion: 'not_applicable for deterministic exact symmetry, static RPA, and exact finite-cluster variational inequalities; non-parametric BCa 95% CIs required for stochastic VMC'
+  method: 'Multi-cell multi-seed scMFT phase competition audited by exact 4-sublattice Klein duality, -J > 0 polarized stability, momentum-resolved static RPA chi_MF(q), positive-weight (w > 1e-14) PAV/VAP Gutzwiller projection, and exact small-cluster spin-ED'
+  support_if: >-
+    Klein duality energy & spectrum residual |E(K,J) - E(K+2J,-J)| <= 1e-12 across 4-site
+    rectangular scMFT, 2x2 supercell scMFT, 8-site periodic ED, and 4-site open-star Fock;
+    polarized KKT multiplier residual ||lambda_v2^* + h_eff||_inf <= 1e-12 and Bloch-map
+    self-consistency <= 1e-12 throughout the exact -J > 0 stability window;
+    static RPA uniform susceptibility matches response.py central difference to <= 1e-5 at Gamma,
+    folded 4-site FD to <= 1e-10 at M, and C3/inversion symmetries to <= 1e-12;
+    every multi-cell phase-diagram winner retained for physical ranking passes physical weight
+    w > 1e-14, KKT gauge residual <= 1e-10, and exact/VMC projected variational ordering
+    (E_ED <= E_VAP <= E_PAV within 2*sigma BCa CI);
+    where RPA predicts M-point or K-point softening (lambda_min(H_fluct) <= 0), the corresponding
+    enlarged cell (4-site or 6-site/3x3) yields strictly lower projected variational energy than
+    the 2-site QSL.
+  refute_if: >-
+    Any Kitaev-Heisenberg Klein-dual pair violates |E(K,J) - E(K+2J,-J)| > 1e-9 or breaks
+    FM <-> Stripy / Neel <-> Zigzag correspondence;
+    static RPA Gamma susceptibility diverges from response.py FD by > 1e-3 on converged gapped
+    states;
+    a zero-weight (w <= 1e-14) or projection-inverted unprojected eta=-1 root is admitted as a
+    physical phase winner without raising ZeroPhysicalWeightError / projection reranking;
+    enlarged-cell multi-basin projected sweeps discover a lower-energy commensurate order missed
+    by the RPA q^* classification across the tested rays (indicates a first-order transition
+    invisible to local 2-site Hessian; must be logged in LOG_DISCOVERY_AND_PIVOTS.md).
+design:
+  cluster_geometry: 'Translationally invariant honeycomb unit cells (2-site, 4-site rectangular, 8-site 2x2, 6-site sqrt(3)xsqrt(3), 18-site 3x3) + periodic N=8 (2x2) and N=12 (2x3) projection/ED tori'
+  system_sizes: '[2, 4, 6, 8, 12, 18]'
+  seeds_per_point: 5
+depends_on:
+  - HC-02
+  - kitaev-mf#27
+  - kitaev-mf#29
+  - kitaev-numerics:M1.1
+dependencies:
+  - HC-02
+  - kitaev-mf#27
+  - kitaev-mf#29
+  - kitaev-numerics:M1.1
+owner_notes: >-
+  PI-ratified 2026-12-02 (PI-3 explicit ratification of Track F3B-01 candidate thresholds from
+  doc/rnd/phase_2/f3b_translational_invariant_skeleton_and_hc04_draft.md): locked all five
+  support_if thresholds (Klein <= 1e-12, polarized KKT <= 1e-12, RPA FD <= 1e-5 at Gamma / <= 1e-10
+  at M / C3 & inversion <= 1e-12, positive-weight w > 1e-14 + KKT <= 1e-10 + E_ED <= E_VAP <= E_PAV
+  within 2*sigma BCa CI, and enlarged-cell lower projected variational energy where RPA softens)
+  and all four refute_if rules, promoting HC-04 directly to active v1.0 for Track F3B-02/F3B-03
+  multi-cell sweeps. Status stays active pending independent W5 Red-Team audit.
+learning_log:
+  - date: "2026-12-02"
+    stream: "phase-diagram-and-projection"
+    entry: "PI-ratified (PI-3, version 1.0): locked all HC-04 support_if and refute_if thresholds verbatim from Track F3B-01 candidate draft (f3b_translational_invariant_skeleton_and_hc04_draft.md) and promoted HC-04 to status: active to authorize Track F3B-02 multi-cell sweeps and Track F3B-03 theory note."
+  - date: "2026-12-02"
+    stream: "phase-diagram-and-projection"
+    entry: "Track F3B-02/F3B-03 empirical execution (e3866f6, 5 ACID wave3 datasets, git_dirty: false, conventions-v3.0): (1) Folding parity <= 2.0e-15 across 4/6/8/18-site cells; (2) Cut A 4-sublattice Klein duality <= 6.66e-16 across all 40 angles (rectangular_4site O_Z-diagonal, 2x2 unrestricted, N=8 ED); (3) Polarized -J > 0 gauge stability hits exact zero at Gamma=+0.50; (4) #27 positive-weight gate rejected 10 Cut-A FM/Stripy w=0 ghost dimers, 7 finite-cluster w=0 branches, and a newly discovered 6-site decoupled Kekule-O w=0 ghost plaquette at Gamma >= +0.45 (Slices B1/B2, w_hex <= 1.1e-16) while certifying 100% E_ED <= E_VAP <= E_PAV sandwiches (24/24 Cut A, 48/48 N=8 and 30/30 N=12 Cut B3, max |g| <= 9.99e-11); (5) On N=6 sqrt(3) where RPA K-point softens (Gamma in {-0.40,-0.50,-0.60}), 6-site VAP strictly beats projected 2-site QSL; (6) Caveat logged in LOG_DISCOVERY_AND_PIVOTS.md per refute_if #4: first-order transitions preempt local 2-site RPA on B1 (Gamma=-0.35 FM), B2 (Gamma=+0.40 Zigzag), and B3 (h=0.38 FM), and gauge-leakage asymmetry drives major projection reversals on Cut A (16/24), Slice B2 (projected Gamma-QSL beating product Zigzag by -0.54 to -0.66/site), and Slice B3 (+30-40% shift in h_c). Status kept active pending W5 Red-Team audit."
+  - date: "2026-12-06"
+    stream: "phase-diagram-and-projection"
+    entry: "W5-remediated regeneration (3b2b6960, all 5 ACID wave3 datasets unified, git_dirty: false, conventions-v3.0): (1) Fail-closed solve_multicell_competition (both winners None on ghost-only pools) and strict finite-torus KKT separation (excluding bloch_2site_projected_bound variational upper bounds from kkt_pool, yielding 13/24 Cut A2 reversals and n8_rev=6, n12_rev=3, max|g|<=9.81e-11 on Cut B3); (2) Fixed oriented p_0 hexagon perimeter (2x+2y+2z bonds) in N=6 sqrt(3) Kekule seed/VAP, yielding genuine finite_cluster_kkt kekule_bond variational trial states beating projected 2-site QSL at B1 Gamma in {-0.40,-0.50,-0.60} (-1.3824, -1.5365, -1.6893); (3) Exposed separate n8_e_pav_bloch_qsl / n12_e_pav_bloch_qsl columns on Slice B2 (finite KKT relaxes to physical dimer -1.0628 at Gamma=0.55 while separate Bloch QSL bound hits -1.4711 vs Zigzag -0.9774, and finite KKT reaches QSL reversal -1.4739 at Gamma=0.65), noted B2 Gamma=0.45 full-RPA is incommensurate before K at >=0.50, and kept B2 N=6 baseline criterion open; (4) Corrected Cut B3 [110] as tilted 35.26 deg off [111] vs in-plane [1,-1,0] (E_exch=-0.400/-0.450/-0.500/-0.550) and recorded exact sampled crossing intervals; (5) Added SVD coplanarity guard for 120deg. Status kept active pending W5 round-3 verification."
+history:
+  - date: "2026-12-02"
+    actor: pi-ratified-pi3
+    note: "PI-ratified HC-04 v1.0 thresholds verbatim from F3B-01 skeleton draft (status: active, version: 1.0)."
+  - date: "2026-12-02"
+    actor: blue-f3b-02-03
+    note: "Completed Track F3B-02 multi-cell/ED/PAV/VAP ACID sweeps (5 Wave-3 tables) and Track F3B-03 portrait-A4 theory note; logged first-order RPA caveats and 6-site w=0 ghost plaquette discovery; status kept active awaiting W5 Red-Team audit."
+  - date: "2026-12-06"
+    actor: antigravity-execution-w5
+    note: "Remediated W5 round-1 and round-2 findings on fail-closed ghost winners, strict finite-cluster KKT vs Bloch-bound separation, oriented p_0 Kekule perimeter, 120deg SVD coplanarity, and B1/B2/B3 prose/figure precision; regenerated all 5 Wave-3 datasets cleanly from unified commit 3b2b6960."

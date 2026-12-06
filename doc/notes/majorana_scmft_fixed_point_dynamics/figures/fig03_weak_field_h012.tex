@@ -1,0 +1,106 @@
+\begin{figure}[htbp]
+  \centering
+  \makebox[\textwidth][c]{\resizebox{1.02\textwidth}{!}{%
+  \begin{tikzpicture}
+    \definecolor{navy}{HTML}{1A365D}
+    \definecolor{tealc}{HTML}{1B6B5A}
+    \definecolor{plumc}{HTML}{74428A}
+    \definecolor{goldc}{HTML}{E8A220}
+    \definecolor{crim}{HTML}{B01C3E}
+    \definecolor{slatec}{HTML}{4A5568}
+
+    \pgfplotsset{
+      wfpanel/.style={
+        width=5.45cm,
+        height=5.25cm,
+        tick label style={font=\scriptsize},
+        label style={font=\footnotesize},
+        title style={font=\footnotesize\bfseries, text=navy, align=center, yshift=-2pt},
+        axis line style={slatec},
+        grid=major,
+        grid style={slatec!16, line width=0.4pt},
+      }
+    }
+
+    \begin{groupplot}[
+      group style={
+        group size=3 by 1,
+        horizontal sep=1.45cm,
+      },
+      wfpanel
+    ]
+      % Panel (a): Damped Picard at h = 0.12|K|
+      \nextgroupplot[
+        title={(a) Damped Picard ($h\!=\!0.12|K|$)\\{\normalfont\scriptsize\color{slatec}QSL 198 · POL 1 · Barrier 0}},
+        xlabel={Initial $\chi_b$ ($\boldsymbol{\lambda}_0\!=\!\mathbf{0}, \mathbf{m}_0\!=\!\mathbf{0}$)},
+        ylabel={Initial $\chi_0$},
+        xmin=-0.05, xmax=1.01,
+        ymin=-1.02, ymax=1.02,
+        scatter/classes={
+          0={mark=square*, mark size=2.35pt, draw=white, line width=0.25pt, fill=tealc},
+          1={mark=square*, mark size=2.35pt, draw=white, line width=0.25pt, fill=navy},
+          3={mark=square*, mark size=2.35pt, draw=white, line width=0.25pt, fill=crim},
+          4={mark=square*, mark size=2.35pt, draw=white, line width=0.25pt, fill=plumc},
+          5={mark=square*, mark size=2.35pt, draw=white, line width=0.25pt, fill=goldc}
+        }
+      ]
+        \draw[slatec!60, dashed, line width=0.55pt] (axis cs:-0.05,0) -- (axis cs:1.01,0);
+        \addplot[scatter, only marks, scatter src=explicit symbolic]
+          table[x=chi_b0, y=chi_00, meta=fate_code] {figures/data/weak_field_h012_picard.dat};
+        \addplot[only marks, mark=o, mark size=4.0pt, draw=white, line width=1.6pt] coordinates {(0.9653, -0.5140) (0, 0)};
+        \addplot[only marks, mark=o, mark size=4.0pt, draw=black, line width=0.8pt] coordinates {(0.9653, -0.5140) (0, 0)};
+
+      % Panel (b): DIIS at h = 0.12|K|
+      \nextgroupplot[
+        title={(b) DIIS ($m\!=\!5$, $h\!=\!0.12|K|$)\\{\normalfont\scriptsize\color{slatec}QSL 153 · POL 3 · Barrier 53 (25\%)}},
+        xlabel={Initial $\chi_b$ ($\boldsymbol{\lambda}_0\!=\!\mathbf{0}, \mathbf{m}_0\!=\!\mathbf{0}$)},
+        ylabel={Initial $\chi_0$},
+        xmin=-0.05, xmax=1.01,
+        ymin=-1.02, ymax=1.02,
+        scatter/classes={
+          0={mark=square*, mark size=2.35pt, draw=white, line width=0.25pt, fill=tealc},
+          1={mark=square*, mark size=2.35pt, draw=white, line width=0.25pt, fill=navy},
+          3={mark=square*, mark size=2.35pt, draw=white, line width=0.25pt, fill=crim},
+          4={mark=square*, mark size=2.35pt, draw=white, line width=0.25pt, fill=plumc},
+          5={mark=square*, mark size=2.35pt, draw=white, line width=0.25pt, fill=goldc}
+        }
+      ]
+        \draw[slatec!60, dashed, line width=0.55pt] (axis cs:-0.05,0) -- (axis cs:1.01,0);
+        \addplot[scatter, only marks, scatter src=explicit symbolic]
+          table[x=chi_b0, y=chi_00, meta=fate_code] {figures/data/weak_field_h012_diis.dat};
+        \addplot[only marks, mark=o, mark size=4.0pt, draw=white, line width=1.6pt] coordinates {(0.9653, -0.5140) (0.3381, -0.2349) (0, 0)};
+        \addplot[only marks, mark=o, mark size=4.0pt, draw=black, line width=0.8pt] coordinates {(0.9653, -0.5140) (0.3381, -0.2349) (0, 0)};
+
+      % Panel (c): Converged (|m*|, |lambda*|) uniqueness vs feasibility ball
+      \nextgroupplot[
+        title={(c) Converged $(|\mathbf{m}^*|, |\boldsymbol{\lambda}^*|)$\\{\normalfont\scriptsize\color{slatec}Unique QSL/Barrier vs.\ POL Ball}},
+        xlabel={Converged $|\mathbf{m}^*|$ (spin-$\tfrac{1}{2}$)},
+        ylabel={Converged $|\boldsymbol{\lambda}^*|$ ($|K|$)},
+        xmin=0.0, xmax=0.56,
+        ymin=-0.02, ymax=0.42,
+        scatter/classes={
+          0={mark=*, mark size=2.8pt, draw=white, line width=0.3pt, fill=tealc},
+          1={mark=o, mark size=4.2pt, draw=navy, line width=1.0pt},
+          3={mark=x, mark size=2.2pt, draw=crim},
+          4={mark=diamond*, mark size=3.2pt, draw=white, line width=0.3pt, fill=plumc},
+          5={mark=triangle*, mark size=3.2pt, draw=white, line width=0.3pt, fill=goldc}
+        }
+      ]
+        \draw[plumc!55, line width=3.8pt, opacity=0.35] (axis cs:0.50,0.0) -- (axis cs:0.50,0.355);
+        \addplot[scatter, only marks, scatter src=explicit symbolic]
+          table[x=m_spin, y=lam_spin, meta=fate_code] {figures/data/weak_field_h012_diis.dat};
+        \node[font=\tiny\bfseries, text=tealc, align=left, anchor=west] at (axis cs:0.135, 0.207) {$\mathrm{QSL}_\pm$\\(unique $\lambda^*\!=\!0.207$)};
+        \node[font=\tiny\bfseries, text=goldc!65!black, anchor=east] at (axis cs:0.425, 0.378) {$\mathrm{Saddle}_\pm$ ($\lambda^*\!=\!0.353$)};
+        \node[font=\tiny\bfseries, text=plumc, anchor=east] at (axis cs:0.475, 0.085) {$\mathrm{POL}$ ball};
+    \end{groupplot}
+
+    \node[anchor=north, font=\scriptsize] at ($(group c1r1.south west)!0.5!(group c3r1.south east) + (0, -0.95cm)$) {%
+      \tikz{\fill[tealc] (0,0) rectangle (6pt,6pt);} $\mathrm{QSL}_+$ ($E/N\!=\!-0.2025$) \quad
+      \tikz{\fill[navy] (0,0) rectangle (6pt,6pt);} $\mathrm{QSL}_-$ (same $E, \lambda^*$) \quad
+      \tikz{\fill[plumc] (0,0) rectangle (6pt,6pt);} $\mathrm{POL}$ ($|\mathbf{m}|\!=\!0.5$, $-0.1850$) \quad
+      \tikz{\fill[goldc] (0,0) rectangle (6pt,6pt);} Mountain-pass $\mathrm{Saddle}_\pm$ ($-0.1843$) \quad
+      \tikz{\fill[crim] (0,0) rectangle (6pt,6pt);} Unconverged};
+  \end{tikzpicture}}}
+  \caption{Visualizing non-integrable weak-field relaxation ($h = 0.12|K|\,\hat{\mathbf{n}}_{[111]}$, full coupled $6\times 6$ Bloch solver, $209$ initial seeds in $(\chi_b, \chi_0)$ initialized uniformly with $\boldsymbol{\lambda}_0 = \mathbf{0}, \mathbf{m}_0 = \mathbf{0}$). \textbf{(a)}~Damped Picard ($\alpha = 0.5$) steers $198/209$ seeds cleanly to $\mathrm{QSL}_\pm$, completely avoiding the unstable barrier saddle (while the exact origin $(0,0)$ lands on the locally stable polarized minimum $\mathrm{POL}$). \textbf{(b)}~DIIS ($m = 5$) captures $53/209$ ($25.4\%$) of seeds straight onto the newly bifurcated mountain-pass barrier $\mathrm{Saddle}_\pm$ ($E/N = -0.18425 > E_{\mathrm{POL}} = -0.18500$). \textbf{(c)}~Plotting converged $(|\mathbf{m}^*|, |\boldsymbol{\lambda}^*|)$ across all $209$ DIIS trajectories separates sharp unique multiplier plateaus ($\mathrm{QSL}_\pm$ at $|\boldsymbol{\lambda}^*| = 0.2066$, $\mathrm{Saddle}_\pm$ at $0.3534$) from the nonunique open feasibility ball on the atomic product state $\mathrm{POL}$ ($|\boldsymbol{\lambda}^*| \in [0, 0.353]$).}
+  \label{fig:weak-field-h012}
+\end{figure}

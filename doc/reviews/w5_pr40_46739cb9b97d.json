@@ -1,0 +1,49 @@
+{
+  "schema_version": 2,
+  "review_kind": "W5_red_team",
+  "review_scope": "release_main",
+  "red_team_mode": "R-Audit",
+  "risk": "R2",
+  "uow_id": "KMF-PR40-PROJECTION-AND-PHASE-SKELETON",
+  "issue": "lufreitas0000/kitaev-mf#40",
+  "candidate_commit": "46739cb9b97d3cd43a848945075b5cf57d099a89",
+  "base_commit": "b78181fac32a34449d79ea71c807c4aa29320963",
+  "branch": "feat/f3-projection-gate-and-phase-skeleton",
+  "author_agent": "antigravity-execution",
+  "author_lineage": "gemini-4-neon-xhigh",
+  "reviewer_agent": "w5-codex-pr40",
+  "reviewer_lineage": "openai-codex-gpt",
+  "timestamp_utc": "2026-12-06T16:49:28Z",
+  "verdict": "APPROVE",
+  "prior_art_sources": [
+    "[Kitaev, Anyons in an exactly solved model and beyond](https://arxiv.org/abs/cond-mat/0506438)",
+    "[Pedrocchi, Chesi and Loss, Physical solutions of the Kitaev honeycomb model](https://arxiv.org/abs/1105.4573)",
+    "[Fu, Knolle and Perkins, Majorana representations of spin and an alternative solution of the Kitaev honeycomb model](https://arxiv.org/abs/1801.09713)",
+    "[Kimchi and Vishwanath, Kitaev-Heisenberg models and Klein duality](https://arxiv.org/abs/1303.3290)"
+  ],
+  "non_llm_oracles_checked": [
+    "Git verified the exact local HEAD and origin/main recorded above, the requested branch, and a clean working tree before and after the audit. origin/main is an ancestor of HEAD, and a0dd073fee16a542a9aa94096adcd23e3cf3011d is its immediate parent. git diff a0dd073fee..HEAD touched only the exhaustion path, its regression test, and the HC-04 draft. git diff --check a0dd073fee..HEAD exited 0.",
+    "F2 passed on the 2×2 torus with twist (-1,-1), K=-1, h=(0.18/sqrt(3),)*3, and max_iterations=1. An in-memory trace confirmed that the first parent a_mat supplied both the covariance and the Thouless construction, and that the projected energy consumed the resulting projected wavefunction. Independent Hermitian diagonalization reproduced the covariance to a maximum entrywise residual of 5.10702591327572e-15. w_pf=0.007813394776036722 and w_th=0.007813394776036625 agree to 9.71445146547012e-17 and reproduce the requested weight. The QSL branch was physical and unconverged, with e_proj_per_site=-0.8303927599651793. The converged polarized branch won both rankings, and e_pav_best_per_site exactly matched its projected energy per site, -0.6799999999999988. The in-memory prior-commit control returned w_pf=0.008041001870948434 after an extra parent evaluation.",
+    "Ran OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 PYTEST_ADDOPTS='-p no:cacheprovider --capture=sys' .venv/bin/pytest -q test/unit/test_issue27_projection_and_zeeman_a05.py test/unit/test_phase_stability_klein_and_rpa.py. All 14 tests passed in 10.82 seconds. The final delta preserves F1 basis conversion, F3 odd-mesh and nonfinite-input guards, F4 curvature and interior-minimizer guards, and F5 code commensuration. Their regressions passed in the same run.",
+    "F5 draft passed. Exact rational translation-phase checks and live constructor checks verified that the rectangular 4-site cell folds M3=(0.5,0.5), the 8-site 2×2 cell folds all three M points, and the corresponding oblique 4-site cells fold M1 or M2. Both K points fold in the minimal 6-site sqrt(3)×sqrt(3) cell and in the 18-site 3×3 cell. The draft's support_if and Section 6 distinguish the cell sizes and keep the projected-energy ordering as a hypothesis under test.",
+    "F6 and F7 passed. The draft identifies the candidate branch and the incorporated local main commit, and limits stability classification to sampled momenta. The support_if entry distinguishes the dressed Gamma response from the bare M3 spin bubble. Re-executing the finite-difference oracle gave absolute residuals of 2.1135471817146367e-08 at Gamma and 1.13464793116691e-11 at M3, both within the draft thresholds.",
+    "Ran python3 -B .agents/scripts/repo_governance_gate.py --repo . --base-ref origin/main --json. It exited 0 with ok=true, no errors, and the existing 940-line grandfathering warning for real_space.py. A separate run with --target-branch main exited 1 with MAIN-GATE-W5-REQUIRED because the checkout contains no qualifying approval record for this candidate."
+  ],
+  "findings": [
+    {
+      "id": "F2-ZERO-BUDGET",
+      "severity": "non-blocking",
+      "category": "INPUT_VALIDATION",
+      "location": "src/kitaev_mf/services/zeeman_and_pav_oracles.py:607",
+      "observation": "A separate max_iterations=0 probe reaches projection with the initial seed covariance and a zero parent matrix. The candidate reports QSL weight 0.0053343 with no projected energy, whereas the prior revision evaluated the seed parent and reported weight 0.007813394776036722 with a projected energy. Both revisions leave the rankings empty. The helper should explicitly reject a zero iteration budget or define consistent zero-budget diagnostics."
+    },
+    {
+      "id": "PR40-RELEASE-STATUS",
+      "severity": "non-blocking",
+      "category": "RELEASE_STATUS",
+      "location": "https://github.com/lufreitas0000/kitaev-mf/pull/40",
+      "observation": "GitHub reported an open draft with head adc46b9ba0e1e43e883cd538c8c8e8d959ec2e85 and base 99244ceb9a7a87de06c1593f54d11b3ffa325f9b. This approval applies to the requested local commit pair. Publishing the audited candidate and recording its approval remain release steps."
+    }
+  ],
+  "summary": "The pinned final delta passes the requested scientific and software checks. The exhausted one-step branch now uses one Gaussian parent throughout projection, and the draft distinguishes the sampled stability classification, susceptibility checks, and commensurate cells. Agent vs. ⭐ PI ownership — the owning agent handles candidate publication and the approval record. ⭐ PI retains HC-04 ratification, authorization of the projected sweeps, and the merge decision."
+}

@@ -21,6 +21,7 @@ from kitaev_mf.services.gutzwiller_projection import (
     evaluate_exact_gutzwiller,
     evaluate_vmc_gutzwiller,
 )
+from kitaev_mf.services.observables import classify_mean_field_branch
 from kitaev_mf.services.seeds import make_polarized_seed, make_qsl_seed
 from kitaev_mf.services.solver import solve_self_consistent_mean_field
 
@@ -91,13 +92,14 @@ def _solve_variational_scmft(
 
     best: dict[float, tuple[MeanFieldState, float, str]] = {}
     for h in h_vals:
-        cands: list[tuple[float, MeanFieldState, str]] = []
+        cands: list[tuple[float, MeanFieldState]] = []
         if h in qsl_states:
-            cands.append((qsl_states[h][1], qsl_states[h][0], "qsl"))
+            cands.append((qsl_states[h][1], qsl_states[h][0]))
         if h in pol_states:
-            cands.append((pol_states[h][1], pol_states[h][0], "polarized"))
+            cands.append((pol_states[h][1], pol_states[h][0]))
         cands.sort(key=lambda t: t[0])
-        e_best, st_best, label = cands[0]
+        e_best, st_best = cands[0]
+        label = classify_mean_field_branch(st_best, cell)
         best[h] = (st_best, e_best, label)
     return best
 

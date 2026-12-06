@@ -1,10 +1,10 @@
 id: HC-02
-title: Variational scMFT vs Unbiased ED and Clarabel 2-RDM SDP Sandwich Bounds Across [111] Transition
+title: Variational scMFT vs Unbiased ED and Clarabel Spin-Moment/SOS SDP Sandwich Bounds Across [111] Transition
 stream: solver-energetics
 wave: Wave-1
-status: draft
-version: '1.0'
-statement: 'At every magnetic field h in [0, 0.6], the Gutzwiller-projected scMFT energy per site E_proj(h) bounds the unbiased thermodynamic/finite-torus exact energy E_0(h) from above while Clarabel spin 2-RDM SDP E_SDP^(2)(h) bounds it from below (E_SDP^(2)(h) <= E_0(h) <= E_proj(h)), quantifying precisely how much gauge fluctuations shift the transition from mean-field h_c* ~ 0.3325 toward exact h_c,FM.'
+status: active
+version: '1.2'
+statement: 'At every magnetic field h in [0, 0.6], the Gutzwiller-projected scMFT energy per site E_proj(h) bounds the unbiased thermodynamic/finite-torus exact energy E_0(h) from above while Clarabel spin-moment/SOS SDP E_SDP^(k)(h) bounds it from below (E_SDP^(k)(h) <= E_0(h) <= E_proj(h)), quantifying precisely how much gauge fluctuations shift the transition from mean-field h_c* ~ 0.3325 toward exact h_c,FM.'
 claim: 'At every magnetic field h in [0, 0.6], the Gutzwiller-projected scMFT energy per site E_proj(h) bounds the unbiased thermodynamic/finite-torus exact energy E_0(h) from above while Clarabel spin-moment/SOS SDP E_SDP^(k)(h) bounds it from below (E_SDP^(k)(h) <= E_0(h) <= E_proj(h)), quantifying precisely how much gauge fluctuations shift the transition from mean-field h_c* ~ 0.3325 toward exact h_c,FM.'
 model: 'Gutzwiller-projected 4-Majorana scMFT vs finite-torus ED and Clarabel spin-moment/SOS SDP lower bounds'
 assumptions:
@@ -22,11 +22,17 @@ metrology:
   uncertainty_quantifier: 'Non-parametric BCa bootstrap 95% CIs (N >= 50, B >= 1000) for Gutzwiller VMC sampling; deterministic feasibility residuals for SDP'
   bayesian_criterion: 'not_applicable for deterministic convex/variational sandwich inequality; non-parametric BCa bootstrap CIs required for Gutzwiller VMC sampling'
   method: Deterministic convex/variational sandwich inequality plus BCa bootstrap CIs (B >= 1000) where Gutzwiller VMC sampling is used
-  support_if: "TODO(owner): Lock maximum variational sandwich gap (E_proj - E_SDP^(2)) and Gutzwiller VMC statistical tolerance"
-  refute_if: "TODO(owner): Trigger discovery log immediately if any verified KKT-admissible E_proj(h) violates E_SDP^(2)(h) <= E_proj(h) or Hellmann-Feynman consistency"
+  support_if: >-
+    100% matched-sector E_SDP^(k) <= E_ED <= E_proj (within 2*sigma VMC CI); N=2 Fock check
+    <= 1e-13; h=0 Zero-Variance e_loc_std <= 1e-13; sandwich width (E_proj - E_SDP^(k)) <= 0.16
+    (QSL) / <= 0.28 (polarized); 50-chain BCa 95% half-width <= 0.005 (QSL) / <= 0.015 (polarized);
+    Gelman-Rubin split_rhat <= 1.05; SU(2)_R gauge drift <= 1e-12.
+  refute_if: >-
+    Any verified KKT-admissible E_proj(h) violates E_SDP^(k) <= E_ED <= E_proj by > 3*sigma VMC CI
+    (or > 1e-10 exact), violates Hellmann-Feynman consistency, or exhibits SU(2)_R gauge drift > 1e-9.
 design:
   cluster_geometry: 'Periodic honeycomb tori matching kitaev-numerics ED patches'
-  system_sizes: '[4, 6, 8, 12]'
+  system_sizes: '[4, 6, 8, 12, 18]'
   seeds_per_point: 50
 depends_on:
   - K-011
@@ -36,6 +42,14 @@ dependencies:
   - K-011
   - K-023
   - kitaev-numerics:M1.1
+owner_notes: >-
+  PI-ratified 2026-12-02 (Stage 0 D7 + KMF-2 micro-adjustment) from calibrated Wave-1/Wave-2B
+  empirical evidence (QSL Release-Triage & Scientific-Foundation Dossier §5.2): locked
+  support_if/refute_if thresholds, harmonized statement notation E_SDP^(2) -> E_SDP^(k),
+  replaced seed-history tie-break with physical order-parameter branch classification
+  (||U||_F < 1e-6 and mean_s ||<sigma_s>||_2 >= 0.9 -> polarized), and confirmed 24/24 rows
+  satisfy every locked bound after correcting the 3 h = 0.5000 rows (N = 8, 12, 18) from qsl
+  to polarized.
 learning_log:
   - date: "2026-11-19"
     stream: "solver-energetics"
@@ -43,6 +57,12 @@ learning_log:
   - date: "2026-11-19"
     stream: "solver-energetics"
     entry: "Wave 1 execution (@ 44692e5): 24/24 rows across N in {8, 12, 18} and h in [0, 0.50] satisfy E_SDP_cert <= E_ED <= E_proj (with N=2 Fock check <=3.84e-16). Even-parity sectors recover Zero-Variance exact N=12 h=0 ground state (-0.8166902250, e_loc_std=3.08e-16) and N=18 VMC (-0.7939723679, e_loc_std=3.09e-16); 50-chain VMC BCa 95% CIs + tau_int reported."
+  - date: "2026-12-02"
+    stream: "solver-energetics"
+    entry: "PI-ratified (Stage 0 D7): harmonized E_SDP^(k) notation across statement/claim, locked calibrated support_if/refute_if bounds (incl. Wave-2B SU(2)_R drift <= 1e-12 & split_rhat <= 1.05), and promoted status from draft to active (all owner thresholds locked)."
+  - date: "2026-12-02"
+    stream: "solver-energetics"
+    entry: "PI-ratified (KMF-2 physical branch classification fix, version 1.2): classified qsl vs polarized branches strictly by physical order parameters (||U||_F < 1e-6 and mean |sigma| >= 0.9) rather than seed-history tie-break, relabeled the 3 collapsed h = 0.5000 rows (N = 8, 12, 18) from qsl to polarized in hc02_ed_sdp_scmft_sandwich.dat, updated .meta.json SHA-256, and verified 24/24 rows satisfy every locked HC-02 bound (QSL width <= 0.1553 <= 0.16, CI half-width <= 0.00414 <= 0.005; polarized width <= 0.2548 <= 0.28, CI half-width <= 0.00930 <= 0.015)."
 history:
   - date: "2026-11-19"
     actor: antigravity
@@ -50,3 +70,9 @@ history:
   - date: "2026-11-19"
     actor: antigravity
     note: "Recorded Wave 1 exact + 50-chain BCa VMC sandwich results (hc02_ed_sdp_scmft_sandwich.dat)."
+  - date: "2026-12-02"
+    actor: pi-ratified-d7
+    note: "PI-ratified Rule 08 threshold locks and E_SDP^(k) notation harmonization (status: active, version: 1.1)."
+  - date: "2026-12-02"
+    actor: pi-ratified-kmf2
+    note: "PI-ratified KMF-2 physical order-parameter branch classification and relabeling of 3 h=0.5000 rows to polarized; 24/24 rows satisfy all locked HC-02 bounds (status: active, version: 1.2)."

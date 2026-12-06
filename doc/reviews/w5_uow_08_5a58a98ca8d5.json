@@ -1,0 +1,100 @@
+{
+  "schema_version": 2,
+  "review_kind": "W5_red_team",
+  "review_scope": "inner_dev",
+  "red_team_mode": "audit",
+  "uow_id": "UOW-08",
+  "issue": "lufreitas0000/kitaev-mf#25",
+  "candidate_commit": "5a58a98ca8d54c5636a01ff333d25bf483b2074f",
+  "candidate_sha": "5a58a98ca8d54c5636a01ff333d25bf483b2074f",
+  "author_agent": "blue-lead",
+  "author_lineage": "gemini-pro-orchestrator-neon",
+  "reviewer_agent": "red-lead",
+  "reviewer_lineage": "gemini-4-carbon-high",
+  "verdict": "APPROVE",
+  "nlm_queried": false,
+  "epistemic_warrant": "numeric_oracle",
+  "conditional_deps": [
+    "kitaev-numerics:M1.1 (verified external ED/SDP sidecars in data/external/kitaev_numerics/)",
+    "kitaev-walk-geometry:HC-09/HC-11 (verified resolvent/vison sidecars in data/external/kitaev_walk_geometry/)",
+    "research/qsl/contracts/qsl_conventions.json (conventions-v2.0 cross-QSL port specification)"
+  ],
+  "non_llm_anchors": [
+    "Full 242/242 pytest suite (integration + unit) under locked CI environment kitaev-mf/.venv (numpy==2.5.4, scipy==1.18.1, -p no:cacheprovider)",
+    "36-point cross-environment KKT crossing oracle across L in {3,4,5,6}, h in {0.05,0.10,0.20}, delta_lambda in {1e-2,1e-3,1e-4}: max |diff(numpy 2.5.4 vs 2.5.5)| = 6.736e-13 (5.55e-17 at L=4, h=0.10, delta_lambda=0.01)",
+    "Exact C_3 = E + 2 A_1 vacancy-quartet Bogoliubov pinch anatomy at L=4, h=0.10: lambda_E* = 0.1165514 (|d eps_E / d lam| = 0.7035, jump +0.9381), lambda_A1* = 0.1198872 (|d eps_A1 / d lam| = 0.00338, jump +0.00452), C_3 neighbor cyclic symmetry error <= 1.20e-14, 1e-15 Lyapunov perturbation spread <= 1.32e-14",
+    "Exact O(4) / SU(2)_L x SU(2)_R algebraic identities (P_0^2 = I, det P_0 = -1, P_0 L^a P_0 = R^a, [L^a, R^b] = 0, ||V_s||_2 = 2(||<S_s>|| + ||<G_s^v2>||) <= 1 to <1e-14) and fail-closed ValueError boundary tests on qsl_bridge.py",
+    "Deterministic LZMA/AST compression & governance checks: compression_audit.py audit, repo_governance_gate.py --base-ref 2971ad2, uow.py check, ruff, mypy --strict (117 files), check_index.py, sync_external_data.py --verify, and Wave-2 .meta.json SHA-256 hashes"
+  ],
+  "compression_verdict": "KEEP_RC_V0_3_0_READY_FOR_CROSS_VENDOR_W5_RELEASE_AND_SCHEDULE_SLEEP_CONSOLIDATION",
+  "mental_image_assessed": true,
+  "disposition_note": "APPROVE UOW-07 Release-Prep candidate `5a58a98ca8d54c5636a01ff333d25bf483b2074f` for `v0.3.0` Milestone Release Candidate promotion and automatic district checkpoint pause (`is_cycle_checkpoint: true`) awaiting Cross-Vendor `W5-Release` (`release_main`) certification and `⭐ PI` merge to `main`. Both `W5-06` blockers/pre-RC items (`F1` deterministic CI `numpy==2.5.4` failure and `F4(1-4)` `qsl_bridge` boundary hardening, 5-column pivot log entry, `PROJECT_STATE.yaml` `M2.2`/`K-027..029` sync, `v0.3.0` metadata, and `w5_uow_06` import) are completely and cleanly resolved while keeping `CONVENTIONS.md`, `doc/hypotheses/HC-01..03.yaml`, and `real_space.py` at zero byte diff.",
+  "prior_art_sources": [
+    "Yatsuta & Mross, PRB 108, 195123 (2023) [library/arxiv-harvest/transcripts/Yatsuta-Mross_2023_Vacancies-in-generic-Kitaev-spin-liquids.md, Eqs. (5)-(8), (13)-(14): 4-Majorana vacancy quartet (3 dangling gauge b^gamma + 1 opposite-sublattice Lieb c^0), conserved phantom spin tau_R, and mixed-state Curie doublet]",
+    "Kao, Knolle, Halasz, Moessner & Perkins, PRX 11, 011034 (2021) & Willans, Chalker & Moessner, PRL 104, 237203 (2010) [library/arxiv-harvest/transcripts/Kao-Knolle-etal_2020_Vacancy-induced-low-energy-density-of-states-in-the-Kitaev-spin-liquid.md, Sec. III.1-III.3, Eq. (8): 12-site vacancy super-plaquette W_v, vacancy flux binding E_bind = -0.0268 J, and dangling-Majorana Zeeman response]",
+    "Pedrocchi, Chesi & Loss, PRB 84, 165414 (2011) [library/arxiv-harvest/transcripts/Pedrocchi-Chesi-etal_2011_Physical-solutions-of-the-Kitaev-honeycomb-model.md, Secs. III-IV, Eqs. (7)-(10), (18), (20): physical parity projector P_0, zero-mode parity survival on 3|L tori, and exact 2L^2 two-vortex energetics]",
+    "Panigrahi, Coleman & Tsvelik, PRB 108, 045151 (2023) [library/arxiv-harvest/transcripts/Panigrahi-Coleman-etal_2023_Analytic-calculation-of-the-vison-gap-in-the-Kitaev-spin-liquid.md, Sec. II, Eqs. (26)-(31): analytic T-matrix adjacent vison-pair gap V(1) = 0.263313(6) |K|]",
+    "Lahtinen, New J. Phys. 13, 075009 (2011) [library/arxiv-harvest/transcripts/Lahtinen_2011_Interacting-non-Abelian-anyons-as-Majorana-fermions-in-the-honeycomb-lattice-model.md, Sec. 3.1, Eq. (5): oscillatory MZM hybridization splitting E(d_s) = Delta_f cos(2*pi*d_s/lambda) exp(-d_s/xi)]",
+    "Kitaev, Ann. Phys. 321, 2-111 (2006) & Lieb, PRL 73, 2158 (1994) [local vaults: exact Z_2 gauge structure, reflection-positivity zero-flux ground state, and SO(4) = [SU(2)_L x SU(2)_R]/Z_2 Majorana parton representation]",
+    "Federation & Repository Contracts: research/qsl/contracts/qsl_conventions.json, research/qsl/contracts/qsl_metrology_guidelines.md, .github/workflows/{ci,governance-gate}.yml, and Wave-2 review chain w4_uow_01..07 + w5_uow_02..06"
+  ],
+  "compression_assessment": "Parameter-free compression & modularity audit across full Wave 2 (`2971ad21ce72..5a58a98ca8d5`, `compression_audit.py audit` & `trajectory`): `no_lean`, `Py Prod Files = 74`, `Py Prod LOC = 17,280`, `Py Tok = 107,486` (`UOW-07` delta: `+456` tokens, `+2,912` LZMA bits, `+3` registered universal invariants `K-027..K-029`), `|C_lzma| = 721,408 bits` (`90,176 B`), `N_univ = 29`, `Orphans = 0`, `R_clone = 37.71%` (`dat_writer = 28`, `bic_fit_helper = 2`, `jw_or_bitmask_fock = 2`), passive observatory `b(t) = 24,876.14 bits/univ` (`observatory_only: true`, dropping from `27,634.46` in `UOW-05` as Wave-2A/2B/2C invariants `K-027..029` entered `PROJECT_STATE.yaml`). Standalone `repo_governance_gate.py --base-ref 2971ad21ce7207bcd1be5a4e44456be9a9d28886` and hub `uow.py check` pass `[OK]`/`[PASS]` with 0 errors and only the grandfathered warning on untouched `real_space.py` (`940 <= 940` LOC); both `UOW-07`-modified modules (`qsl_bridge.py = 584` LOC, `disorder_stability_wave2c.py = 772` LOC) sit comfortably inside the `900`-LOC ratchet. Disposition: **KEEP** all Wave-2 modules for `v0.3.0` RC; **DEFER** the non-functional `W5-06 F6` consolidation cluster move (shared ACID `.dat`/`.meta.json` writer across `28` exporters, unified real/complex Parlett-Reid Pfaffian & `2^N` Pauli action helpers, and splitting `real_space.py` `940 -> <600 + <400` LOC under `--pareto-gate`) to a dedicated post-`v0.3.0` Sleep (`refactor_compression`) branch.",
+  "mental_image_assessment": "Falsifiable, comparative-statics-grounded mental image verified across `KNOWLEDGE_MAP.md`, `CONVENTIONS.md`, `LOG_DISCOVERY_AND_PIVOTS.md` (row 48), and `PROJECT_STATE.yaml` (`K-027..029`): (1) `P_0 = diag(-1,1,1,1)` (`det P_0 = -1`) implements an improper `O(4)` chiral reflection swapping `SU(2)_L <-> SU(2)_R` with `lambda_v2 = -2 lambda_kmf` and exact `(-1)^{N_act}` Pfaffian parity flip on odd-site clusters (`N_act = 71`); (2) local `SU(2)_R` gauge rotations act block-diagonally as `u_s oplus u_s^*` (`det u_s = +1`) in physical-reference Thouless coordinates while 1D `yz`-loop holonomies `S_x = -bc_y prod_{C_x} u_b` + zero-mode pairing yield exact Zero-Variance `2^{2L^2}` Kitaev spin energies up to `N=128` (`L=8`), curing unprojected `scMFT`'s negative `L=6` vison energy to strict Lieb positivity (`V_proj > +0.26`, deconfinement `Delta_BIC = +17.24`); and (3) Red-Team Pillar-2 spectral resolution sharpens the single-vacancy `T=0` KKT boundary (`W5-06 F1-F2`): under `[111]` time-reversal breaking, the 4-Majorana Yatsuta-Mross vacancy quartet (`3` dangling `b^gamma` + `1` Lieb `c^0`, while `60/62` bulk Bogoliubov pairs remain gapped at `sv >= 0.890`) splits under `C_3` into one decoupled 2D real `E` Bogoliubov pair crossing zero at `lambda_E* = 0.1165514` (`|d eps_E / d lam| = 0.7035`, step jump `+0.9381` from `-0.3601` to `+0.5780`) and one Lieb-hybridized `A_1` Bogoliubov pair crossing zero at `lambda_A1* = 0.1198872` (`|d eps_A1 / d lam| = 0.00338`, step jump `+0.00452`). Because both crossings sit strictly inside `[2h/sqrt(3) - 0.01, 2h/sqrt(3) + 0.01] = [0.10547, 0.12547]` where `sv >= 1.89e-5` is simple, the `UOW-07` zero-DIIS `C_3` bulk scan is both mathematically canonical and BLAS/NumPy-invariant (`<= 6.74e-13` across 36 `(L, h, delta_lambda)` points).",
+  "independent_checks": [
+    {
+      "id": "R1",
+      "check": "Full locked-CI (`kitaev-mf/.venv`, `numpy==2.5.4`, `scipy==1.18.1`) `pytest` suite & 36-point cross-environment (`numpy==2.5.4` vs `2.5.5`) `W5-06 F1` determinism verification",
+      "result": "PASS: `242 passed` across the entire `test/` suite (`integration/` + `unit/`) under locked `numpy==2.5.4` (`-p no:cacheprovider`, `PYTHONDONTWRITEBYTECODE=1`); across all 36 `(L in {3,4,5,6}, h in {0.05,0.10,0.20}, delta_lambda in {1e-2,1e-3,1e-4})` points of `probe_single_vacancy_kkt_level_crossing`, `numpy==2.5.4` and `numpy==2.5.5` agree to `max |diff| = 6.736e-13` (`<= 5.55e-17` at `L=4, h=0.10, delta_lambda=0.01`: `g_z_below = -0.37792309402247`, `g_z_above = +0.59684321988360`, `gauge_jump = +0.97476631390607`, `min_active_sv = 1.892798e-05`)"
+    },
+    {
+      "id": "R2",
+      "check": "Exact `C_3 = E + 2 A_1` vacancy-quartet spectral pinch anatomy & `1e-15` Lyapunov stability probe at `L=4, h=0.10`",
+      "result": "PASS: all 3 dangling neighbors (`cell 0 sub 1 z`, `cell 12 sub 1 x`, `cell 3 sub 1 y`) obey exact `C_3` cyclic permutation symmetry on `<G_s>` to `<= 1.199e-14`; 25 random `1e-15` state perturbations shift `gauge_jump` by `<= 1.321e-14` (completely eliminating the `O(10^{15})` chaotic DIIS amplification of `UOW-05`); fine-grid SVD resolves the two exact Bogoliubov crossings inside `[0.10547, 0.12547]` at `lambda_E* = 0.1165514` (`jump +0.9381`) and `lambda_A1* = 0.1198872` (`jump +0.00452`) while `60/62` bulk pairs stay gapped (`sv >= 0.890`)"
+    },
+    {
+      "id": "R3",
+      "check": "Algebraic & fail-closed boundary audit of `src/kitaev_mf/domain/qsl_bridge.py` (`W5-06 F4(1)` & `UOW-02 F3`)",
+      "result": "PASS: verified `P_0^2 = I`, `det P_0 = -1`, `P_0 L^a P_0 = R^a`, `[L^a, R^b] = 0`, exact lossless `kmf <-> v2` roundtrips (`atol = 0.0`), site positivity diamond `||V_s||_2 = 2(||<S_s>|| + ||<G_s^v2>||) <= 1` (`< 1e-14`), and deterministic `ValueError` rejection on `NaN`/`+-inf`, mismatched `conventions_version`, reversed `B -> A` custom-cell bonds, and unbalanced plaquette `oriented_bonds`"
+    },
+    {
+      "id": "R4",
+      "check": "Immutability guards, ACID provenance hashes, `PROJECT_STATE.yaml` schema/path integrity, and `LOG_DISCOVERY_AND_PIVOTS.md` 5-column compliance (`W5-06 F4(2-4)`)",
+      "result": "PASS: `0` byte diff across all of Wave 2 (`2971ad2..5a58a98ca8d5`) on `doc/hypotheses/HC-01..03.yaml` (`TODO(owner)` thresholds preserved) and `src/kitaev_mf/services/real_space.py`, and `0` byte diff after `UOW-01` on `CONVENTIONS.md`; all `29` invariants (`K-001..K-029`) in `PROJECT_STATE.yaml` parse cleanly with `0` missing provenance file paths; all 3 Wave-2 `.meta.json` SHA-256 digests (`15060c2e...`, `424c7dc4...`, `08441023...`) and `doc/reviews/w5_uow_06_4c9c7ddb8035.json` (`4f5e4059...`) match byte-for-byte; row 48 of `LOG_DISCOVERY_AND_PIVOTS.md` obeys the strict 5-column schema"
+    },
+    {
+      "id": "R5",
+      "check": "CI static, governance, PR-to-`main` release-gate, reconciliation, external-data, and worktree hygiene checks",
+      "result": "PASS: `ruff check src test scripts` (0 issues), `ruff format --check src test scripts` (117 formatted), `mypy src test scripts` (0 issues in 117 files), `mypy --strict src` (0 issues in 36 files), `doc/reconciliation/check_index.py` (PASS), `scripts/sync_external_data.py --verify` (PASS, 4 active sidecars), `repo_governance_gate.py --base-ref 2971ad2` (`[OK]`), and `uow.py check` (`[PASS]`); `--target-branch main` emits solely `[MAIN-GATE-W5-REQUIRED]`, confirming readiness for Cross-Vendor `W5-Release` (`release_main`); `red-audit` and `dev-wave2` `git status` 100% clean"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "non-blocking",
+      "category": "RELEASE_GATE_HANDOFF",
+      "location": "doc/reviews/ & src/kitaev_mf/__init__.py:3",
+      "observation": "Ready for Cross-Vendor `W5-Release` (`release_main`) & `⭐ PI` `v0.3.0` merge: `repo_governance_gate.py --target-branch main` shows that importing `w5_uow_08_5a58a98ca8d5.json` plus one approving Cross-Vendor `W5_red_team` (`release_main`, `Claude Opus` or `GPT-6.2 Sol`) JSON into `doc/reviews/` satisfies all `main` PR gates. During the `v0.3.0` release commit/PR on `main`, also align `src/kitaev_mf/__init__.py` (`__version__ = '0.1.0'` -> `'0.3.0'` or `importlib.metadata.version('kitaev-mf')`, out of `UOW-07`'s `writable_allowlist` as noted in `W4-07 W1`)."
+    },
+    {
+      "id": "F2",
+      "severity": "non-blocking",
+      "category": "THEORETICAL_SHARPENING",
+      "location": "src/kitaev_mf/services/disorder_stability_wave2c.py:693-756",
+      "observation": "Exact `C_3 = E + 2 A_1` two-step spectral anatomy of `probe_single_vacancy_kkt_level_crossing`: under `[111]` field (`h = 0.10`, `L = 4`), `60/62` active Bogoliubov pairs stay bulk-gapped (`sv >= 0.890`) while the 4-Majorana Yatsuta-Mross vacancy quartet splits into a decoupled 2D real `E` Bogoliubov pair crossing zero at `lambda_E* = 0.1165514` (`|d eps_E / d lam| = 0.7035`, jump `+0.9381` from `-0.3601` to `+0.5780`) and a Lieb-`c^0`-hybridized `A_1` pair crossing zero at `lambda_A1* = 0.1198872` (`|d eps_A1 / d lam| = 0.00338`, jump `+0.00452`). Useful 2-sentence precision note for the Wave-2 Lab Book synthesis."
+    },
+    {
+      "id": "F3",
+      "severity": "non-blocking",
+      "category": "OPERATIONAL_PERF_NOTE",
+      "location": "test/unit/test_wave4_trials.py & Makefile / developer workflows",
+      "observation": "On many-core WSL hosts (`20` hardware threads), invoking `pytest` without `OPENBLAS_NUM_THREADS=1` triggers multi-threaded OpenBLAS futex contention inside legacy `test_wave4_trials.py` (`~98 min` unthrottled vs `~4 min` with `OPENBLAS_NUM_THREADS=1`, cf. `LOG_DISCOVERY_AND_PIVOTS.md` row 37; 2-vCPU GitHub Actions `ubuntu-latest` is unaffected). Exporting `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1` in `Makefile` test targets can be included in post-`v0.3.0` Sleep hygiene."
+    },
+    {
+      "id": "F4",
+      "severity": "non-blocking",
+      "category": "COMPRESS",
+      "location": "scripts/m1_*/*.py, src/kitaev_mf/domain/state.py, src/kitaev_mf/services/{real_space.py,gutzwiller_projection.py,gutzwiller_stability.py,wave2c_benchmark.py}",
+      "observation": "Carry forward the `W5-06 F6` + `W4-07 W2` post-`v0.3.0` Sleep (`refactor_compression`) cluster-move specification (`R_clone = 37.71%`, `dat_writer = 28`): (1) unify the `28` ACID `.dat`/`.meta.json` writers, (2) unify the real/complex Parlett-Reid Pfaffian kernels and 3 duplicated `2^N` Pauli spin-action loops, (3) split grandfathered `real_space.py` (`940` LOC -> `<600 + <400` LOC) under `--pareto-gate`, and (4) add optional finiteness/even-plaquette guards on legacy `MeanFieldState` / `oriented_bonds == ()` fallback."
+    }
+  ]
+}
