@@ -6,6 +6,7 @@ from kitaev_mf.domain.lattice import (
     UnitCell,
     make_honeycomb_2site,
     make_honeycomb_4site_rectangular,
+    make_honeycomb_6site_sqrt3,
     make_honeycomb_supercell,
 )
 from kitaev_mf.domain.parameters import ModelParameters
@@ -106,6 +107,7 @@ __all__ = [
     "lambdas_v2_to_kmf",
     "make_honeycomb_2site",
     "make_honeycomb_4site_rectangular",
+    "make_honeycomb_6site_sqrt3",
     "make_honeycomb_supercell",
     "pauli_bilinear_matrix",
     "reconstruct_pure_kitaev_bond_tensors",

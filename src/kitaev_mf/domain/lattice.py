@@ -273,3 +273,84 @@ def make_honeycomb_supercell(n1: int, n2: int, d_nn: float = DEFAULT_D_NN) -> Un
         bonds=tuple(bonds_list),
         plaquettes=tuple(plaquettes),
     )
+
+
+def make_honeycomb_6site_sqrt3(d_nn: float = DEFAULT_D_NN) -> UnitCell:
+    """Construct the 6-sublattice sqrt(3) x sqrt(3) hexagonal supercell folding K and K' to Gamma.
+
+    Uses Bravais vectors ``A1 = 2 a1 - a2`` and ``A2 = a1 + a2`` (area 3x primitive, angle 60 deg),
+    whose reciprocal lattice contains both Dirac wavevectors ``K = (1/3, 2/3)`` and
+    ``K' = (2/3, 1/3)``. Accommodates 120-degree magnetic order and Kekule bond-dimerized phases
+    using only 6 sublattices (9 directed bonds, 3 hexagonal plaquettes).
+    """
+    a = np.sqrt(3.0) * d_nn
+    a1_prim = np.array([0.5 * a, (np.sqrt(3.0) / 2.0) * a], dtype=np.float64)
+    a2_prim = np.array([-0.5 * a, (np.sqrt(3.0) / 2.0) * a], dtype=np.float64)
+    A1 = 2.0 * a1_prim - a2_prim
+    A2 = a1_prim + a2_prim
+
+    # Three primitive coset representatives indexed by c(m1, m2) = (m1 - m2) mod 3
+    coset_reps: tuple[tuple[int, int], ...] = ((0, 0), (1, 0), (0, 1))
+    positions = np.zeros((6, 2), dtype=np.float64)
+    for c_idx, (r1, r2) in enumerate(coset_reps):
+        origin = r1 * a1_prim + r2 * a2_prim
+        positions[2 * c_idx] = origin
+        positions[2 * c_idx + 1] = origin + np.array([0.0, d_nn], dtype=np.float64)
+
+    def _decompose(m1: int, m2: int) -> tuple[int, int, int]:
+        c_idx = (m1 - m2) % 3
+        r1, r2 = coset_reps[c_idx]
+        d1, d2 = m1 - r1, m2 - r2
+        # Inverse of [[2, 1], [-1, 1]] is (1/3) * [[1, -1], [1, 2]]
+        n1 = (d1 - d2) // 3
+        n2 = (d1 + 2 * d2) // 3
+        return c_idx, n1, n2
+
+    bond_map: dict[tuple[int, int], int] = {}
+    bonds_list: list[Bond] = []
+    disp = ((0, 0, 3), (0, -1, 1), (-1, 0, 2))
+    idx = 0
+    for c_idx, (r1, r2) in enumerate(coset_reps):
+        i_a = 2 * c_idx
+        for d1, d2, gamma in disp:
+            tc, n1, n2 = _decompose(r1 + d1, r2 + d2)
+            i_b = 2 * tc + 1
+            bonds_list.append(
+                Bond(
+                    sublattice_i=i_a,
+                    sublattice_j=i_b,
+                    cell_offset=(int(n1), int(n2)),
+                    bond_type=gamma,
+                )
+            )
+            bond_map[(c_idx, gamma)] = idx
+            idx += 1
+
+    plaquettes: list[Plaquette] = []
+    for c_idx, (r1, r2) in enumerate(coset_reps):
+        c_up = (r1 - (r2 + 1)) % 3
+        c_ul = ((r1 - 1) - (r2 + 1)) % 3
+        b1 = bond_map[(c_idx, 3)]
+        b2 = bond_map[(c_up, 1)]
+        b3 = bond_map[(c_up, 2)]
+        b4 = bond_map[(c_ul, 3)]
+        b5 = bond_map[(c_ul, 1)]
+        b6 = bond_map[(c_idx, 2)]
+        ori = ((b1, 1), (b2, -1), (b3, 1), (b4, -1), (b5, 1), (b6, -1))
+        plaquettes.append(
+            Plaquette(
+                name=f"p_{c_idx}",
+                bond_indices=(b1, b2, b3, b4, b5, b6),
+                oriented_bonds=ori,
+            )
+        )
+
+    return UnitCell(
+        name="hexagonal_6site_sqrt3",
+        num_sublattices=6,
+        a1=A1,
+        a2=A2,
+        basis_positions=positions,
+        bonds=tuple(bonds_list),
+        plaquettes=tuple(plaquettes),
+    )
