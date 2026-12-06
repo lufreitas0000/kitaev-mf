@@ -2,7 +2,7 @@
 
 **Status:** Pre-registration analytical skeleton and candidate threshold proposal for `⭐ PI` review (**not** a locked `doc/hypotheses/HC-04.yaml` contract).
 
-**Branch / Lineage:** `feat/f3-projection-gate-and-phase-skeleton` (integrated onto `main`).
+**Branch / Lineage:** `feat/f3-projection-gate-and-phase-skeleton` (incorporates `main` @ `b78181f` and targets `main`).
 **Companion Code & Tests:**
 - [projection_oracles.py](../../../src/kitaev_mf/services/projection_oracles.py), [zeeman_and_pav_oracles.py](../../../src/kitaev_mf/services/zeeman_and_pav_oracles.py), [gutzwiller_diagnostics.py](../../../src/kitaev_mf/services/gutzwiller_diagnostics.py) (`F3A-02`, `#27 F0–F2` & `#29 A05`)
 - [phase_stability.py](../../../src/kitaev_mf/services/phase_stability.py) (`F3B-01`)
@@ -67,7 +67,7 @@ Two sharp analytical boundaries govern numerical continuation:
 
 ## 4. Momentum-Resolved RPA Susceptibility $\chi_{\mathrm{MF}}(\mathbf{q})$ Skeleton
 
-Evaluating the exact KKT-projected static bare bubble $\chi_0^{\mathrm{KKT}}(\mathbf{q}) = \chi_{xx}^{(0)} - \chi_{xg}^{(0)}(\chi_{gg}^{(0)})^+\chi_{gx}^{(0)}$ and whitened Hermitian Gaussian fluctuation Hessian [Thouless 1960, `doi:10.1016/0029-5582(60)90048-1`; Kitaev 2006, `arXiv:cond-mat/0506438`; Fu, Knolle & Perkins 2018, `arXiv:1801.09713`; Pedrocchi, Chesi & Loss 2011, `arXiv:1105.4573`] $\mathcal{H}_{\mathrm{fluct}}(\mathbf{q}) = I + S(\mathbf{q})\mathcal{W}(\mathbf{q})S(\mathbf{q})$ around the converged 2-site scMFT QSL over the sampled non-Dirac $10\times 10$ BZ mesh ($6\times 6$ $\mathbf{q}$-grid plus exact $\Gamma, M_{1..3}, K_{1..2}$; stability holds over these sampled momenta) gives the following live-verified instability map:
+Evaluating the exact KKT-projected static bare bubble $\chi_0^{\mathrm{KKT}}(\mathbf{q}) = \chi_{xx}^{(0)} - \chi_{xg}^{(0)}(\chi_{gg}^{(0)})^+\chi_{gx}^{(0)}$ and whitened Hermitian Gaussian fluctuation Hessian [Thouless 1960, `doi:10.1016/0029-5582(60)90048-1`; Kitaev 2006, `arXiv:cond-mat/0506438`; Fu, Knolle & Perkins 2018, `arXiv:1801.09713`; Pedrocchi, Chesi & Loss 2011, `arXiv:1105.4573`] $\mathcal{H}_{\mathrm{fluct}}(\mathbf{q}) = I + S(\mathbf{q})\mathcal{W}(\mathbf{q})S(\mathbf{q})$ around the converged 2-site scMFT QSL over the sampled non-Dirac $10\times 10$ BZ mesh ($6\times 6$ $\mathbf{q}$-grid plus exact $\Gamma, M_{1..3}, K_{1..2}$; stability is classified over these sampled momenta) gives the following live-verified instability map:
 
 | Parameter Ray ($K = -1$) | Spin Channel (Hartree+KKT) $\mathbf{q}^*$, $\lambda_{\min}$, $\chi_{\max}$ | Full Channel (Hartree+Fock+KKT) $\mathbf{q}^*$, $\lambda_{\min}$ | Polarized $-\mathbb{J} \succ 0$ | Required Minimal Unit Cell |
 |---|---|---|---|---|
@@ -110,9 +110,9 @@ candidate_thresholds_for_pi_review:
   support_if:
     - "Klein duality energy & spectrum residual |E(K,J) - E(K+2J,-J)| <= 1e-12 across 4-site rectangular scMFT, 2x2 supercell scMFT, 8-site periodic ED, and 4-site open-star Fock"
     - "Polarized KKT multiplier residual ||lambda_v2^* + h_eff||_inf <= 1e-12 and Bloch-map self-consistency <= 1e-12 throughout the exact -J > 0 stability window"
-    - "Static RPA uniform susceptibility matches response.py central difference to <= 1e-5 at Gamma, folded 4-site FD to <= 1e-10 at M, and C3/inversion symmetries to <= 1e-12"
+    - "Dressed static RPA uniform susceptibility matches response.py central difference to <= 1e-5 at Gamma, bare spin bubble chi0_spin matches folded 4-site FD at M3 to <= 1e-10, and C3/inversion symmetries hold to <= 1e-12"
     - "Every multi-cell phase-diagram winner retained for physical ranking passes physical weight w > 1e-14, KKT gauge residual <= 1e-10, and exact/VMC projected variational ordering (E_ED <= E_VAP <= E_PAV within 2*sigma BCa CI)"
-    - "Where RPA predicts M-point or K-point softening (lambda_min(H_fluct) <= 0), the corresponding enlarged cell (4-site or 6-site/3x3) yields strictly lower projected variational energy than the 2-site QSL"
+    - "Hypothesis under test: where RPA predicts M-point or K-point softening (lambda_min(H_fluct) <= 0), the corresponding commensurate enlarged cell—make_honeycomb_4site_rectangular (4 sites) for M3=(0.5,0.5) or make_honeycomb_supercell(2, 2) (8 sites) / oblique 4-site cell for M1=(0.5,0) and M2=(0,0.5), and the minimal sqrt(3)xsqrt(3) 6-site cell or make_honeycomb_supercell(3, 3) (18 sites) for K—yields strictly lower projected variational energy than the 2-site QSL"
   refute_if:
     - "Any Kitaev-Heisenberg Klein-dual pair violates |E(K,J) - E(K+2J,-J)| > 1e-9 or breaks FM <-> Stripy / Neel <-> Zigzag correspondence"
     - "Static RPA Gamma susceptibility diverges from response.py FD by > 1e-3 on converged gapped states"
@@ -125,4 +125,4 @@ candidate_thresholds_for_pi_review:
 ## 6. Ownership Summary (`Agent vs. ⭐ PI`)
 
 - **Agent (`🟦 Blue`, completed in this track):** Implemented and verified the `#27 F0–F2` / `#29 A05` projection & Zeeman oracles, the exact 4-sublattice Klein duality operator, the $-\mathbb{J} \succ 0$ polarized stability analyzer, the momentum-resolved static RPA $\chi_{\mathrm{MF}}(\mathbf{q})$ engine, and this pre-registration skeleton note.
-- **`⭐ PI` decision needed:** Review and ratify (or adjust) the proposed `HC-04` `support_if` / `refute_if` thresholds and parameter rays above before locking `doc/hypotheses/HC-04.yaml` and authorizing dense 4-site / 6-site projected phase-diagram sweeps (`Wave 3`).
+- **`⭐ PI` decision needed:** Review and ratify (or adjust) the proposed `HC-04` `support_if` / `refute_if` thresholds and parameter rays above before locking `doc/hypotheses/HC-04.yaml` and authorizing dense 4-site (`M3`) / 8-site `supercell(2, 2)` (`M1, M2, M3`) / 6-site $\sqrt{3}\times\sqrt{3}$ / 18-site `supercell(3, 3)` (`K`) projected phase-diagram sweeps (`Wave 3`).

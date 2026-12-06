@@ -421,6 +421,11 @@ def test_conventions_v2_parent_basis_and_unconverged_pav_regressions() -> None:
     qsl_b = next(b for b in res_exh.branches if b.branch_name == "qsl")
     pol_b = next(b for b in res_exh.branches if b.branch_name == "polarized")
     assert qsl_b.converged is False
+    assert qsl_b.physical_weight == pytest.approx(0.0078133947760367, rel=1e-11)
+    assert qsl_b.e_proj_per_site is not None and qsl_b.is_physical is True
     assert pol_b.converged is True
     assert res_exh.projected_winner == "polarized"
     assert res_exh.unprojected_winner == "polarized"
+    assert res_exh.e_pav_best_per_site == pytest.approx(
+        float(pol_b.e_proj_per_site or 0.0), abs=1e-13
+    )

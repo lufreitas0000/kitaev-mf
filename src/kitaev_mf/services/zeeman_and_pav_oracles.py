@@ -608,7 +608,9 @@ def compare_matched_pav_vs_vap(
         max_g = 1.0
         a_mat = np.zeros_like(om)
         e_unproj = 0.0
-        for _ in range(max_iterations):
+        lams_eval = lams.copy()
+        for it in range(max_iterations):
+            lams_eval = lams.copy()
             a_mat, e_unproj = _assemble_torus_matrix_from_omega(nx, ny, params, om, lams, bc_twist)
             om_new = _covariance_from_skew_matrix(a_mat)
             g_res = compute_gauge_residuals(extract_onsite_blocks(om_new))
@@ -620,15 +622,15 @@ def compare_matched_pav_vs_vap(
                 )
                 converged = True
                 break
-            om = 0.5 * (om + om_new)
-            om = 0.5 * (om - om.T)
-            lams = lams - 0.15 * g_res
+            if it + 1 < max_iterations:
+                om = 0.5 * (om + om_new)
+                om = 0.5 * (om - om.T)
+                lams = lams - 0.15 * g_res
+            else:
+                om = om_new
 
         if not converged:
-            a_mat, _ = _assemble_torus_matrix_from_omega(nx, ny, params, om, lams, bc_twist)
-            om = _covariance_from_skew_matrix(a_mat)
-            _, e_unproj = _assemble_torus_matrix_from_omega(nx, ny, params, om, lams, bc_twist)
-            max_g = float(np.max(np.abs(compute_gauge_residuals(extract_onsite_blocks(om)))))
+            _, e_unproj = _assemble_torus_matrix_from_omega(nx, ny, params, om, lams_eval, bc_twist)
 
         leakage = compute_local_gauge_leakage(om)
         w_pf = compute_gaussian_physical_weight_pfaffian(om)
