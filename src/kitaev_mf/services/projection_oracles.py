@@ -21,7 +21,13 @@ from typing import Literal
 import numpy as np
 from numpy.typing import NDArray
 
-from kitaev_mf.domain.qsl_bridge import CARTESIAN_AXES, SO4_L, SO4_R, MajoranaBasis
+from kitaev_mf.domain.qsl_bridge import (
+    CARTESIAN_AXES,
+    SO4_L,
+    SO4_R,
+    MajoranaBasis,
+    conjugate_multisite_p0,
+)
 from kitaev_mf.services.canonical_skew import canonical_skew_schur
 from kitaev_mf.services.gutzwiller_diagnostics import (
     LocalGaugeLeakageCertificate,
@@ -287,6 +293,7 @@ def evaluate_gaussian_physical_weight(
     *,
     a_mat: NDArray[np.float64] | None = None,
     basis: MajoranaBasis = "kitaev_mf",
+    a_mat_basis: MajoranaBasis | None = None,
     weight_tol: float = 1e-14,
     include_fock: bool = True,
     raise_on_zero_weight: bool = False,
@@ -309,10 +316,16 @@ def evaluate_gaussian_physical_weight(
     th_diff: float | None = None
     status: ProjectionStatus = "physical" if w_pf > weight_tol else "zero_physical_weight"
 
+    eff_a_basis: MajoranaBasis = basis if a_mat_basis is None else a_mat_basis
     is_pure = float(np.max(np.abs(omega @ omega + np.eye(4 * n_sites)))) < 1e-8
-    parent_a = (
-        a_mat if a_mat is not None else (-omega if is_pure and basis == "kitaev_mf" else None)
-    )
+    if a_mat is not None:
+        parent_a: NDArray[np.float64] | None = (
+            conjugate_multisite_p0(a_mat) if eff_a_basis == "conventions_v2" else a_mat
+        )
+    elif is_pure:
+        parent_a = conjugate_multisite_p0(-omega) if basis == "conventions_v2" else -omega
+    else:
+        parent_a = None
     if parent_a is not None and n_sites <= 14:
         tdata = build_thouless_data(parent_a, n_sites)
         if tdata is None:
