@@ -133,3 +133,20 @@ Each box is unchecked pending the new audit. For each ID record PASS / FAIL / PA
 4. Existing [#14](https://github.com/lufreitas0000/kitaev-mf/issues/14) and [#15](https://github.com/lufreitas0000/kitaev-mf/issues/15): matched ED and flux/defect sectors. D/E/G follow only after evidence inventory and appropriate reference availability.
 
 The three initial scientific questions are Zeeman representation invariance, absolute susceptibility, and absolute cubic mass coefficient. Defer new theory until an actual deficiency survives controls. This is a planning record, not a change to PROJECT_STATE, milestone commitments or locked hypothesis thresholds.
+
+## Consolidated status addendum (2026-12-06)
+
+This addendum records the landed implementation and audit PRs since the initial reconnaissance above; it remains a crosswalk and status register rather than scientific certification or a blanket `PASS`:
+
+- **Foundations, conventions, and resolved audits (`#34`–`#38`, `#39`, `#42`, `#45` — closed):**
+  - PR `#49` (`b78181f`, closing Draft `#44` and audit issues `#34`–`#38`) synchronized `CONVENTIONS.md`, `doc/notes/majorana_scmft_theory/` v1.5, and `KNOWLEDGE_MAP.md` (`conventions-v3.0`, Spin-multiplet Cartan multiplicities, global/local lifts, odd-$M$ $\mathrm{SO}(3)$ descent, finite-torus parity non-twins, and matched-kernel HS cross-contractions).
+  - PR `#50` (`74b1d1a`, closing `#39`) quarantined superseded unverified external tables (`data/external/historical_unverified/`) and reconciled verified `kitaev-derivation` v2 exports.
+  - PR `#52` (`9ff6628`, superseding draft PR `#51`) pinned single-thread deterministic BLAS CI/make paths and condition-number tiebreaks.
+- **Projection, stability, perturbation contracts, and multi-cell phase diagrams:**
+  - PR `#40` (`00b69ed`, closing `#45`, advancing `#27`/`#29`) landed positive-weight $P_G$ projection gates, Zeeman absorption (`A05`), Klein-duality checks, and static RPA phase-stability diagnostics.
+  - PR `#41` (`058570e`, closing `#42`) + follow-up PR `#53` (`0e64470`, Richardson conditioning tolerance) landed exact finite-torus parity/Feshbach contracts (`#12`), analytic BZ weak-field cubic-gap / susceptibility evaluation (`IDEA-001` under `#30`), and canonical SHA-256 tamper-resistant `chi` loading.
+  - PR `#46` (`654abd8`, `HC-04`) landed multi-cell phase diagrams across Cuts A1/A2/B1/B2/B3, fail-closed ghost-only competition winners, strict separation of thermodynamic `bloch_2site_projected_bound` variational bounds from `finite_cluster_kkt` rankings, oriented-$p_0$ 6-site Kekul\'e perimeter, SVD coplanarity guard for `120deg`, and the 19-page v1.0 theory note.
+- **Remaining open blockers before milestone sign-off (`not yet closed`):**
+  - `#29`: complete full item-by-item inventory verification across A–G checklist items.
+  - `#30` & `X-05` (`kitaev-walk-geometry#16`): cross-repository third-order cubic-gap prefactor closure (`hc-01` vs. thermodynamic perturbation).
+  - `#12`, `#14`, `#15`, `#27`: continuum perturbation reference, matched higher-size ED benchmarks, flux/defect sectors, and thermodynamic large-$L$ VMC projection closure.
