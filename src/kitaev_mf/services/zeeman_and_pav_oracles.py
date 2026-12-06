@@ -95,7 +95,7 @@ class MatchedPAVVAPResult:
     n_sites: int
     bc_twist: tuple[int, int]
     branches: tuple[ClusterBranchComparison, ...]
-    unprojected_winner: str
+    unprojected_winner: str | None
     projected_winner: str | None
     unprojected_ordering_matches_projected: bool
     e_pav_best_per_site: float | None
@@ -624,6 +624,12 @@ def compare_matched_pav_vs_vap(
             om = 0.5 * (om - om.T)
             lams = lams - 0.15 * g_res
 
+        if not converged:
+            a_mat, _ = _assemble_torus_matrix_from_omega(nx, ny, params, om, lams, bc_twist)
+            om = _covariance_from_skew_matrix(a_mat)
+            _, e_unproj = _assemble_torus_matrix_from_omega(nx, ny, params, om, lams, bc_twist)
+            max_g = float(np.max(np.abs(compute_gauge_residuals(extract_onsite_blocks(om)))))
+
         leakage = compute_local_gauge_leakage(om)
         w_pf = compute_gaussian_physical_weight_pfaffian(om)
         e_proj: float | None = None
@@ -635,7 +641,7 @@ def compare_matched_pav_vs_vap(
                 )
                 if w_th > weight_tol:
                     e_proj = evaluate_exact_projected_energy_general(nx, ny, params, psi)
-                    if best_pav is None or e_proj < best_pav:
+                    if converged and (best_pav is None or e_proj < best_pav):
                         best_pav = e_proj
                         best_a_mat = a_mat.copy()
 
@@ -652,8 +658,11 @@ def compare_matched_pav_vs_vap(
             )
         )
 
-    unproj_winner = min(branch_results, key=lambda r: r.e_unproj_per_site).branch_name
-    phys_branches = [r for r in branch_results if r.e_proj_per_site is not None]
+    conv_branches = [r for r in branch_results if r.converged]
+    unproj_winner = (
+        min(conv_branches, key=lambda r: r.e_unproj_per_site).branch_name if conv_branches else None
+    )
+    phys_branches = [r for r in conv_branches if r.is_physical and r.e_proj_per_site is not None]
     proj_winner = (
         min(phys_branches, key=lambda r: float(r.e_proj_per_site or 0.0)).branch_name
         if phys_branches
@@ -734,7 +743,9 @@ def compare_matched_pav_vs_vap(
         branches=tuple(branch_results),
         unprojected_winner=unproj_winner,
         projected_winner=proj_winner,
-        unprojected_ordering_matches_projected=(proj_winner == unproj_winner),
+        unprojected_ordering_matches_projected=bool(
+            unproj_winner is not None and proj_winner is not None and proj_winner == unproj_winner
+        ),
         e_pav_best_per_site=best_pav,
         e_vap_per_site=e_vap,
         vap_weight=vap_w,

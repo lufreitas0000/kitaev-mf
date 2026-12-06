@@ -23,7 +23,7 @@ import pytest
 from numpy.typing import NDArray
 from scipy.linalg import expm
 
-from kitaev_mf.domain.constants import M_MATRICES, N_MATRICES
+from kitaev_mf.domain.constants import G_MATRICES, M_MATRICES, N_MATRICES
 from kitaev_mf.domain.lattice import make_honeycomb_2site
 from kitaev_mf.domain.parameters import ModelParameters
 from kitaev_mf.domain.qsl_bridge import conjugate_multisite_p0
@@ -388,3 +388,39 @@ def test_matched_pav_vs_vap_ordering_holds_and_breaks_n2_n4_n8() -> None:
     assert e_ed_8_vap <= r8_vap.e_vap_per_site + 1e-11
     assert r8_vap.e_vap_per_site < r8_vap.e_pav_best_per_site - 1e-3
     assert r8_vap.vap_energy_improvement > 1e-3
+
+
+def test_conventions_v2_parent_basis_and_unconverged_pav_regressions() -> None:
+    """Verify Codex W5 F1 (conventions_v2 a_mat conversion) and F2 (unconverged branch guard)."""
+    # F1a: zero-weight gauge parent in conventions_v2 gives Pfaffian = Fock = Thouless = 0
+    b_gauge_v2 = conjugate_multisite_p0(G_MATRICES[1])
+    rep_g = evaluate_gaussian_physical_weight(b_gauge_v2, a_mat=-b_gauge_v2, basis="conventions_v2")
+    assert rep_g.weight_pfaffian == pytest.approx(0.0, abs=1e-14)
+    assert rep_g.weight_fock == pytest.approx(0.0, abs=1e-14)
+    assert rep_g.weight_thouless == pytest.approx(0.0, abs=1e-14)
+    assert rep_g.status == "zero_physical_weight"
+
+    # F1b: physical spin parent in conventions_v2 gives Pfaffian = Fock = Thouless = 1 (non-singular)
+    b_spin_v2 = conjugate_multisite_p0(M_MATRICES[1])
+    rep_m = evaluate_gaussian_physical_weight(b_spin_v2, a_mat=-b_spin_v2, basis="conventions_v2")
+    assert rep_m.weight_pfaffian == pytest.approx(1.0, abs=1e-14)
+    assert rep_m.weight_fock == pytest.approx(1.0, abs=1e-14)
+    assert rep_m.weight_thouless == pytest.approx(1.0, abs=1e-14)
+    assert rep_m.status == "physical"
+
+    # F2: iteration exhaustion evaluates a single consistent parent and excludes unconverged branches
+    h_comp = 0.18 / sqrt(3.0)
+    res_exh = compare_matched_pav_vs_vap(
+        2,
+        2,
+        ModelParameters(K=-1.0, h=(h_comp, h_comp, h_comp)),
+        bc_twist=(-1, -1),
+        max_iterations=1,
+        run_vap=False,
+    )
+    qsl_b = next(b for b in res_exh.branches if b.branch_name == "qsl")
+    pol_b = next(b for b in res_exh.branches if b.branch_name == "polarized")
+    assert qsl_b.converged is False
+    assert pol_b.converged is True
+    assert res_exh.projected_winner == "polarized"
+    assert res_exh.unprojected_winner == "polarized"

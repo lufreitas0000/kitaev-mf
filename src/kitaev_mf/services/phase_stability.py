@@ -172,6 +172,9 @@ def klein_sublattice_labels(cell: UnitCell) -> tuple[tuple[str, ...], bool]:
 
 def _rectangular_oz_mixing_norm(state: MeanFieldState) -> float:
     """Return max deviation from ``O_Z``-block-diagonality across ``V``, ``U``, and ``lambdas``."""
+    for name, arr in (("V", state.V), ("U", state.U), ("lambdas", state.lambdas)):
+        if not bool(np.all(np.isfinite(arr))):
+            raise ValueError(f"Non-finite entries encountered in MeanFieldState.{name}")
     o_z = KLEIN_O4["Z"]
     r_z = KLEIN_R3["Z"]
     oz_mix = 0.0
@@ -193,14 +196,17 @@ def apply_klein_duality_state(
 
     On ``rectangular_4site`` (which carries an ``O_Z`` periodic boundary twist), exact duality
     holds strictly on the ``O_Z``-block-diagonal domain (``z``-polarized collinear orders and
-    ``O_Z``-symmetric QSLs). When ``strict_domain=True`` (default), states with off-block
-    ``O_Z`` mixing ``> 1e-10`` raise ``ValueError``; use ``make_honeycomb_supercell(2, 2)`` for
-    unrestricted ``x``, ``y``, or tilted spin orientations.
+    ``O_Z``-symmetric QSLs). When ``strict_domain=True`` (default), states with non-finite
+    entries or off-block ``O_Z`` mixing ``> 1e-10`` raise ``ValueError``; use
+    ``make_honeycomb_supercell(2, 2)`` for unrestricted ``x``, ``y``, or tilted spin orientations.
     """
+    for name, arr in (("V", state.V), ("U", state.U), ("lambdas", state.lambdas)):
+        if not bool(np.all(np.isfinite(arr))):
+            raise ValueError(f"Non-finite entries encountered in MeanFieldState.{name}")
     labels, use_oz_twist = klein_sublattice_labels(cell)
     if use_oz_twist and strict_domain:
         oz_mix = _rectangular_oz_mixing_norm(state)
-        if oz_mix > 1e-10:
+        if not np.isfinite(oz_mix) or oz_mix > 1e-10:
             raise ValueError(
                 f"rectangular_4site Klein duality requires an O_Z-block-diagonal state "
                 f"(oz_mixing_norm={oz_mix:.3e} > 1e-10); use make_honeycomb_supercell(2, 2) "
@@ -319,6 +325,12 @@ def verify_klein_duality_invariance(
     k_grid_shape: tuple[int, int] = (8, 8),
 ) -> KleinDualityVerification:
     """Verify exact energy, Bloch-spectrum, and fixed-point invariance under ``T_Klein``."""
+    _, use_oz_twist = klein_sublattice_labels(cell)
+    if use_oz_twist and (k_grid_shape[0] % 2 != 0 or k_grid_shape[1] % 2 != 0):
+        raise ValueError(
+            "rectangular_4site Klein duality verification requires an even k_grid_shape so the BZ "
+            f"mesh closes under the (1/2, 1/2) twist shift; got {k_grid_shape!r}."
+        )
     params_orig = ModelParameters(K=k_val, J=j_val)
     params_dual = klein_dual_parameters(params_orig)
     state_dual = apply_klein_duality_state(state, cell)
@@ -430,8 +442,10 @@ def analyze_polarized_stability(
     j_eigs = np.asarray(np.linalg.eigvalsh(j_spin), dtype=np.float64)
     det_j = float(np.linalg.det(j_spin))
     gauge_hess_eigs = np.asarray(np.sort(-float(eta**2) * j_eigs), dtype=np.float64)
-    is_gauge_stable = bool(float(j_eigs[-1]) < -1e-12)
-    det_neg_indef = bool(det_j < -1e-12 and not is_gauge_stable)
+    # Require strictly positive gauge curvature across all 3 local gauge directions
+    # (in particular, eta = 0 gives zero gauge curvature [0, 0, 0] and is not strictly stable).
+    is_gauge_stable = bool(float(gauge_hess_eigs[0]) > 1e-12)
+    det_neg_indef = bool(det_j < -1e-12 and float(j_eigs[-1]) >= -1e-12)
 
     m_star, nu_star, saturated = _solve_ball_qcqp(j_spin, h_spin, radius=0.5)
     sigma_eq = 2.0 * m_star
@@ -486,9 +500,22 @@ def analyze_polarized_stability(
 def build_exact_polarized_kkt_state(
     cell: UnitCell,
     params: ModelParameters,
+    *,
+    allow_mixed_interior: bool = False,
 ) -> tuple[MeanFieldState, PolarizedStabilityReport]:
-    """Construct the exact KKT-stationary polarized ``MeanFieldState`` and its stability report."""
+    """Construct the exact KKT-stationary polarized ``MeanFieldState`` and its stability report.
+
+    Raises ``ValueError`` when the Bloch-ball minimizer sits strictly in the interior
+    (``||m*||_2 < 1/2``, ``h_eff = 0``, ``H(k) = 0``), which corresponds to a degenerate mixed
+    density rather than a pure polarized scMFT fixed point (unless ``allow_mixed_interior=True``).
+    """
     rep = analyze_polarized_stability(params, eta=-1.0)
+    if not rep.is_bloch_boundary_saturated and not allow_mixed_interior:
+        raise ValueError(
+            "Bloch-ball minimizer is an interior mixed state (||sigma_eq||_2 < 1, h_eff = 0, "
+            "H(k) = 0) rather than a pure polarized scMFT fixed point; pass "
+            "allow_mixed_interior=True to inspect its MeanFieldState."
+        )
     s_eq = rep.sigma_pauli_eq
     v_single = s_eq[0] * M_MATRICES[1] + s_eq[1] * M_MATRICES[2] + s_eq[2] * M_MATRICES[3]
     v_arr = np.stack([v_single.copy() for _ in range(cell.num_sublattices)], axis=0)
@@ -673,7 +700,7 @@ def classify_instability_wavevector(
     *,
     tol: float = 0.04,
 ) -> tuple[InstabilityClass, str]:
-    """Classify leading ordering wavevector ``q*`` into its required honeycomb magnetic unit cell."""
+    """Classify leading ordering wavevector ``q*`` into its commensurate magnetic unit cell."""
     q = np.mod(np.asarray(q_frac, dtype=np.float64), 1.0)
 
     def _dist(ref: tuple[float, float]) -> float:
@@ -682,11 +709,26 @@ def classify_instability_wavevector(
         return float(np.linalg.norm(d))
 
     if _dist((0.0, 0.0)) < tol:
-        return "2site_Gamma", "make_honeycomb_2site (FM / Neel)"
-    if min(_dist((0.5, 0.0)), _dist((0.0, 0.5)), _dist((0.5, 0.5))) < tol:
-        return "4site_M_zigzag_stripy", "make_honeycomb_4site_rectangular or supercell(2, 2)"
+        return "2site_Gamma", "make_honeycomb_2site (2 sites: FM / Neel)"
+
+    # Rectangular 4-site translations are A1 = a1 - a2, A2 = a1 + a2 -> q.A = (q1 - q2, q1 + q2) mod 1.
+    # Only M3 = (0.5, 0.5) has q.A = (0, 0) (periodic in rectangular_4site);
+    # M1 = (0.5, 0) and M2 = (0, 0.5) have q.A = (0.5, 0.5) and require supercell(2, 2) or oblique 4-site cells.
+    if _dist((0.5, 0.5)) < tol:
+        return (
+            "4site_M_zigzag_stripy",
+            "make_honeycomb_4site_rectangular (4 sites; q.A=(0,0) periodic) or supercell(2, 2) (8 sites)",
+        )
+    if min(_dist((0.5, 0.0)), _dist((0.0, 0.5))) < tol:
+        return (
+            "4site_M_zigzag_stripy",
+            "make_honeycomb_supercell(2, 2) (8 sites) or 4-site oblique supercell (q.A_rect=(0.5,0.5) incommensurate)",
+        )
     if min(_dist((1.0 / 3.0, 2.0 / 3.0)), _dist((2.0 / 3.0, 1.0 / 3.0))) < tol:
-        return "6site_K_120deg", "make_honeycomb_supercell(3, 3) (6-site / 120-deg order)"
+        return (
+            "6site_K_120deg",
+            "minimal sqrt(3)xsqrt(3) 6-site supercell or make_honeycomb_supercell(3, 3) (18 sites)",
+        )
     return "incommensurate_supercell", "large multi-cell supercell / real-space torus"
 
 

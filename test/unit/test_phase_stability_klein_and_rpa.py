@@ -42,6 +42,7 @@ from kitaev_mf.services.phase_stability import (
     analyze_polarized_stability,
     apply_klein_duality_state,
     build_exact_polarized_kkt_state,
+    classify_instability_wavevector,
     compute_rpa_susceptibility_at_q,
     klein_dual_parameters,
     make_magnetic_order_seed,
@@ -487,3 +488,39 @@ def test_issue45_rectangular_klein_domain_and_all_axes_2x2_supercell() -> None:
             assert ver.energy_diff < 1e-12
             assert ver.max_spectral_diff < 1e-12
             assert ver.fixed_point_equivariance_err < 1e-12
+
+
+def test_codex_w5_f3_f4_f5_regressions_klein_curvature_and_commensuration() -> None:
+    """Verify Codex W5 F3 (odd BZ mesh & NaN guard), F4 (eta=0 & interior minimizer), F5 (q.A cells)."""
+    cell4 = make_honeycomb_4site_rectangular()
+    cell2 = make_honeycomb_2site()
+    st_qsl4 = MeanFieldState.from_pure_kitaev(cell4, u_gauge=1.0, u_matter=-0.52)
+
+    # F3a: odd BZ grid rejected on rectangular_4site (not closed under (1/2, 1/2) twist shift)
+    with pytest.raises(ValueError, match="even k_grid_shape"):
+        verify_klein_duality_invariance(cell4, -1.0, 0.23, st_qsl4, k_grid_shape=(5, 5))
+
+    # F3b: NaN guard in strict rectangular Klein duality
+    u_nan = st_qsl4.U.copy()
+    u_nan[0, 0, 1] = float("nan")
+    st_nan = MeanFieldState(U=u_nan, V=st_qsl4.V.copy(), lambdas=st_qsl4.lambdas.copy())
+    with pytest.raises(ValueError, match="Non-finite"):
+        apply_klein_duality_state(st_nan, cell4)
+
+    # F4a: eta = 0 gives zero gauge Hessian [0, 0, 0] -> not strictly gauge stable
+    rep_eta0 = analyze_polarized_stability(ModelParameters(K=-1.0, h=(0.1, 0.1, 0.1)), eta=0.0)
+    assert np.allclose(rep_eta0.gauge_hessian_eigenvalues, np.zeros(3), atol=1e-15)
+    assert rep_eta0.is_gauge_stable is False
+
+    # F4b: interior Bloch-ball minimizer distinguished from pure polarized fixed point
+    with pytest.raises(ValueError, match="interior mixed state"):
+        build_exact_polarized_kkt_state(cell2, ModelParameters(K=0.0, J=1.0, h=(0.15, 0.1, 0.05)))
+
+    # F5: exact translation phases distinguish M3 vs M1/M2 and 6-site vs 18-site K cells
+    cls_m3, rec_m3 = classify_instability_wavevector(np.array([0.5, 0.5]))
+    cls_m1, rec_m1 = classify_instability_wavevector(np.array([0.5, 0.0]))
+    cls_k, rec_k = classify_instability_wavevector(np.array([1.0 / 3.0, 2.0 / 3.0]))
+    assert cls_m3 == "4site_M_zigzag_stripy" and "make_honeycomb_4site_rectangular" in rec_m3
+    assert cls_m1 == "4site_M_zigzag_stripy" and "make_honeycomb_supercell(2, 2)" in rec_m1
+    assert "make_honeycomb_4site_rectangular (" not in rec_m1
+    assert cls_k == "6site_K_120deg" and "18 sites" in rec_k and "6-site" in rec_k
