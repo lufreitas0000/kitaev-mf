@@ -61,6 +61,7 @@ class PeriodicSpinCluster:
     sqrt3_coset: tuple[int, ...] | None = None
     nx: int = 0
     ny: int = 0
+    plaquette0_bond_indices: tuple[int, ...] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -129,6 +130,7 @@ def make_sqrt3_6site_spin_cluster() -> PeriodicSpinCluster:
         sqrt3_coset=(0, 0, 1, 1, 2, 2),
         nx=0,
         ny=0,
+        plaquette0_bond_indices=tuple(int(i) for i in cell.plaquettes[0].bond_indices),
     )
 
 
@@ -372,7 +374,15 @@ def classify_cluster_covariance_order(
     unit_spins = sigma_mag / np.maximum(norms[:, None], 1e-12)
     dots = unit_spins @ unit_spins.T
     off_diag = dots[~np.eye(n_sites, dtype=bool)]
-    if bool(np.any(np.abs(np.abs(off_diag) - 0.5) < 0.15)):
+    net_pol = float(np.linalg.norm(np.mean(unit_spins, axis=0)))
+    frac_120 = float(np.mean(np.abs(np.abs(off_diag) - 0.5) < 0.15)) if off_diag.size > 0 else 0.0
+    if (
+        n_sites >= 6
+        and n_sites % 3 == 0
+        and float(np.min(norms)) > mag_tol
+        and net_pol < 0.25
+        and frac_120 >= 0.50
+    ):
         return "120deg"
     return "noncollinear"
 

@@ -24,6 +24,7 @@ from kitaev_mf.domain.solver import SolverConfig
 from kitaev_mf.domain.state import MeanFieldState
 from kitaev_mf.services.multicell_phase_diagram import (
     BranchSolveRecord,
+    MultiCellPointResult,
     solve_multicell_competition,
 )
 from kitaev_mf.services.phase_stability import (
@@ -70,6 +71,15 @@ def _branch_energy_by_order(
 ) -> float | None:
     vals = [b.energy_per_site for b in branches if b.is_kkt_admissible and b.order_label in orders]
     return min(vals) if vals else None
+
+
+def _win_summary(
+    res: MultiCellPointResult, *, physical: bool = True
+) -> tuple[float | None, str, float]:
+    w = res.physical_unprojected_winner if physical else res.unprojected_winner
+    if w is None:
+        return None, res.status, 1.0
+    return w.energy_per_site, w.order_label, w.max_gauge_residual
 
 
 def _run_cut_a_circle(repo_root: Path) -> None:
@@ -158,12 +168,19 @@ def _run_cut_a_circle(repo_root: Path) -> None:
         st4_klein = (
             min(oz_cands, key=lambda b: b.energy_per_site).state
             if oz_cands
-            else r4.physical_unprojected_winner.state
+            else (
+                r4.physical_unprojected_winner.state
+                if r4.physical_unprojected_winner is not None
+                else r4.branches[0].state
+            )
         )
         ver4 = verify_klein_duality_invariance(cell4, k_val, j_val, st4_klein, k_grid_shape=(6, 6))
-        ver8 = verify_klein_duality_invariance(
-            cell8, k_val, j_val, r8.physical_unprojected_winner.state, k_grid_shape=(4, 4)
+        st8_win = (
+            r8.physical_unprojected_winner.state
+            if r8.physical_unprojected_winner is not None
+            else r8.branches[0].state
         )
+        ver8 = verify_klein_duality_invariance(cell8, k_val, j_val, st8_win, k_grid_shape=(4, 4))
         max_klein_e = max(max_klein_e, ver4.energy_diff, ver8.energy_diff)
         max_klein_spec = max(max_klein_spec, ver8.max_spectral_diff)
         if r4.had_zero_weight_dimer_artifact:
@@ -174,15 +191,19 @@ def _run_cut_a_circle(repo_root: Path) -> None:
         e_neel = _branch_energy_by_order(r4.branches, {"neel"})
         e_stripy = _branch_energy_by_order(r4.branches, {"stripy"})
         e_zigzag = _branch_energy_by_order(r4.branches, {"zigzag"})
+        e2_w, o2_w, _ = _win_summary(r2)
+        e4_raw, o4_raw, _ = _win_summary(r4, physical=False)
+        e4_ph, o4_ph, g4_ph = _win_summary(r4)
+        e8_ph, o8_ph, _ = _win_summary(r8)
 
         rows.append(
             f"{deg:10.4f} {deg / 180.0:8.5f} {j_val:10.6f} {k_val:10.6f} {4.0 * j_val:10.6f} {4.0 * k_val:10.6f} "
-            f"{r2.physical_unprojected_winner.energy_per_site:12.6f} {r2.physical_unprojected_winner.order_label:18s} "
-            f"{r4.unprojected_winner.energy_per_site:12.6f} {r4.unprojected_winner.order_label:18s} "
-            f"{r4.physical_unprojected_winner.energy_per_site:12.6f} {r4.physical_unprojected_winner.order_label:18s} "
+            f"{fmt_opt(e2_w)} {o2_w:18s} "
+            f"{fmt_opt(e4_raw)} {o4_raw:18s} "
+            f"{fmt_opt(e4_ph)} {o4_ph:18s} "
             f"{int(r4.had_zero_weight_dimer_artifact):1d} "
-            f"{r8.physical_unprojected_winner.energy_per_site:12.6f} {r8.physical_unprojected_winner.order_label:18s} "
-            f"{r4.physical_unprojected_winner.max_gauge_residual:10.2e} "
+            f"{fmt_opt(e8_ph)} {o8_ph:18s} "
+            f"{g4_ph:10.2e} "
             f"{ver4.energy_diff:10.2e} {ver8.energy_diff:10.2e} {ver8.max_spectral_diff:10.2e} "
             f"{fmt_opt(e_qsl)} {fmt_opt(e_fm)} {fmt_opt(e_neel)} {fmt_opt(e_stripy)} {fmt_opt(e_zigzag)}"
         )
@@ -290,7 +311,7 @@ def _run_cut_a_projection(repo_root: Path) -> None:
             rows.append(
                 f"{cl.n_sites:3d} {cl.name:14s} {deg:10.4f} {j_val:10.6f} {k_val:10.6f} "
                 f"{aud.ed.e_ed_per_site:12.6f} {aud.ed.spectral_gap:10.6f} "
-                f"{aud.unprojected_winner:18s} {aud.unprojected_winner_order:18s} {aud.unprojected_best_e:12.6f} "
+                f"{str(aud.unprojected_winner or 'none'):18s} {str(aud.unprojected_winner_order or 'none'):18s} {fmt_opt(aud.unprojected_best_e)} "
                 f"{str(aud.projected_winner or 'none'):18s} {str(aud.projected_winner_order or 'none'):18s} "
                 f"{fmt_opt(aud.e_pav_best_per_site)} {fmt_opt(aud.e_vap_per_site)} "
                 f"{(f'{aud.vap_weight:10.3e}' if aud.vap_weight is not None else '       nan')} "
@@ -391,6 +412,8 @@ def _run_cut_b1_k_gamma(repo_root: Path) -> None:
         "n6_e_pav_best",
         "n6_e_vap",
         "n6_proj_winner",
+        "n6_proj_seed",
+        "n6_proj_origin",
         "n8_e_ed",
         "n8_e_pav_best",
         "n8_e_vap",
@@ -417,15 +440,14 @@ def _run_cut_b1_k_gamma(repo_root: Path) -> None:
         e2_q = _branch_energy_by_order(r2.branches, {"qsl"})
         e6_gh = _branch_energy_by_order(r6.branches, {"plaquette_ghost_w0"})
 
-        e18: float | None = None
-        ord18 = "not_run"
-        if gam in anchor_18:
-            r18 = solve_multicell_competition(cell18, p, cfg18)
-            e18 = r18.physical_unprojected_winner.energy_per_site
-            ord18 = r18.physical_unprojected_winner.order_label
+        e18, ord18 = (
+            _win_summary(solve_multicell_competition(cell18, p, cfg18))[:2]
+            if gam in anchor_18
+            else (None, "not_run")
+        )
 
         n6_ed = n6_2s = n6_best = n6_vap = n8_ed = n8_best = n8_vap = None
-        n6_win = "not_run"
+        n6_win = n6_seed = n6_orig = "not_run"
         n8_rev = -1
         if gam in anchor_proj:
             a6 = audit_cluster_projection_competition(cl6, p, run_vap=True, vap_maxiter=30)
@@ -437,6 +459,8 @@ def _run_cut_b1_k_gamma(repo_root: Path) -> None:
             n6_best = a6.e_pav_best_per_site
             n6_vap = a6.e_vap_per_site
             n6_win = str(a6.projected_winner_order or "none")
+            n6_seed = str(a6.projected_winner or "none")
+            n6_orig = str(a6.projected_winner_origin or "none")
 
             a8 = audit_cluster_projection_competition(cl8, p, run_vap=True, vap_maxiter=25)
             n8_ed = a8.ed.e_ed_per_site
@@ -445,17 +469,21 @@ def _run_cut_b1_k_gamma(repo_root: Path) -> None:
             n8_rev = int(a8.projection_reversal)
 
         del m2_q
+        e2_w, o2_w, _ = _win_summary(r2)
+        e4_w, o4_w, _ = _win_summary(r4)
+        e6_w, o6_w, _ = _win_summary(r6)
         rows.append(
             f"{gam:10.4f} {4.0 * gam:10.4f} {float(np.min(pol_rep.gauge_hessian_eigenvalues)):11.5f} "
             f"{int(pol_rep.is_gauge_stable):1d} "
             f"{rpa_s.min_fluct_eig_global:11.5f} {rpa_s.instability_class:24s} "
             f"{rpa_f.min_fluct_eig_global:11.5f} {rpa_f.instability_class:24s} "
-            f"{fmt_opt(e2_q)} {r2.physical_unprojected_winner.energy_per_site:12.6f} {r2.physical_unprojected_winner.order_label:16s} "
-            f"{r4.physical_unprojected_winner.energy_per_site:12.6f} {r4.physical_unprojected_winner.order_label:18s} "
-            f"{r6.physical_unprojected_winner.energy_per_site:12.6f} {r6.physical_unprojected_winner.order_label:18s} "
+            f"{fmt_opt(e2_q)} {fmt_opt(e2_w)} {o2_w:16s} "
+            f"{fmt_opt(e4_w)} {o4_w:18s} "
+            f"{fmt_opt(e6_w)} {o6_w:18s} "
             f"{fmt_opt(e6_gh)} "
             f"{fmt_opt(e18)} {ord18:18s} "
-            f"{fmt_opt(n6_ed)} {fmt_opt(n6_2s)} {fmt_opt(n6_best)} {fmt_opt(n6_vap)} {n6_win:16s} "
+            f"{fmt_opt(n6_ed)} {fmt_opt(n6_2s)} {fmt_opt(n6_best)} {fmt_opt(n6_vap)} "
+            f"{n6_win:16s} {n6_seed:20s} {n6_orig:26s} "
             f"{fmt_opt(n8_ed)} {fmt_opt(n8_best)} {fmt_opt(n8_vap)} {n8_rev:2d}"
         )
 
@@ -569,11 +597,11 @@ def _run_cut_b2_rucl3_ray(repo_root: Path) -> None:
         e6_gh = _branch_energy_by_order(r6.branches, {"plaquette_ghost_w0"})
         e4_zz = _branch_energy_by_order(r4.branches, {"zigzag"})
 
-        e18: float | None = None
-        if gam in anchor_18:
-            e18 = solve_multicell_competition(
-                cell18, p, cfg18
-            ).physical_unprojected_winner.energy_per_site
+        e18 = (
+            _win_summary(solve_multicell_competition(cell18, p, cfg18))[0]
+            if gam in anchor_18
+            else None
+        )
 
         a6 = audit_cluster_projection_competition(cl6, p, run_vap=False)
         a8 = audit_cluster_projection_competition(cl8, p, run_vap=True, vap_maxiter=25)
@@ -627,12 +655,14 @@ def _run_cut_b2_rucl3_ray(repo_root: Path) -> None:
             n12_v = a12.e_vap_per_site
             n12_rev = int(a12.projection_reversal)
 
+        e4_w, o4_w, _ = _win_summary(r4)
+        e6_w, o6_w, _ = _win_summary(r6)
         rows.append(
             f"{gam:10.4f} {4.0 * gam:10.4f} "
             f"{rpa_s.min_fluct_eig_global:11.5f} {rpa_s.instability_class:24s} "
             f"{rpa_f.min_fluct_eig_global:11.5f} {rpa_f.instability_class:24s} "
-            f"{fmt_opt(e2_q)} {r4.physical_unprojected_winner.energy_per_site:12.6f} {r4.physical_unprojected_winner.order_label:18s} "
-            f"{fmt_opt(e4_zz)} {r6.physical_unprojected_winner.energy_per_site:12.6f} {r6.physical_unprojected_winner.order_label:18s} "
+            f"{fmt_opt(e2_q)} {fmt_opt(e4_w)} {o4_w:18s} "
+            f"{fmt_opt(e4_zz)} {fmt_opt(e6_w)} {o6_w:18s} "
             f"{fmt_opt(e6_gh)} {fmt_opt(e18)} {a6.ed.e_ed_per_site:12.6f} {fmt_opt(a6.e_pav_best_per_site)} "
             f"{a8.ed.e_ed_per_site:12.6f} {fmt_opt(min(qsl8) if qsl8 else None)} {fmt_opt(min(zz8) if zz8 else None)} "
             f"{fmt_opt(a8.e_vap_per_site)} {int(a8.projection_reversal):1d} "
@@ -774,11 +804,12 @@ def _run_cut_b3_field_angles(repo_root: Path) -> None:
                     if a12.projection_reversal:
                         n12_revs += 1
 
+                o2_w = _win_summary(r2)[1]
                 rows.append(
                     f"{m_name:12s} {a_name:4s} {h_mag:8.4f} {2.0 * h_mag:8.4f} {int(pol_rep.is_gauge_stable):1d} "
-                    f"{fmt_opt(e_qsl_2)} {e_pol_2:12.6f} {r2.physical_unprojected_winner.order_label:10s} "
+                    f"{fmt_opt(e_qsl_2)} {e_pol_2:12.6f} {o2_w:18s} "
                     f"{fmt_opt(rpa_l)} "
-                    f"{a8.ed.e_ed_per_site:12.6f} {a8.unprojected_winner_order:10s} "
+                    f"{a8.ed.e_ed_per_site:12.6f} {str(a8.unprojected_winner_order or 'none'):10s} "
                     f"{str(a8.projected_winner_order or 'none'):10s} "
                     f"{fmt_opt(a8.e_pav_best_per_site)} {fmt_opt(a8.e_vap_per_site)} "
                     f"{(f'{a8.vap_weight:10.3e}' if a8.vap_weight is not None else '       nan')} "

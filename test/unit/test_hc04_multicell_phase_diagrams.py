@@ -21,6 +21,7 @@ import numpy as np
 import yaml
 from numpy.typing import NDArray
 
+from kitaev_mf.domain.constants import M_MATRICES
 from kitaev_mf.domain.lattice import (
     DEFAULT_D_NN,
     make_honeycomb_2site,
@@ -32,6 +33,8 @@ from kitaev_mf.domain.parameters import ModelParameters
 from kitaev_mf.domain.solver import SolverConfig
 from kitaev_mf.domain.state import MeanFieldState
 from kitaev_mf.services.multicell_phase_diagram import (
+    classify_multicell_order,
+    make_multicell_seed_suite,
     solve_multicell_competition,
     verify_multicell_folding_parity,
 )
@@ -39,11 +42,13 @@ from kitaev_mf.services.phase_stability import verify_klein_duality_invariance
 from kitaev_mf.services.solver import solve_self_consistent_mean_field
 from test.oracles.cluster_ed_oracle import (
     PeriodicSpinCluster,
+    classify_cluster_covariance_order,
     make_sqrt3_6site_spin_cluster,
     make_torus_spin_cluster,
     solve_cluster_exact_ed,
 )
 from test.oracles.cluster_projection_audit import (
+    _make_cluster_seed,
     audit_cluster_projection_competition,
     project_bloch_state_onto_cluster,
 )
@@ -154,6 +159,8 @@ def test_cut_a_klein_duality_and_zero_weight_ghost_dimer_detection() -> None:
     assert any(
         b.order_label == "dimer_ghost_w0" and b.is_dimer_zero_weight for b in res_fm.branches
     )
+    assert res_fm.status == "ok"
+    assert res_fm.physical_unprojected_winner is not None
     assert res_fm.physical_unprojected_winner.order_label == "fm"
     assert np.isclose(res_fm.physical_unprojected_winner.energy_per_site, -1.5, atol=1e-12)
 
@@ -180,6 +187,7 @@ def test_cut_a_klein_duality_and_zero_weight_ghost_dimer_detection() -> None:
             mixing_alpha=0.5,
         ),
     )
+    assert res_fm8.physical_unprojected_winner is not None
     ver_fm8 = verify_klein_duality_invariance(
         cell8, 0.0, -1.0, res_fm8.physical_unprojected_winner.state, k_grid_shape=(4, 4)
     )
@@ -318,6 +326,7 @@ def test_six_site_kekule_ghost_plaquette_and_field_qsl_classification() -> None:
     assert ghosts[0].dimer_physical_weight is not None and ghosts[0].dimer_physical_weight <= 1e-14
     # Without the #27 positive-weight gate, the 6-site ghost beats uniform QSL by ~0.074/site
     assert ghosts[0].energy_per_site < qsl6[0].energy_per_site - 0.05
+    assert r6.physical_unprojected_winner is not None
     assert r6.physical_unprojected_winner.order_label != "plaquette_ghost_w0"
     assert r6.physical_unprojected_winner.order_label == "dimer_vbs_physical"
     assert np.isclose(r6.physical_unprojected_winner.energy_per_site, -1.1, atol=1e-10)
@@ -337,6 +346,7 @@ def test_six_site_kekule_ghost_plaquette_and_field_qsl_classification() -> None:
             mixing_alpha=0.5,
         ),
     )
+    assert r2.physical_unprojected_winner is not None
     assert r2.physical_unprojected_winner.order_label == "qsl"
 
 
@@ -373,3 +383,97 @@ def test_hc04_contract_and_acid_benchmark_provenance() -> None:
         ]
         # Header line + data rows
         assert len(lines) - 1 == int(meta["n_rows"])
+
+
+def test_w5_fail_closed_winners_finite_kkt_p0_kekule_and_120deg_guard() -> None:
+    """Verify W5 audit regressions: fail-closed winners, finite KKT residual, p0 Kekule & 120deg."""
+    cell4 = make_honeycomb_4site_rectangular()
+    cell6 = make_honeycomb_6site_sqrt3()
+    cl6 = make_sqrt3_6site_spin_cluster()
+    cl8 = make_torus_spin_cluster(2, 2)
+    cfg4 = SolverConfig(
+        k_grid_shape=(6, 6),
+        max_iterations=110,
+        tol_correlator=1e-10,
+        tol_gauge=1e-10,
+        method="diis",
+        mixing_alpha=0.5,
+    )
+
+    # 1. Fail closed when only zero-weight ghosts or unconverged records exist (W5 Finding 1)
+    p_fm = ModelParameters(K=0.0, J=-1.0)
+    suite4 = make_multicell_seed_suite(cell4, p_fm)
+    res_ghost_only = solve_multicell_competition(
+        cell4, p_fm, cfg4, seeds={"qsl_afm": suite4["qsl_afm"]}
+    )
+    assert res_ghost_only.status == "only_zero_weight_ghosts"
+    assert res_ghost_only.unprojected_winner is not None
+    assert res_ghost_only.unprojected_winner.order_label == "dimer_ghost_w0"
+    assert res_ghost_only.physical_unprojected_winner is None
+    assert res_ghost_only.had_zero_weight_dimer_artifact is True
+
+    cfg_unconv = SolverConfig(
+        k_grid_shape=(6, 6),
+        max_iterations=1,
+        tol_correlator=1e-12,
+        tol_gauge=1e-12,
+        method="picard",
+        mixing_alpha=0.01,
+    )
+    res_unconv = solve_multicell_competition(
+        cell4, p_fm, cfg_unconv, seeds={"qsl_afm": suite4["qsl_afm"]}
+    )
+    assert res_unconv.status == "no_kkt_admissible"
+    assert res_unconv.unprojected_winner is None
+    assert res_unconv.physical_unprojected_winner is None
+
+    # 2. Finite-torus KKT admissibility checks finite covariance residual, not Bloch residual (W5 Finding 2)
+    for h_vec in (
+        (0.38 / math.sqrt(3.0), 0.38 / math.sqrt(3.0), 0.38 / math.sqrt(3.0)),
+        (0.0, 0.0, 0.38),
+    ):
+        aud_b = audit_cluster_projection_competition(
+            cl8,
+            ModelParameters(K=-1.0, h=h_vec),
+            seed_branches=("fm_kkt",),
+            run_vap=False,
+        )
+        bloch_fm = [b for b in aud_b.branches if b.seed_name == "bloch_2site_qsl_fm"]
+        assert len(bloch_fm) == 1
+        assert bloch_fm[0].parent_origin == "bloch_2site_projected_bound"
+        assert bloch_fm[0].bloch_parent_gauge_residual is not None
+        assert bloch_fm[0].bloch_parent_gauge_residual <= 1e-10
+        assert bloch_fm[0].max_gauge_residual > 0.05
+        assert bloch_fm[0].is_kkt_admissible is False
+        assert aud_b.bloch_ref_e_pav is not None
+        assert all(b.max_gauge_residual <= 1e-10 for b in aud_b.branches if b.is_kkt_admissible)
+
+    # 3. Finite-cluster Kekule-O uses actual p0 hexagon perimeter: 2 each of x, y, z bonds (W5 Finding 3)
+    assert cl6.plaquette0_bond_indices is not None
+    p0_set = set(cl6.plaquette0_bond_indices)
+    assert len(p0_set) == 6
+    p0_types = [cl6.bonds[i].bond_type for i in cl6.plaquette0_bond_indices]
+    assert p0_types.count(1) == 2 and p0_types.count(2) == 2 and p0_types.count(3) == 2
+    om_kek, _ = _make_cluster_seed(cl6, ModelParameters(K=-1.0, Gamma=-0.5), "kekule_o", (1, 1))
+    assert classify_cluster_covariance_order(cl6, om_kek) == "kekule_bond"
+
+    # 4. Tightened 120deg classifier rejects 5+1 outlier state while keeping genuine 120deg (W5 Finding 5)
+    v_51 = np.zeros((6, 4, 4), dtype=np.float64)
+    for s in range(5):
+        v_51[s] = M_MATRICES[1]
+    v_51[5] = -0.5 * M_MATRICES[1] + (math.sqrt(3.0) / 2.0) * M_MATRICES[2]
+    st_51 = MeanFieldState(
+        U=np.zeros((9, 4, 4), dtype=np.float64),
+        V=v_51,
+        lambdas=np.zeros((6, 3), dtype=np.float64),
+    )
+    assert classify_multicell_order(st_51, cell6)[0] == "noncollinear"
+    om_51 = np.zeros((24, 24), dtype=np.float64)
+    for s in range(6):
+        om_51[4 * s : 4 * s + 4, 4 * s : 4 * s + 4] = v_51[s]
+    assert classify_cluster_covariance_order(cl6, om_51) == "noncollinear"
+
+    suite6 = make_multicell_seed_suite(cell6, ModelParameters(K=-1.0))
+    assert classify_multicell_order(suite6["120deg_fm"], cell6)[0] == "120deg"
+    om_120, _ = _make_cluster_seed(cl6, ModelParameters(K=-1.0), "120deg_fm", (1, 1))
+    assert classify_cluster_covariance_order(cl6, om_120) == "120deg"

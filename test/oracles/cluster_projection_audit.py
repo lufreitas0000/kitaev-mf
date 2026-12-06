@@ -79,6 +79,10 @@ class ClusterProjectionBranch:
     is_kkt_admissible: bool
     unproj_below_ed: bool
     status: Literal["physical", "zero_physical_weight", "singular_thouless_chart"]
+    parent_origin: Literal["finite_cluster_kkt", "bloch_2site_projected_bound"] = (
+        "finite_cluster_kkt"
+    )
+    bloch_parent_gauge_residual: float | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -89,9 +93,9 @@ class ClusterProjectionAuditResult:
     n_sites: int
     ed: ClusterEDResult
     branches: tuple[ClusterProjectionBranch, ...]
-    unprojected_winner: str
-    unprojected_winner_order: ClusterOrderLabel
-    unprojected_best_e: float
+    unprojected_winner: str | None
+    unprojected_winner_order: ClusterOrderLabel | None
+    unprojected_best_e: float | None
     projected_winner: str | None
     projected_winner_order: ClusterOrderLabel | None
     e_pav_best_per_site: float | None
@@ -100,6 +104,12 @@ class ClusterProjectionAuditResult:
     projection_reversal: bool
     zero_weight_rejected_count: int
     sandwich_valid: bool
+    projected_winner_origin: Literal["finite_cluster_kkt", "bloch_2site_projected_bound"] | None = (
+        None
+    )
+    bloch_ref_e_pav: float | None = None
+    bloch_ref_weight: float | None = None
+    bloch_ref_finite_g: float | None = None
 
 
 def _assemble_cluster_skew_matrix(
@@ -265,12 +275,20 @@ def _make_cluster_seed(
     elif seed_name == "kekule_o":
         if cluster.sqrt3_coset is None:
             raise ValueError(f"Cluster {cluster.name} does not support sqrt(3) Kekule order.")
-        for bond in cluster.bonds:
+        p0_bonds = (
+            set(cluster.plaquette0_bond_indices)
+            if cluster.plaquette0_bond_indices is not None
+            else None
+        )
+        for b_idx, bond in enumerate(cluster.bonds):
             sgn = (float(bc_twist[0]) if bond.wrap_x else 1.0) * (
                 float(bc_twist[1]) if bond.wrap_y else 1.0
             )
-            ci, cj = cluster.sqrt3_coset[bond.site_i], cluster.sqrt3_coset[bond.site_j]
-            scale = 1.30 if ci != cj else 0.70
+            if p0_bonds is not None:
+                in_p0 = b_idx in p0_bonds
+            else:
+                in_p0 = cluster.sqrt3_coset[bond.site_i] != cluster.sqrt3_coset[bond.site_j]
+            scale = 1.30 if in_p0 else 0.70
             blk = np.zeros((4, 4), dtype=np.float64)
             blk[0, 0] = -0.52 * scale * sgn
             blk[bond.bond_type, bond.bond_type] = min(1.0, scale) * sgn
@@ -460,16 +478,26 @@ def _run_cluster_vap(
         b_spin[4 * s : 4 * s + 4, 4 * s : 4 * s + 4] = -m_pol
 
     b_hop = np.zeros_like(best_a_mat)
-    for bond in cluster.bonds:
+    p0_bonds = (
+        set(cluster.plaquette0_bond_indices)
+        if cluster.plaquette0_bond_indices is not None
+        else None
+    )
+    for b_idx, bond in enumerate(cluster.bonds):
         sgn = (float(best_bc[0]) if bond.wrap_x else 1.0) * (
             float(best_bc[1]) if bond.wrap_y else 1.0
         )
-        # On 6-site sqrt(3) cluster include Kekule-O modulation; otherwise uniform matter-gauge ratio
-        mod = (
-            (1.0 if cluster.sqrt3_coset[bond.site_i] != cluster.sqrt3_coset[bond.site_j] else -1.0)
-            if cluster.sqrt3_coset is not None
-            else 1.0
-        )
+        # On 6-site sqrt(3) cluster use true oriented p0 hexagon perimeter; else uniform matter-gauge ratio
+        if p0_bonds is not None:
+            mod = 1.0 if b_idx in p0_bonds else -1.0
+        elif cluster.sqrt3_coset is not None:
+            mod = (
+                1.0
+                if cluster.sqrt3_coset[bond.site_i] != cluster.sqrt3_coset[bond.site_j]
+                else -1.0
+            )
+        else:
+            mod = 1.0
         blk = np.zeros((4, 4), dtype=np.float64)
         blk[0, 0] = mod * sgn
         blk[bond.bond_type, bond.bond_type] = -0.5 * mod * sgn
@@ -583,9 +611,11 @@ def audit_cluster_projection_competition(
                 physical_weight=float(w_val),
                 e_proj_per_site=e_proj,
                 is_physical=bool(w_val > weight_tol and e_proj is not None),
-                is_kkt_admissible=bool(conv and max_g <= 1e-8),
+                is_kkt_admissible=bool(conv and max_g <= kkt_tol),
                 unproj_below_ed=bool(e_unproj < ed_res.e_ed_per_site - 1e-8),
                 status=status,
+                parent_origin="finite_cluster_kkt",
+                bloch_parent_gauge_residual=None,
             )
             if best_rec is None:
                 best_rec, best_a = rec, a_mat
@@ -613,7 +643,13 @@ def audit_cluster_projection_competition(
                 best_a_mat = best_a.copy()
                 best_bc_for_vap = best_rec.bc_twist
 
-    # Optionally project converged thermodynamic 2-site Bloch QSL parents onto cluster
+    # Optionally project converged thermodynamic 2-site Bloch QSL parents onto cluster.
+    # Record actual finite-cluster gauge residual separately from the Bloch-parent residual; only
+    # admit to KKT pools if the finite-torus covariance itself satisfies <= kkt_tol, while keeping
+    # positive-weight Bloch projections available as variational spin-Hilbert upper bounds.
+    bloch_ref_e_pav: float | None = None
+    bloch_ref_weight: float | None = None
+    bloch_ref_finite_g: float | None = None
     if include_bloch_2site_qsl:
         cell2 = make_honeycomb_2site()
         cfg2 = SolverConfig(
@@ -628,7 +664,7 @@ def audit_cluster_projection_competition(
             st2, met2 = solve_self_consistent_mean_field(
                 cell2, params, MeanFieldState.from_pure_kitaev(cell2, 1.0, u_m), cfg2
             )
-            if not (met2.converged and met2.final_gauge_residual <= 1e-8):
+            if not (met2.converged and met2.final_gauge_residual <= kkt_tol):
                 continue
             e_u2 = compute_gaussian_energy(st2, cell2, params).per_site
             e_p2, w_p2, bc2 = project_bloch_state_onto_cluster(
@@ -637,33 +673,48 @@ def audit_cluster_projection_competition(
             a_b2 = assemble_bloch_state_on_cluster(cluster, cell2, params, st2, bc2)
             om_b2 = _covariance_from_skew(a_b2)
             leak2 = compute_local_gauge_leakage(om_b2)
+            g_fin_b2 = float(np.max(np.abs(compute_gauge_residuals(extract_onsite_blocks(om_b2)))))
             ord2 = classify_cluster_covariance_order(cluster, om_b2)
+            is_fin_kkt = bool(g_fin_b2 <= kkt_tol)
+            is_phys_b2 = bool(w_p2 > weight_tol and e_p2 is not None)
             rec2 = ClusterProjectionBranch(
                 seed_name=tag,
                 order_label=ord2,
                 bc_twist=bc2,
                 converged=True,
-                max_gauge_residual=float(met2.final_gauge_residual),
+                max_gauge_residual=g_fin_b2,
                 mean_local_leakage=leak2.mean_leakage,
                 e_unproj_per_site=float(e_u2),
                 physical_weight=float(w_p2),
                 e_proj_per_site=e_p2,
-                is_physical=bool(w_p2 > weight_tol and e_p2 is not None),
-                is_kkt_admissible=True,
+                is_physical=is_phys_b2,
+                is_kkt_admissible=is_fin_kkt,
                 unproj_below_ed=bool(e_u2 < ed_res.e_ed_per_site - 1e-8),
-                status="physical"
-                if (w_p2 > weight_tol and e_p2 is not None)
-                else "zero_physical_weight",
+                status="physical" if is_phys_b2 else "zero_physical_weight",
+                parent_origin="bloch_2site_projected_bound",
+                bloch_parent_gauge_residual=float(met2.final_gauge_residual),
             )
             branches.append(rec2)
-            if rec2.is_physical and e_p2 is not None and (best_pav is None or e_p2 < best_pav):
+            if (
+                is_phys_b2
+                and e_p2 is not None
+                and (bloch_ref_e_pav is None or e_p2 < bloch_ref_e_pav)
+            ):
+                bloch_ref_e_pav = e_p2
+                bloch_ref_weight = float(w_p2)
+                bloch_ref_finite_g = g_fin_b2
+            if (
+                is_fin_kkt
+                and is_phys_b2
+                and e_p2 is not None
+                and (best_pav is None or e_p2 < best_pav)
+            ):
                 best_pav = e_p2
                 best_a_mat = a_b2.copy()
                 best_bc_for_vap = bc2
 
     kkt_pool = [b for b in branches if b.is_kkt_admissible]
-    unproj_pool = kkt_pool if kkt_pool else branches
-    best_unproj_rec = min(unproj_pool, key=lambda b: b.e_unproj_per_site)
+    best_unproj_rec = min(kkt_pool, key=lambda b: b.e_unproj_per_site) if kkt_pool else None
     phys_pool = [b for b in kkt_pool if b.is_physical and b.e_proj_per_site is not None]
     best_proj_rec = (
         min(phys_pool, key=lambda b: float(b.e_proj_per_site or 0.0)) if phys_pool else None
@@ -683,10 +734,14 @@ def audit_cluster_projection_competition(
         )
 
     zero_rej = sum(1 for b in branches if b.is_kkt_admissible and not b.is_physical)
+    unproj_winner_name = best_unproj_rec.seed_name if best_unproj_rec is not None else None
+    unproj_winner_ord = best_unproj_rec.order_label if best_unproj_rec is not None else None
+    unproj_best_e = best_unproj_rec.e_unproj_per_site if best_unproj_rec is not None else None
     proj_winner_name = best_proj_rec.seed_name if best_proj_rec is not None else None
     proj_winner_ord = best_proj_rec.order_label if best_proj_rec is not None else None
+    proj_winner_origin = best_proj_rec.parent_origin if best_proj_rec is not None else None
     proj_reversal = False
-    if proj_winner_name is None or not best_unproj_rec.is_physical:
+    if best_unproj_rec is None or proj_winner_name is None or not best_unproj_rec.is_physical:
         proj_reversal = True
     elif best_unproj_rec.e_proj_per_site is not None and best_pav is not None:
         proj_reversal = (best_unproj_rec.e_proj_per_site - best_pav) > 1e-5
@@ -702,9 +757,9 @@ def audit_cluster_projection_competition(
         n_sites=n_sites,
         ed=ed_res,
         branches=tuple(branches),
-        unprojected_winner=best_unproj_rec.seed_name,
-        unprojected_winner_order=best_unproj_rec.order_label,
-        unprojected_best_e=best_unproj_rec.e_unproj_per_site,
+        unprojected_winner=unproj_winner_name,
+        unprojected_winner_order=unproj_winner_ord,
+        unprojected_best_e=unproj_best_e,
         projected_winner=proj_winner_name,
         projected_winner_order=proj_winner_ord,
         e_pav_best_per_site=best_pav,
@@ -713,6 +768,10 @@ def audit_cluster_projection_competition(
         projection_reversal=proj_reversal,
         zero_weight_rejected_count=zero_rej,
         sandwich_valid=sandwich_ok,
+        projected_winner_origin=proj_winner_origin,
+        bloch_ref_e_pav=bloch_ref_e_pav,
+        bloch_ref_weight=bloch_ref_weight,
+        bloch_ref_finite_g=bloch_ref_finite_g,
     )
 
 

@@ -84,9 +84,10 @@ class MultiCellPointResult:
 
     cell_name: str
     branches: tuple[BranchSolveRecord, ...]
-    unprojected_winner: BranchSolveRecord
-    physical_unprojected_winner: BranchSolveRecord
+    unprojected_winner: BranchSolveRecord | None
+    physical_unprojected_winner: BranchSolveRecord | None
     had_zero_weight_dimer_artifact: bool
+    status: Literal["ok", "no_kkt_admissible", "only_zero_weight_ghosts"] = "ok"
 
 
 def embed_2site_state_into_cell(
@@ -527,12 +528,20 @@ def classify_multicell_order(
     if collinear in ("neel", "stripy", "zigzag"):
         return collinear, aniso, None
 
-    # Check 120-degree coplanar order via pairwise spin cosines
+    # Check 120-degree coplanar order: require 3-sublattice multiple (>=6 sites, zero net spin,
+    # and >=50% off-diagonal spin cosines near +-1/2 so a single tilted spin cannot trigger 120deg).
     unit_spins = sigma_mag / np.maximum(mag_norms[:, None], 1e-12)
     dots = unit_spins @ unit_spins.T
     off_diag = dots[~np.eye(cell.num_sublattices, dtype=bool)]
-    has_120 = bool(np.any(np.abs(np.abs(off_diag) - 0.5) < 0.15))
-    if has_120:
+    net_pol = float(np.linalg.norm(np.mean(unit_spins, axis=0)))
+    frac_120 = float(np.mean(np.abs(np.abs(off_diag) - 0.5) < 0.15)) if off_diag.size > 0 else 0.0
+    if (
+        cell.num_sublattices >= 6
+        and cell.num_sublattices % 3 == 0
+        and float(np.min(mag_norms)) > mag_tol
+        and net_pol < 0.25
+        and frac_120 >= 0.50
+    ):
         return "120deg", aniso, None
     return "noncollinear", aniso, None
 
@@ -607,23 +616,35 @@ def solve_multicell_competition(
     seeds: dict[str, MeanFieldState] | None = None,
     kkt_tol: float = 1e-10,
 ) -> MultiCellPointResult:
-    """Run all competing seeds on ``cell`` and identify raw vs ghost-filtered KKT winners."""
+    """Run competing seeds on ``cell`` and fail closed when no eligible KKT/physical branch exists.
+
+    Zero-weight ghost filtering provides an unprojected diagnostic only; establishing physical phase
+    ordering requires a positive-weight Gutzwiller-projected witness.
+    """
     seed_map = make_multicell_seed_suite(cell, params) if seeds is None else seeds
     records = [
         solve_single_seed_kkt(cell, params, name, st, config, kkt_tol=kkt_tol)
         for name, st in seed_map.items()
     ]
     admissible = [r for r in records if r.is_kkt_admissible]
-    pool = admissible if admissible else records
-    raw_winner = min(pool, key=lambda r: r.energy_per_site)
+    raw_winner = min(admissible, key=lambda r: r.energy_per_site) if admissible else None
 
-    phys_pool = [r for r in pool if not r.is_dimer_zero_weight]
-    phys_winner = min(phys_pool, key=lambda r: r.energy_per_site) if phys_pool else raw_winner
+    phys_pool = [r for r in admissible if not r.is_dimer_zero_weight]
+    phys_winner = min(phys_pool, key=lambda r: r.energy_per_site) if phys_pool else None
 
-    # Flag if a zero-weight ghost dimer ties or beats the best physical unprojected branch
+    status: Literal["ok", "no_kkt_admissible", "only_zero_weight_ghosts"]
+    if not admissible:
+        status = "no_kkt_admissible"
+    elif not phys_pool:
+        status = "only_zero_weight_ghosts"
+    else:
+        status = "ok"
+
+    # Flag if an admissible zero-weight ghost ties/beats the best admissible physical branch (or is sole admissible)
     ghost_artifact = any(
-        r.is_dimer_zero_weight and r.energy_per_site <= phys_winner.energy_per_site + 1e-7
-        for r in pool
+        r.is_dimer_zero_weight
+        and (phys_winner is None or r.energy_per_site <= phys_winner.energy_per_site + 1e-7)
+        for r in admissible
     )
 
     return MultiCellPointResult(
@@ -632,6 +653,7 @@ def solve_multicell_competition(
         unprojected_winner=raw_winner,
         physical_unprojected_winner=phys_winner,
         had_zero_weight_dimer_artifact=ghost_artifact,
+        status=status,
     )
 
 
