@@ -18,21 +18,23 @@
     "n6_e_pav_best",
     "n8_e_ed",
     "n8_e_pav_qsl",
+    "n8_e_pav_bloch_qsl",
     "n8_e_pav_zz",
     "n8_e_vap",
     "n8_proj_rev",
     "n12_e_ed",
     "n12_e_pav_qsl",
+    "n12_e_pav_bloch_qsl",
     "n12_e_pav_zz",
     "n12_e_vap",
     "n12_proj_rev"
   ],
   "conventions_version": "conventions-v3.0",
   "dataset": "hc04_cut_b2_rucl3_ray_multicell",
-  "generated_utc": "2026-12-06T18:22:57.623367+00:00",
+  "generated_utc": "2026-12-06T21:16:08.917290+00:00",
   "geometry": "2-site, 4-site rect, 6-site sqrt(3), 18-site 3x3 + N=6,8,12 clusters",
   "git_dirty": false,
-  "git_sha": "6fedaf3c84466db59f6ca99c875a078d4f7d3086",
+  "git_sha": "3b2b6960ccfefa887ca7189c6062a5af3dba56ff",
   "hypothesis_contract": "HC-04",
   "n_rows": 14,
   "parameters": {
@@ -56,7 +58,7 @@
     ]
   },
   "schema_version": 2,
-  "sha256": "cad0000bd51f1ae46d23fa784f1ae1be03eeef5ab75baa107793aef83b5c0120",
+  "sha256": "c47323b00275274374bc98d6217d0b49eb4ee378f335fbbdfd19ed3fe0e60e91",
   "source_repo": "kitaev-mf",
   "unit_convention": "conventions-v3.0 (internal Pauli kernel; J_spin12 = 4*J_Pauli, h_spin12 = 2*h_Pauli)"
 }

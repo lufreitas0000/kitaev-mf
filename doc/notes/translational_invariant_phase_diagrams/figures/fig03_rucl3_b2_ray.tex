@@ -100,13 +100,13 @@
       {../../../data/processed/benchmarks/wave3/hc04_cut_b2_rucl3_ray_multicell.dat};
     \addlegendentry{Exact ED ($N=8$)}
 
-    % Projected N=8 PAV-QSL
+    % Projected N=8 2-site Bloch QSL variational upper bound
     \addplot[color=ansbar, line width=1.25pt, mark=triangle*, mark size=2.3pt]
-      table[x=Gamma_pauli, y=n8_e_pav_qsl]
+      table[x=Gamma_pauli, y=n8_e_pav_bloch_qsl]
       {../../../data/processed/benchmarks/wave3/hc04_cut_b2_rucl3_ray_multicell.dat};
-    \addlegendentry{Proj.\ $\Gamma$-QSL ($N=8$)}
+    \addlegendentry{Bloch $\Gamma$-QSL bound ($N=8$)}
 
-    % Exact N=12 ED & VAP
+    % Exact N=12 ED & finite-KKT VAP
     \addplot[color=labbookaccent, line width=1.15pt, densely dotted, mark=diamond*, mark size=2.4pt]
       table[x=Gamma_pauli, y=n12_e_ed]
       {../../../data/processed/benchmarks/wave3/hc04_cut_b2_rucl3_ray_multicell.dat};
@@ -115,13 +115,13 @@
     \addplot[color=violet!80!black, only marks, mark=pentagon*, mark size=2.3pt]
       table[x=Gamma_pauli, y=n12_e_vap]
       {../../../data/processed/benchmarks/wave3/hc04_cut_b2_rucl3_ray_multicell.dat};
-    \addlegendentry{VAP $\Gamma$-QSL ($N=12$)}
+    \addlegendentry{Finite-KKT VAP ($N=12$)}
 
-    % Leakage-asymmetry gain vertical arrow at Gamma=0.55, label cleanly in open right space
+    % Leakage-asymmetry gain vertical arrow at Gamma=0.55 vs Zigzag (-0.977 -> -1.471)
     \draw[<->, >=Stealth, ansbar, line width=1.0pt]
-      (axis cs:0.55, -0.91) -- (axis cs:0.55, -1.45);
+      (axis cs:0.55, -0.977) -- (axis cs:0.55, -1.471);
     \node[font=\scriptsize, text=ansbar, align=left, fill=white, inner sep=1.5pt, anchor=west]
-      at (axis cs:0.562, -1.24) {QSL $P_G$ gain\\$\Delta E \approx -0.57$};
+      at (axis cs:0.562, -1.24) {QSL $P_G$ gain\\$\Delta E = -0.494$};
 
     \node[anchor=south west, font=\small\bfseries, fill=white, inner sep=2pt]
       at (axis cs:0.00, -1.78) {(b)};
@@ -129,7 +129,7 @@
 \end{tikzpicture}
 \caption{\textbf{Slice~B2: $\alpha$-$\mathrm{RuCl}_3$-inspired ray ($K=-1$, $\Gamma'=-0.10$, $\Gamma\in[0,0.65]$) and the leakage-asymmetry projection reversal.}
 (a)~Static RPA spin channel detects $M$-point Zigzag softening ($\lambda_{\min}^{\mathrm{spin}} \le 0$ for $\Gamma \ge 0.55$), while the full Hartree--Fock RPA softens earlier via an incommensurate mode at $\Gamma=0.45$ before locking onto $\mathbf{q}^* = \mathbf{K}$ for $\Gamma \ge 0.50$.
-(b)~At the unprojected sc-MFT level, 4-site Zigzag beats 2-site QSL first-order for $\Gamma \ge 0.40$ (and a 6-site $w=0$ Kekul\'e-O ghost plunges below QSL for $\Gamma \ge 0.45$). Upon applying exact Gutzwiller projection $P_G$ on $N=8$ and $N=12$, factorized Zigzag receives zero gain ($w=1$, $\ell_j=0$) whereas the entangled $\Gamma$-QSL gains $-0.54$ to $-0.66/\text{site}$, reversing the winner back to the projected $\Gamma$-QSL within $3\text{--}7\%$ of exact ED.}
+(b)~At the unprojected sc-MFT level, 4-site Zigzag beats 2-site QSL first-order for $\Gamma \ge 0.40$ (and a 6-site $w=0$ Kekul\'e-O ghost plunges below QSL for $\Gamma \ge 0.45$). Upon applying exact Gutzwiller projection $P_G$ on $N=8$ and $N=12$, factorized Zigzag receives zero gain ($w=1$, $\ell_j=0$) whereas the projected $2$-site Bloch $\Gamma$-QSL variational bound ($N=8$, $-1.4711$ at $\Gamma=0.55$ and $-1.6089$ at $\Gamma=0.65$) and genuine \texttt{finite\_cluster\_kkt} QSL VAP ($N=12$, $-1.3512$ and $-1.4739$; $N=8$ KKT at $\Gamma=0.65$, $-1.4739$) decisively beat projected Zigzag ($-0.9774$ and $-1.0604$).}
 \label{fig:slice-b2}
 \end{figure}
 \FloatBarrier

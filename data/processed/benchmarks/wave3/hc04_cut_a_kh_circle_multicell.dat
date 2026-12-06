@@ -1,6 +1,6 @@
 # Benchmark: hc04_cut_a_kh_circle_multicell.dat
-# Generated: 2026-12-06T18:10:59.199108+00:00
-# Git Commit: 6fedaf3 (6fedaf3c84466db59f6ca99c875a078d4f7d3086)
+# Generated: 2026-12-06T21:03:29.893328+00:00
+# Git Commit: 3b2b696 (3b2b6960ccfefa887ca7189c6062a5af3dba56ff)
 # Git Dirty: false
 # Conventions: conventions-v3.0 (J_spin12 = 4*J_Pauli, h_spin12 = 2*h_Pauli, Bloch phase exp(-i k.R))
 # Description: Cut A: Full Kitaev-Heisenberg circle (K=sin phi, J=cos phi) across 2-site, 4-site rectangular, and 8-site 2x2 scMFT with exact Klein duality and zero-weight ghost dimer flags
