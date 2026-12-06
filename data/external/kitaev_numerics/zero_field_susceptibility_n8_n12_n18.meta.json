@@ -1,0 +1,48 @@
+{
+  "geometry": "periodic_honeycomb_tori_2x2_2x3_3x3_N8_N12_N18",
+  "git_sha": "7df0f77177a1c224f1973cd095b15357af616fc0",
+  "n_rows": 3,
+  "parameters": {
+    "boundary_conditions": "periodic_untwisted_torus",
+    "delta_h": 0.0002,
+    "direction": "111_unit_pauli",
+    "eigsh_tol": 1e-11,
+    "resolvent_tol": 1e-12,
+    "seed": 17,
+    "spin_half_conversion_factor": 4.0,
+    "tori": [
+      [
+        2,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "w111_eigenvalues": {
+      "N12_2x3": [
+        2.6951429630745594,
+        2.6951429630745634,
+        2.6951429630745656,
+        3.457647640263951
+      ],
+      "N18_3x3": [
+        3.3430387010811033,
+        3.343038701081144,
+        3.343038701081225
+      ],
+      "N8_2x2": [
+        2.1547005383792524
+      ]
+    }
+  },
+  "sha256": "ddfa082714e5409f40eb21cc3144a8cb5fc07dfc5f4f3ab7bf9be60cd6f92c9c",
+  "source_repo": "kitaev-numerics",
+  "timestamp": "2026-12-02T16:18:45.322793+00:00",
+  "unit_convention": "pauli_k_minus_one_field_111"
+}

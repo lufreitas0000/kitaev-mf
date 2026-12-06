@@ -1,7 +1,8 @@
 # Track F3B-01: Analytical Translational-Invariant Phase-Diagram Skeleton & `HC-04` Pre-Registration Candidate Draft
 
-**Status:** Pre-registration analytical skeleton and candidate threshold proposal for `⭐ PI` review (**not** a locked `doc/hypotheses/HC-04.yaml` contract).  
-**Branch / Lineage:** `feat/f3-projection-gate-and-phase-skeleton` (branched off `research/wave-2-gutzwiller-and-ports` @ `d730c97`).  
+**Status:** Pre-registration analytical skeleton and candidate threshold proposal for `⭐ PI` review (**not** a locked `doc/hypotheses/HC-04.yaml` contract).
+
+**Branch / Lineage:** `feat/f3-projection-gate-and-phase-skeleton` (incorporates `main` @ `b78181f` and targets `main`).
 **Companion Code & Tests:**
 - [projection_oracles.py](../../../src/kitaev_mf/services/projection_oracles.py), [zeeman_and_pav_oracles.py](../../../src/kitaev_mf/services/zeeman_and_pav_oracles.py), [gutzwiller_diagnostics.py](../../../src/kitaev_mf/services/gutzwiller_diagnostics.py) (`F3A-02`, `#27 F0–F2` & `#29 A05`)
 - [phase_stability.py](../../../src/kitaev_mf/services/phase_stability.py) (`F3B-01`)
@@ -26,8 +27,8 @@ Equally important, our companion `#27 F0–F2` projection gate demonstrates conc
 | `#29 A05` Zeeman-absorption shift $\boldsymbol{\lambda}_i' = \boldsymbol{\lambda}_i - \Delta C_Z^T \mathbf{h}_i$ (unrestricted $\boldsymbol{\lambda}$) vs restricted/quartic breakdown | **Proved exact KKT equivalence** (and explicit counterexamples) | `|\Delta E| < 1e-12`, `\|\Delta\lambda\| < 1e-10`; breaks for $\boldsymbol{\lambda}=0$, scalar ansatz, and $\eta_{\mathrm{ex}}$ shift |
 | 4-sublattice Klein duality $(K, J) \leftrightarrow (K + 2J, -J)$ (FM $\leftrightarrow$ Stripy, Néel $\leftrightarrow$ Zigzag) | **Proved exact unitary equivalence** (for $\Gamma = \Gamma' = D = 0, \mathbf{h} = \mathbf{0}$) | `< 1e-12` across 8-site periodic spin-ED, 4-site open-star Fock, 4-site rectangular & $2\times 2$ Bloch scMFT |
 | Polarized KKT multiplier $\boldsymbol{\lambda}_{\mathrm{v2}}^* = -\mathbf{h}_{\mathrm{eff}}$, Bloch-sphere saturation, and $-\mathbb{J} \succ 0$ vs $\det \mathbb{J} < 0$ | **Proved exact analytical formula** (site-factorized Gaussian manifold) | `< 1e-14` Bloch self-consistency; explicit $\det\mathbb{J} < 0$ indefinite witness at $(K=-1, \Gamma=-1.2)$ |
-| Momentum-resolved static RPA $\chi_{\mathrm{MF}}(\mathbf{q})$ and fluctuation Hessian $\mathcal{H}_{\mathrm{fluct}}(\mathbf{q}) = I + S(\mathbf{q})\mathcal{W}(\mathbf{q})S(\mathbf{q})$ | **Exact within unprojected 2-site KKT-Gaussian scMFT** (approximates true spin fluctuations) | `diff = 2.11e-8` at $\Gamma$ vs `response.py` FD; `diff = 2.70e-12` at $M$ vs folded 4-site FD; $C_3$ & inversion `< 1e-12` |
-| Phase-boundary locations & multi-cell competition outside pure Kitaev | **Controlled Gaussian RPA prediction / open hypothesis** (requires projected multi-cell + external ED/DMRG checks) | Candidate `HC-04` pre-registration below |
+| Momentum-resolved static RPA $\chi_{\mathrm{MF}}(\mathbf{q})$ and fluctuation Hessian $\mathcal{H}_{\mathrm{fluct}}(\mathbf{q}) = I + S(\mathbf{q})\mathcal{W}(\mathbf{q})S(\mathbf{q})$ | **Exact within unprojected 2-site KKT-Gaussian scMFT** (approximates true spin fluctuations) | `diff = 2.11e-8` at $\Gamma$ dressed susceptibility vs `response.py` FD; `diff = 2.70e-12` at $M$ bare spin bubble $\chi_0^{\mathrm{spin}}$ vs folded 4-site FD; $C_3$ & inversion `< 1e-12` |
+| Phase-boundary locations & multi-cell projected ordering | **Controlled Gaussian RPA prediction / open hypothesis** (requires projected multi-cell + external ED/DMRG checks) | Candidate `HC-04` hypothesis below |
 
 ---
 
@@ -35,10 +36,10 @@ Equally important, our companion `#27 F0–F2` projection gate demonstrates conc
 
 ### 3.1 Four-Sublattice Klein Duality (`T_Klein`)
 
-For the Kitaev–Heisenberg model ($\Gamma = \Gamma' = D = 0, \mathbf{h} = \mathbf{0}$), the Klein four-group $V_4 = \{I, R_X, R_Y, R_Z\} \subset \mathrm{SO}(3)$ lifts cleanly into diagonal $\mathrm{SO}(4)$ Majorana matrices $O_s = \operatorname{diag}(1, (R_s)_{xx}, (R_s)_{yy}, (R_s)_{zz})$ that preserve local parity $D_s$ and map $(K, J) \mapsto (K + 2J, -J)$:
+For the Kitaev–Heisenberg model ($\Gamma = \Gamma' = D = 0, \mathbf{h} = \mathbf{0}$), the Klein four-group $V_4 = \{I, R_X, R_Y, R_Z\} \subset \mathrm{SO}(3)$ [Chaloupka & Khaliullin 2015, `arXiv:1502.02587`; Kimchi & Vishwanath 2014, `arXiv:1303.3290`, Sec. III] lifts cleanly into diagonal $\mathrm{SO}(4)$ Majorana matrices $O_s = \operatorname{diag}(1, (R_s)_{xx}, (R_s)_{yy}, (R_s)_{zz})$ that preserve local parity $D_s$ and map $(K, J) \mapsto (K + 2J, -J)$:
 
 - **On `make_honeycomb_supercell(2, 2)` (8 sites):** Klein labels are strictly periodic with zero boundary twist ($R_{s_i} R_{s_j} = R_{\gamma_b}$ on every bond), so `T_Klein` is an exact pointwise unitary equivalence for *arbitrary* states, spin orientations, and k-grids.
-- **On `make_honeycomb_4site_rectangular()` (4 sites):** Because rectangular translations $A_1 = \mathbf{a}_1 - \mathbf{a}_2$ and $A_2 = \mathbf{a}_1 + \mathbf{a}_2$ shift the Klein labeling by $R_Z$, bond correlators carry the exact quasi-periodic twist $\tilde{U}_b = O_{s_i} U_b O_{s_j} O_Z^{n_1 + n_2}$, which is exact on any even $N_1 \times N_2$ BZ mesh for all $O_Z$-block-diagonal states (including $z$-FM $\leftrightarrow$ $z$-Stripy, $z$-Néel $\leftrightarrow$ $z$-Zigzag, and Kitaev QSLs).
+- **On `make_honeycomb_4site_rectangular()` (4 sites):** Because rectangular translations $A_1 = \mathbf{a}_1 - \mathbf{a}_2$ and $A_2 = \mathbf{a}_1 + \mathbf{a}_2$ shift the Klein labeling by $R_Z$, bond correlators carry the exact quasi-periodic twist $\tilde{U}_b = O_{s_i} U_b O_{s_j} O_Z^{n_1 + n_2}$, which is exact on any even $N_1 \times N_2$ BZ mesh for all $O_Z$-block-diagonal states (including $z$-FM $\leftrightarrow$ $z$-Stripy, $z$-Néel $\leftrightarrow$ $z$-Zigzag, and Kitaev QSLs). Note that $\mathbf{q}\cdot(A_1, A_2) \bmod 1 = (0, 0)$ holds only at $M_3 = (\frac{1}{2}, \frac{1}{2})$, whereas $M_1 = (\frac{1}{2}, 0)$ and $M_2 = (0, \frac{1}{2})$ carry $(\frac{1}{2}, \frac{1}{2})$ twist phase in the rectangular cell and require `make_honeycomb_supercell(2, 2)` (8 sites) or oblique 4-site supercells.
 - **Exact anchor points:**
   1. $J = 0$ ($K = \pm 1$): exact fixed points of `T_Klein` (pure Kitaev spin liquids).
   2. $K = -J$: anti-symmetric dual rays $(-J, J) \leftrightarrow (+J, -J)$ with identical spectra and energies.
@@ -66,23 +67,23 @@ Two sharp analytical boundaries govern numerical continuation:
 
 ## 4. Momentum-Resolved RPA Susceptibility $\chi_{\mathrm{MF}}(\mathbf{q})$ Skeleton
 
-Evaluating the exact KKT-projected static bare bubble $\chi_0^{\mathrm{KKT}}(\mathbf{q}) = \chi_{xx}^{(0)} - \chi_{xg}^{(0)}(\chi_{gg}^{(0)})^+\chi_{gx}^{(0)}$ and whitened Hermitian fluctuation Hessian $\mathcal{H}_{\mathrm{fluct}}(\mathbf{q}) = I + S(\mathbf{q})\mathcal{W}(\mathbf{q})S(\mathbf{q})$ around the converged 2-site scMFT QSL on a non-Dirac $10\times 10$ BZ mesh ($6\times 6$ $\mathbf{q}$-grid plus exact $\Gamma, M_{1..3}, K_{1..2}$) gives the following live-verified instability map:
+Evaluating the exact KKT-projected static bare bubble $\chi_0^{\mathrm{KKT}}(\mathbf{q}) = \chi_{xx}^{(0)} - \chi_{xg}^{(0)}(\chi_{gg}^{(0)})^+\chi_{gx}^{(0)}$ and whitened Hermitian Gaussian fluctuation Hessian [Thouless 1960, `doi:10.1016/0029-5582(60)90048-1`; Kitaev 2006, `arXiv:cond-mat/0506438`; Fu, Knolle & Perkins 2018, `arXiv:1801.09713`; Pedrocchi, Chesi & Loss 2011, `arXiv:1105.4573`] $\mathcal{H}_{\mathrm{fluct}}(\mathbf{q}) = I + S(\mathbf{q})\mathcal{W}(\mathbf{q})S(\mathbf{q})$ around the converged 2-site scMFT QSL over the sampled non-Dirac $10\times 10$ BZ mesh ($6\times 6$ $\mathbf{q}$-grid plus exact $\Gamma, M_{1..3}, K_{1..2}$; stability is classified over these sampled momenta) gives the following live-verified instability map:
 
 | Parameter Ray ($K = -1$) | Spin Channel (Hartree+KKT) $\mathbf{q}^*$, $\lambda_{\min}$, $\chi_{\max}$ | Full Channel (Hartree+Fock+KKT) $\mathbf{q}^*$, $\lambda_{\min}$ | Polarized $-\mathbb{J} \succ 0$ | Required Minimal Unit Cell |
 |---|---|---|---|---|
-| Pure Kitaev ($J = \Gamma = \Gamma' = 0$) | Stable everywhere ($\lambda_{\min} = +0.5700$, $\chi_{\max} = 0.754$) | Stable everywhere ($\lambda_{\min} = +0.2159$) | True | 2-site (`primitive_2site`) |
+| Pure Kitaev ($J = \Gamma = \Gamma' = 0$) | Stable on sampled grid ($\lambda_{\min} = +0.5700$, $\chi_{\max} = 0.754$) | Stable on sampled grid ($+0.2159$) | True | 2-site (`primitive_2site`) |
 | FM Heisenberg $J = -0.30$ | $\Gamma$ (`2site_Gamma`), $+0.3850$, $0.841$ | Stable ($+0.2039$) | True | 2-site (first-order FM vs QSL) |
-| AFM Heisenberg $J = +0.25$ | $M$ (`4site_M_zigzag_stripy`), $+0.3168$, $1.725$ | Stable ($+0.2145$) | True | 4-site / `2x2` (Stripy) |
-| AFM Heisenberg $J = +0.35$ | $M$ (`4site_M_zigzag_stripy`), $+0.3195$, $1.578$ | **$K$ unstable (`-0.1424`)** (`6site_K_120deg`) | **False** ($J > 1/3$) | 4-site + 6-site (`3x3`) |
-| Pure $\Gamma = -0.50$ | **$K$ unstable (`-0.1569`)** (`6site_K_120deg`, $\chi_{\max} = 4.597$) | **$K$ unstable (`-0.2030`)** (`6site_K_120deg`) | True | 6-site (`3x3` 120°/spiral) |
-| Pure $\Gamma = +0.40$ | $K$ (`6site_K_120deg`), $+0.3315$, $1.441$ | $K$ (`6site_K_120deg`), $+0.2036$ | True | 6-site (`3x3` $\Gamma$-SL / 120°) |
+| AFM Heisenberg $J = +0.25$ | $M$ (`4site_M_zigzag_stripy`), $+0.3168$, $1.725$ | Stable ($+0.2145$) | True | 4-site `M3` / `supercell(2, 2)` 8-site (Stripy) |
+| AFM Heisenberg $J = +0.35$ | $M$ (`4site_M_zigzag_stripy`), $+0.3195$, $1.578$ | **$K$ unstable (`-0.1424`)** (`6site_K_120deg`) | **False** ($J > 1/3$) | 4/8-site + $\sqrt{3}\times\sqrt{3}$ 6-site (`supercell(3, 3)` 18-site) |
+| Pure $\Gamma = -0.50$ | **$K$ unstable (`-0.1569`)** (`6site_K_120deg`, $\chi_{\max} = 4.597$) | **$K$ unstable (`-0.2030`)** (`6site_K_120deg`) | True | $\sqrt{3}\times\sqrt{3}$ 6-site (`supercell(3, 3)` 18-site, 120°/spiral) |
+| Pure $\Gamma = +0.40$ | $K$ (`6site_K_120deg`), $+0.3315$, $1.441$ | $K$ (`6site_K_120deg`), $+0.2036$ | True | $\sqrt{3}\times\sqrt{3}$ 6-site (`supercell(3, 3)` 18-site, $\Gamma$-SL/120°) |
 | Pure $\Gamma = +0.60$ | Incommensurate, $+0.0434$, $\chi_{\max} = 11.717$ | **$\Gamma$ unstable (`-0.7024`)** | **False** ($\Gamma > 0.5$) | Multi-cell supercell (`>= 6`-site) |
-| $\alpha$-$\mathrm{RuCl}_3$-like $\Gamma = +0.50, \Gamma' = -0.10$ | $M$ (`4site_M_zigzag_stripy`), $+0.0633$, $\chi_{\max} = 7.917$ | **$K$ unstable (`-0.2163`)** | True ($\Gamma < 0.7$) | 4-site (Zigzag) + 6-site check |
-| $\alpha$-$\mathrm{RuCl}_3$-like $\Gamma = +0.55, \Gamma' = -0.10$ | **$M$ unstable (`-0.0144`)** (`4site_M_zigzag_stripy`, Zigzag) | **$K$ unstable (`-0.4355`)** | True ($\Gamma < 0.7$) | **4-site mandatory** + 6-site check |
+| $\alpha$-$\mathrm{RuCl}_3$-like $\Gamma = +0.50, \Gamma' = -0.10$ | $M$ (`4site_M_zigzag_stripy`), $+0.0633$, $\chi_{\max} = 7.917$ | **$K$ unstable (`-0.2163`)** | True ($\Gamma < 0.7$) | 8-site `supercell(2, 2)` (4-site at `M3`) + 6/18-site check |
+| $\alpha$-$\mathrm{RuCl}_3$-like $\Gamma = +0.55, \Gamma' = -0.10$ | **$M$ unstable (`-0.0144`)** (`4site_M_zigzag_stripy`, Zigzag) | **$K$ unstable (`-0.4355`)** | True ($\Gamma < 0.7$) | **8-site `supercell(2, 2)` / 4-site mandatory** + 6/18-site check |
 
 **Key Structural Insight:** Comparing the spin-only (Hartree+KKT) and full (Hartree+Fock+KKT) fluctuation Hessians exposes two distinct physical instability mechanisms:
 1. **Magnetic ordering instabilities** driven by $\mathcal{J}_H(\mathbf{q})$: $\Gamma$-FM ($J < 0$), $M$-Stripy ($J > 0, K < 0$), $M$-Zigzag ($\Gamma > 0, \Gamma' < 0$ or $K > 0, J < 0$), and $K$-120° ($\Gamma < 0$ and moderate $\Gamma > 0$).
-2. **Bond / dimerization / flux-hybridization instabilities** driven by the Fock kernel $\mathcal{K}_b$ at $K$ (`(1/3, 2/3)`), which go soft *before* the spin channel at $J \gtrsim 0.33$ and $\Gamma \ge 0.50, \Gamma' = -0.10$—confirming that 6-site (`3x3`) checks are essential alongside 4-site rectangular sweeps in those windows.
+2. **Bond / dimerization / flux-hybridization instabilities** driven by the Fock kernel $\mathcal{K}_b$ at $K$ (`(1/3, 2/3)`), which go soft *before* the spin channel at $J \gtrsim 0.33$ and $\Gamma \ge 0.50, \Gamma' = -0.10$—confirming that 6-site $\sqrt{3}\times\sqrt{3}$ / 18-site `supercell(3, 3)` checks are essential alongside 4-site/8-site sweeps in those windows. The resulting projected multi-cell phase ordering remains an **open hypothesis** to be tested directly under Wave-3 Gutzwiller-projected sweeps rather than inferred from bare RPA eigenvalues alone.
 
 ---
 
@@ -109,9 +110,9 @@ candidate_thresholds_for_pi_review:
   support_if:
     - "Klein duality energy & spectrum residual |E(K,J) - E(K+2J,-J)| <= 1e-12 across 4-site rectangular scMFT, 2x2 supercell scMFT, 8-site periodic ED, and 4-site open-star Fock"
     - "Polarized KKT multiplier residual ||lambda_v2^* + h_eff||_inf <= 1e-12 and Bloch-map self-consistency <= 1e-12 throughout the exact -J > 0 stability window"
-    - "Static RPA uniform susceptibility matches response.py central difference to <= 1e-5 at Gamma, folded 4-site FD to <= 1e-10 at M, and C3/inversion symmetries to <= 1e-12"
+    - "Dressed static RPA uniform susceptibility matches response.py central difference to <= 1e-5 at Gamma, bare spin bubble chi0_spin matches folded 4-site FD at M3 to <= 1e-10, and C3/inversion symmetries hold to <= 1e-12"
     - "Every multi-cell phase-diagram winner retained for physical ranking passes physical weight w > 1e-14, KKT gauge residual <= 1e-10, and exact/VMC projected variational ordering (E_ED <= E_VAP <= E_PAV within 2*sigma BCa CI)"
-    - "Where RPA predicts M-point or K-point softening (lambda_min(H_fluct) <= 0), the corresponding enlarged cell (4-site or 6-site/3x3) yields strictly lower projected variational energy than the 2-site QSL"
+    - "Hypothesis under test: where RPA predicts M-point or K-point softening (lambda_min(H_fluct) <= 0), the corresponding commensurate enlarged cell—make_honeycomb_4site_rectangular (4 sites) for M3=(0.5,0.5) or make_honeycomb_supercell(2, 2) (8 sites) / oblique 4-site cell for M1=(0.5,0) and M2=(0,0.5), and the minimal sqrt(3)xsqrt(3) 6-site cell or make_honeycomb_supercell(3, 3) (18 sites) for K—yields strictly lower projected variational energy than the 2-site QSL"
   refute_if:
     - "Any Kitaev-Heisenberg Klein-dual pair violates |E(K,J) - E(K+2J,-J)| > 1e-9 or breaks FM <-> Stripy / Neel <-> Zigzag correspondence"
     - "Static RPA Gamma susceptibility diverges from response.py FD by > 1e-3 on converged gapped states"
@@ -124,4 +125,4 @@ candidate_thresholds_for_pi_review:
 ## 6. Ownership Summary (`Agent vs. ⭐ PI`)
 
 - **Agent (`🟦 Blue`, completed in this track):** Implemented and verified the `#27 F0–F2` / `#29 A05` projection & Zeeman oracles, the exact 4-sublattice Klein duality operator, the $-\mathbb{J} \succ 0$ polarized stability analyzer, the momentum-resolved static RPA $\chi_{\mathrm{MF}}(\mathbf{q})$ engine, and this pre-registration skeleton note.
-- **`⭐ PI` decision needed:** Review and ratify (or adjust) the proposed `HC-04` `support_if` / `refute_if` thresholds and parameter rays above before locking `doc/hypotheses/HC-04.yaml` and authorizing dense 4-site / 6-site projected phase-diagram sweeps (`Wave 3`).
+- **`⭐ PI` decision needed:** Review and ratify (or adjust) the proposed `HC-04` `support_if` / `refute_if` thresholds and parameter rays above before locking `doc/hypotheses/HC-04.yaml` and authorizing dense 4-site (`M3`) / 8-site `supercell(2, 2)` (`M1, M2, M3`) / 6-site $\sqrt{3}\times\sqrt{3}$ / 18-site `supercell(3, 3)` (`K`) projected phase-diagram sweeps (`Wave 3`).

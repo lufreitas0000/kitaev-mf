@@ -1,0 +1,36 @@
+{
+  "schema_version": 2,
+  "review_kind": "W5_red_team",
+  "review_scope": "release_main",
+  "red_team_mode": "R-Audit",
+  "risk": "R2",
+  "uow_id": "KMF-PR41-EXACT-PT-AND-BZ-INTEGRAL",
+  "issue": "lufreitas0000/kitaev-mf#41",
+  "candidate_commit": "a03d81a9b86776f8a4b33fabc5e20a501e1656de",
+  "base_commit": "00b69ed6fecab124cede7e2bb909b6c80e39683c",
+  "branch": "feat/f4-issue12-exact-pt-and-issue30-bz-integral",
+  "author_agent": "antigravity-execution",
+  "author_lineage": "gemini-4-neon-xhigh",
+  "reviewer_agent": "w5-codex-pr41",
+  "reviewer_lineage": "openai-codex-gpt",
+  "timestamp_utc": "2026-12-06T17:31:54Z",
+  "verdict": "APPROVE",
+  "prior_art_sources": [
+    "[Borwein, Nuyens, Straub and Wan, Some Arithmetic Properties of Short Random Walk Integrals, The Ramanujan Journal 26 (2011), 109–132](https://arminstraub.com/pub/walks)",
+    "[Borwein et al., author manuscript dated June 1, 2011, Example 5, closed form for W₃(1)](https://arminstraub.com/downloads/pub/walks.pdf#page=18)",
+    "[Pedrocchi, Chesi and Loss, Physical solutions of the Kitaev honeycomb model, Physical Review B 84, 165414 (2011), Eqs. (9)–(10) and (B3)](https://arxiv.org/pdf/1105.4573v2)"
+  ],
+  "non_llm_oracles_checked": [
+    "Git verified the exact local HEAD, origin/main, and branch recorded above. The working tree was clean before and after the audit. git diff 92a577bca1ec4d64f46bfc86659132dfd5f3a183..HEAD showed one commit touching five files, and git diff --check over the same range exited 0.",
+    "F1 passed. An independent in-memory probe used the repository export whose bytes match the pinned SHA-256, with its intact sidecar. Both the loader and the error-budget builder raised the required ValueError with canonical hash enforcement enabled and metadata verification disabled. Both returned custom_file with both flags disabled, and both returned canonical_export with metadata verification enabled for either hash setting. The targeted regression also exercised canonical bytes without a sidecar. An in-memory negative control using the round-2 loader reproduced canonical_export in both APIs for both hash settings when metadata verification was disabled.",
+    "F5-CITATION passed. The error-budget note and auxiliary_gap_analytic.py consistently cite 2011. Example 5 of the 2011 author manuscript gives the three-step Gamma evaluation used in the code, with the second term written equivalently via the Gamma reflection formula.",
+    "F6-CITATION passed. The W001 callout cites Eqs. (9)–(10) and Eq. (B3), consistent with Section 4.1's reference to Eqs. (9)–(10) and Appendix B. The primary paper confirms that Eq. (B3) gives the inter-site regrouping sign and Eqs. (9)–(10) give the parity transformation and projector in the paper's labeling convention.",
+    "OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 PYTEST_ADDOPTS='-p no:cacheprovider --capture=sys --basetemp=/dev/shm/pytest_pr41' .venv/bin/pytest -q test/unit/test_issue30_auxiliary_gap_analytic.py test/unit/test_issue12_exact_pt_contracts.py test/unit/test_sync_external_data.py exited 0. All 19 tests passed in 3.65 seconds.",
+    ".venv/bin/python -B scripts/sync_external_data.py --verify exited 0. It verified 6 active external datasets and reported 5 legacy datasets quarantined under historical_unverified/.",
+    ".venv/bin/ruff check --no-cache src test scripts and .venv/bin/ruff format --check --no-cache src test scripts both exited 0. All 131 files were already formatted. PYTHONDONTWRITEBYTECODE=1 .venv/bin/mypy --cache-dir=/dev/null src test scripts exited 0 with no issues in 131 files.",
+    "A .venv/bin/python -B physical-line count across all 131 Python files under src, test, and scripts found no violations. real_space.py was exactly 940 lines, and the largest other file was 884 lines.",
+    ".venv/bin/python -B .agents/scripts/repo_governance_gate.py --repo . --base-ref origin/main --json exited 0 with ok=true, no errors, and the existing real_space.py grandfathering warning. The command had an empty target_branch. A separate run adding --target-branch main exited 1 with MAIN-GATE-W5-REQUIRED as its sole error. It counted 892 scientific diff lines and found no qualifying cross-vendor approval record in the checkout."
+  ],
+  "findings": [],
+  "summary": "The pinned final delta passes the round-3 re-audit. Canonical susceptibility provenance now requires verified metadata, and both citation corrections match the primary sources. The approval covers the local commit pair. GitHub PR head and CI were outside this verification. Agent vs. ⭐ PI ownership — the owning agent records this approval and verifies the published candidate and main-target gate. ⭐ PI retains the merge decision."
+}
