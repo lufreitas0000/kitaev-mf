@@ -1,0 +1,6 @@
+\begin{figure}[htbp]
+  \centering
+  \makebox[\textwidth][c]{\resizebox{1.14\textwidth}{!}{\input{figures/fig04_scmft_loop_and_certificates_tikz}}}
+  \caption{Methodological blueprint for zero-temperature ($T=0$) self-consistent Majorana mean-field solvers and deterministic solution certification. \textbf{(a)}~One evaluation of $\Phi(x)$ assembles the real skew-symmetric matrix $\mathbf{A}(x)$ (or momentum fibers $\mathcal{H}(\mathbf{k};x)$), extracts $\Omega = \mathrm{i}\operatorname{sgn}(\mathrm{i}\mathbf{A})$ via Track~A (canonical real skew-Schur) or Track~B (cold-reset BLAS-3 Newton--Schulz or principal Pad\'e $g_5$ matrix-sign purification), and updates primal covariances and dual Lagrange multipliers jointly using the frozen-background Lehmann preconditioner $\mathbf{H}_{\lambda\lambda}$. \textbf{(b)}~A small fixed-point step $\|R(x)\|_\infty$ is necessary but never sufficient: every accepted solution must clear all four independent gates, checking rebuilt stationarity, gauge neutrality on the returned $\Omega$, representability, and intended global parity $\operatorname{Pf}(\Omega)$ together with plaquette fluxes.}
+  \label{fig:scmft-loop-certs}
+\end{figure}

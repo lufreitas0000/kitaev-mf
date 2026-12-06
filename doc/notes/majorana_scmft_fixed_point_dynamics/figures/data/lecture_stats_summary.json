@@ -1,0 +1,180 @@
+{
+  "generated": "2026-12-06T03:01:34+00:00",
+  "git_sha": "34cb766",
+  "smooth_beta10": {
+    "picard_plain": {
+      "total": 115200,
+      "q4_total": 57600,
+      "q1_total": 57600,
+      "q4_qsl_plus": 57600,
+      "q4_qsl_minus": 0,
+      "q4_saddle": 0,
+      "q4_trapped": 0,
+      "q1_qsl_plus": 0,
+      "q1_qsl_minus": 0,
+      "q1_saddle": 0,
+      "q1_trapped": 57600,
+      "median_steps": 10.0,
+      "q1_boundary_edges": 0,
+      "q4_boundary_edges": 0
+    },
+    "picard_damped": {
+      "total": 115200,
+      "q4_total": 57600,
+      "q1_total": 57600,
+      "q4_qsl_plus": 57600,
+      "q4_qsl_minus": 0,
+      "q4_saddle": 0,
+      "q4_trapped": 0,
+      "q1_qsl_plus": 18693,
+      "q1_qsl_minus": 38907,
+      "q1_saddle": 0,
+      "q1_trapped": 0,
+      "median_steps": 34.0,
+      "q1_boundary_edges": 385,
+      "q4_boundary_edges": 0
+    },
+    "diis": {
+      "total": 115200,
+      "q4_total": 57600,
+      "q1_total": 57600,
+      "q4_qsl_plus": 54326,
+      "q4_qsl_minus": 781,
+      "q4_saddle": 2493,
+      "q4_trapped": 0,
+      "q1_qsl_plus": 8862,
+      "q1_qsl_minus": 10208,
+      "q1_saddle": 38530,
+      "q1_trapped": 0,
+      "median_steps": 8.0,
+      "q1_boundary_edges": 5587,
+      "q4_boundary_edges": 975
+    },
+    "broyden": {
+      "total": 115200,
+      "q4_total": 57600,
+      "q1_total": 57600,
+      "q4_qsl_plus": 54817,
+      "q4_qsl_minus": 1054,
+      "q4_saddle": 1729,
+      "q4_trapped": 0,
+      "q1_qsl_plus": 11839,
+      "q1_qsl_minus": 23724,
+      "q1_saddle": 22037,
+      "q1_trapped": 0,
+      "median_steps": 9.0,
+      "q1_boundary_edges": 5316,
+      "q4_boundary_edges": 928
+    }
+  },
+  "exact_t0": {
+    "picard_plain": {
+      "total": 115200,
+      "q4_total": 57600,
+      "q1_total": 57600,
+      "q4_qsl_plus": 57600,
+      "q4_qsl_minus": 0,
+      "q4_saddle": 0,
+      "q4_trapped": 0,
+      "q1_qsl_plus": 0,
+      "q1_qsl_minus": 0,
+      "q1_saddle": 0,
+      "q1_trapped": 57600,
+      "median_steps": 1.0,
+      "q1_boundary_edges": 0,
+      "q4_boundary_edges": 0
+    },
+    "picard_damped": {
+      "total": 115200,
+      "q4_total": 57600,
+      "q1_total": 57600,
+      "q4_qsl_plus": 57600,
+      "q4_qsl_minus": 0,
+      "q4_saddle": 0,
+      "q4_trapped": 0,
+      "q1_qsl_plus": 126,
+      "q1_qsl_minus": 27360,
+      "q1_saddle": 0,
+      "q1_trapped": 30114,
+      "median_steps": 27.0,
+      "q1_boundary_edges": 366,
+      "q4_boundary_edges": 0
+    },
+    "diis": {
+      "total": 115200,
+      "q4_total": 57600,
+      "q1_total": 57600,
+      "q4_qsl_plus": 57600,
+      "q4_qsl_minus": 0,
+      "q4_saddle": 0,
+      "q4_trapped": 0,
+      "q1_qsl_plus": 4210,
+      "q1_qsl_minus": 32927,
+      "q1_saddle": 0,
+      "q1_trapped": 20463,
+      "median_steps": 2.0,
+      "q1_boundary_edges": 706,
+      "q4_boundary_edges": 0
+    },
+    "broyden": {
+      "total": 115200,
+      "q4_total": 57600,
+      "q1_total": 57600,
+      "q4_qsl_plus": 57600,
+      "q4_qsl_minus": 0,
+      "q4_saddle": 0,
+      "q4_trapped": 0,
+      "q1_qsl_plus": 9284,
+      "q1_qsl_minus": 36918,
+      "q1_saddle": 0,
+      "q1_trapped": 11398,
+      "median_steps": 2.0,
+      "q1_boundary_edges": 1158,
+      "q4_boundary_edges": 0
+    }
+  },
+  "weak_field_h012": {
+    "h_spin": 0.12,
+    "methods": {
+      "picard": {
+        "counts": {
+          "0": 126,
+          "1": 72,
+          "3": 10,
+          "4": 1,
+          "5": 0
+        },
+        "qsl_lam_range": [
+          0.20658282925129393,
+          0.20658296933597436
+        ],
+        "pol_lam_range": [
+          1.4433756738093128e-06,
+          1.4433756738093128e-06
+        ],
+        "saddle_lam_range": []
+      },
+      "diis": {
+        "counts": {
+          "0": 105,
+          "1": 48,
+          "3": 0,
+          "4": 3,
+          "5": 53
+        },
+        "qsl_lam_range": [
+          0.20658281416189697,
+          0.20658311790600253
+        ],
+        "pol_lam_range": [
+          1.4433756738093126e-06,
+          0.3528672464294177
+        ],
+        "saddle_lam_range": [
+          0.3534378854200533,
+          0.35343810323003855
+        ]
+      }
+    }
+  }
+}
