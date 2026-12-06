@@ -125,7 +125,9 @@ def test_normalization_chirality_zero_hz_and_p_phys_h_lambda_identity() -> None:
 def test_hellmann_feynman_and_susceptibility_fd_match_analytic() -> None:
     """Verify `e(h) - e(0) = -1/2 chi h^2` and `m(h) = chi h` match exact discrete `chi_MF`."""
     hf = verify_hellmann_feynman_and_susceptibility_fd(h_grid=(0.002, 0.004, 0.008), nk=25)
-    assert hf.energy_vs_analytic_diff < 1e-10
+    # Rule 02 sec. 2 conditioning: Richardson (4*chi_e[0.002] - chi_e[0.004])/3 amplifies
+    # IEEE-754 double-precision ULP diffs in e(h)-e(0) by (4/3)*(2/0.002^2) ~ 6.67e5 (~1.5e-10 floor).
+    assert hf.energy_vs_analytic_diff < 1e-9
     assert hf.mag_vs_analytic_diff < 1e-9
 
 
