@@ -23,14 +23,6 @@ from kitaev_mf.domain.parameters import ModelParameters
 from kitaev_mf.domain.solver import SolverConfig
 from kitaev_mf.domain.state import MeanFieldState
 from kitaev_mf.services.canonical_skew import canonical_skew_schur
-from kitaev_mf.services.cluster_ed_oracle import (
-    ClusterEDResult,
-    ClusterOrderLabel,
-    PeriodicSpinCluster,
-    classify_cluster_covariance_order,
-    evaluate_cluster_spin_energy,
-    solve_cluster_exact_ed,
-)
 from kitaev_mf.services.correlators import compute_gauge_residuals
 from kitaev_mf.services.energetics import compute_gaussian_energy
 from kitaev_mf.services.fixed_point import JointAndersonSolver
@@ -45,6 +37,14 @@ from kitaev_mf.services.gutzwiller_projection import build_thouless_data
 from kitaev_mf.services.hamiltonian import build_bond_hopping_matrices, build_on_site_matrices
 from kitaev_mf.services.phase_stability import analyze_polarized_stability
 from kitaev_mf.services.solver import solve_self_consistent_mean_field
+from test.oracles.cluster_ed_oracle import (
+    ClusterEDResult,
+    ClusterOrderLabel,
+    PeriodicSpinCluster,
+    classify_cluster_covariance_order,
+    evaluate_cluster_spin_energy,
+    solve_cluster_exact_ed,
+)
 
 ClusterOrderSeed = Literal[
     "qsl_fm",

@@ -31,22 +31,22 @@ from kitaev_mf.domain.lattice import (
 from kitaev_mf.domain.parameters import ModelParameters
 from kitaev_mf.domain.solver import SolverConfig
 from kitaev_mf.domain.state import MeanFieldState
-from kitaev_mf.services.cluster_ed_oracle import (
-    PeriodicSpinCluster,
-    make_sqrt3_6site_spin_cluster,
-    make_torus_spin_cluster,
-    solve_cluster_exact_ed,
-)
-from kitaev_mf.services.cluster_projection_audit import (
-    audit_cluster_projection_competition,
-    project_bloch_state_onto_cluster,
-)
 from kitaev_mf.services.multicell_phase_diagram import (
     solve_multicell_competition,
     verify_multicell_folding_parity,
 )
 from kitaev_mf.services.phase_stability import verify_klein_duality_invariance
 from kitaev_mf.services.solver import solve_self_consistent_mean_field
+from test.oracles.cluster_ed_oracle import (
+    PeriodicSpinCluster,
+    make_sqrt3_6site_spin_cluster,
+    make_torus_spin_cluster,
+    solve_cluster_exact_ed,
+)
+from test.oracles.cluster_projection_audit import (
+    audit_cluster_projection_competition,
+    project_bloch_state_onto_cluster,
+)
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 

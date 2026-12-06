@@ -22,15 +22,6 @@ from kitaev_mf.domain.lattice import (
 from kitaev_mf.domain.parameters import ModelParameters
 from kitaev_mf.domain.solver import SolverConfig
 from kitaev_mf.domain.state import MeanFieldState
-from kitaev_mf.services.cluster_ed_oracle import (
-    make_sqrt3_6site_spin_cluster,
-    make_torus_spin_cluster,
-)
-from kitaev_mf.services.cluster_projection_audit import (
-    ClusterProjectionAuditResult,
-    ClusterProjectionBranch,
-    audit_cluster_projection_competition,
-)
 from kitaev_mf.services.multicell_phase_diagram import (
     BranchSolveRecord,
     solve_multicell_competition,
@@ -42,6 +33,15 @@ from kitaev_mf.services.phase_stability import (
 )
 from kitaev_mf.services.solver import solve_self_consistent_mean_field
 from scripts.wave3._common_hc04 import fmt_opt, write_acid_benchmark
+from test.oracles.cluster_ed_oracle import (
+    make_sqrt3_6site_spin_cluster,
+    make_torus_spin_cluster,
+)
+from test.oracles.cluster_projection_audit import (
+    ClusterProjectionAuditResult,
+    ClusterProjectionBranch,
+    audit_cluster_projection_competition,
+)
 
 OUT_SUBDIR = Path("data/processed/benchmarks/wave3")
 
