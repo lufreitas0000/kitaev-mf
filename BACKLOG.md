@@ -132,11 +132,21 @@ Evidence now: exploratory proposal only; no holomorphic/cusp continuation theore
 First feasibility test: trace one small closed loop in $(h, \theta)$ on $L=6$ / $L=12$ using existing fixed-point/Newton solvers and prototype a static $L=32$ relaxation frame series.
 Trigger: M2.3 spinodal/CEP extension or Phase 5 / `NP-007` visualizer milestone.
 
+## IDEA-014 — Stage 1 Oracle SVD test on converged real-space `sc-MFT` vortex covariance exports (`NP-011` Track B prerequisite)
+
+Status: deferred
+Domain: low-rank Thouless compression / real-space vortex benchmark
+Source: owner prerequisite directive (`2026-11-20`); side chat [`f2585978-948a-44ad-9849-852e36f95383`](conversation://f2585978-948a-44ad-9849-852e36f95383); [`/home/lu/Projects/docs/LOW_RANK_THOULESS_VORTEX_SCMFT_NOTE.md`](../../../docs/LOW_RANK_THOULESS_VORTEX_SCMFT_NOTE.md) (§4.1); [`/home/lu/Projects/docs/KITAEV_RG_PREREQUISITES_AND_THEORY_MAP.md`](../../../docs/KITAEV_RG_PREREQUISITES_AND_THEORY_MAP.md) (Stage 1).
+Question: given an already converged real-space `sc-MFT` vortex-pair covariance matrix $M_{\mathrm{sc}}$ ($L = 20\text{--}36$) and the uniform reference $M^{(0)}$, how rapidly do the exact Youla singular values $t_r = \tan(\theta_r/2)$ of $Z_{\mathrm{exact}} = X^{-1}Y$ decay across $(J, \Gamma, h)$ and $\kappa$, and do they obey the Zolotarev / Beckermann–Townsend exponential (gapped) vs. root-exponential (gapless dipole) scaling bounds?
+Evidence now: exploratory pre-launch feasibility TO-DO only; zero variational optimizer built, no claim that low-rank `sc-MFT` matches full real-space `sc-MFT` across all couplings.
+First feasibility test: run a ~50-line zero-optimization Oracle SVD diagnostic script on one converged `kitaev-mf` real-space covariance export (plus track commutator residual $\mathcal{R}_R = \|[h_{\mathrm{MF}}[M_R], M_R]\|_F$ vs. $\|M_R - M_{\mathrm{sc}}\|_F$); unlocks future research [`NP-011`](../../../docs/NEXT_PROJECTS_INCUBATOR.md#np-011--constructive-real-space-rg--continuum-eft-for-the-2d-kitaev-honeycomb-model) Track B.
+Trigger: owner completes active Wave 1 `HC-01..03` threshold locks and begins `NP-011` Stage 1 (`P0` + `P1`).
+
 ## IDEA-015 — Weak-to-spinodal [111] field continuation of basin atlas, POL feasibility ball, and barrier collision
 
 Status: inbox (gated on Q1 Feature Freeze / Track B consolidation)
 Domain: nonlinear fixed-point dynamics / KKT bifurcation geometry
-Source: constructive pure-Kitaev fixed-point lecture note (`doc/notes/majorana_scmft_fixed_point_dynamics/`, `main` @ `99244ce`); [Issue #47](https://github.com/lufreitas0000/kitaev-mf/issues/47). (`IDEA-014` is reserved on branch `doc/backlog-idea-014`.)
+Source: constructive pure-Kitaev fixed-point lecture note (`doc/notes/majorana_scmft_fixed_point_dynamics/`, `main` @ `99244ce`); [Issue #47](https://github.com/lufreitas0000/kitaev-mf/issues/47).
 Question: As $h/|K|$ sweeps continuously from $0$ past the first-order crossing ($h_c^* \approx 0.166|K|$, spin-$1/2$ units) to the forward spinodal ($h_{c2}^+ \approx 0.200|K|$), how does the mountain-pass barrier $\mathrm{Saddle}_\pm$ (which already captures `53/209` DIIS seeds at $h = 0.12|K|$) collide with $\mathrm{QSL}_\pm$, how does the radius of the nonunique `POL` feasibility ball $|\boldsymbol{\lambda}^*|$ evolve, and does damped-Picard warm-up $\to$ DIIS/Broyden polish eliminate spurious barrier capture across extended $J\text{–}K\text{–}\Gamma\text{–}\Gamma'\text{–}\mathbf{h}$ multi-cell sweeps?
 Evidence now: verified 209-seed full-Bloch slice at $h = 0.12|K|$ (`weak_field_h012_{picard,diis}.dat`); continuous $h$-continuation and extended-coupling multi-cell benchmark remain open.
 First feasibility test: track the three fixed-point branches ($\mathrm{QSL}_\pm$, `POL` feasibility interval, and $\mathrm{Saddle}_\pm$) along $h/|K| \in [0.02, 0.22]$ on a $24\times 24$ Bloch mesh using both damped Picard warm-up and bare DIIS.

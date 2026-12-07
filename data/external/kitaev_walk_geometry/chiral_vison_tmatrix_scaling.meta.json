@@ -1,15 +1,29 @@
 {
-  "geometry": "periodic_honeycomb_torus_LxL_L12_18_24",
-  "git_sha": "81a8b9fa11006f5c6030401f73615c7f661fcdb6",
+  "geometry": "Honeycomb periodic tori L in {12, 16, 18, 20, 24, 32} (3|L and 3!|L stratified) with isolated Z2 bond flip",
+  "git_sha": "35ba631fd09d79613ef7278232d15c9901f53299",
+  "n_rows": 48,
   "parameters": {
-    "kappa_values": [
+    "J": 1.0,
+    "kappas": [
       0.04,
       0.05,
       0.08,
       0.12
+    ],
+    "models": [
+      "nn_flip",
+      "covariant_nnn"
+    ],
+    "sizes": [
+      12,
+      16,
+      18,
+      20,
+      24,
+      32
     ]
   },
-  "sha256": "eb9abf50dd32c449304e97ef7ed8b29f4bbe8e52455fd0a4c9bda97307763650",
+  "sha256": "d558d26d72c3282681e0b45e4df8e4d4939b3c5bd7509e89e3a8483af008e746",
   "source_repo": "kitaev-walk-geometry",
-  "unit_convention": "J=1_majorana_hop_2iJ_DeltaK_6sqrt3_kappa"
+  "unit_convention": "KWG_Pauli_J1_kappa_6h3_DeltaK_6sqrt3absKappa"
 }

@@ -1,11 +1,37 @@
 {
   "geometry": "periodic_honeycomb_tori_2x2_2x3_3x3_N8_N12_N18",
-  "git_sha": "ffd1621b00da662a847d15a01f9e8903ce728299",
+  "git_sha": "dcbdce317385e433e07fadc58a6162330e1a28fa",
+  "n_rows": 27,
   "parameters": {
-    "code_git_sha": "dcbdce317385e433e07fadc58a6162330e1a28fa",
-    "tol": 1e-09
+    "field_grid": [
+      0.0,
+      0.02,
+      0.0485,
+      0.1,
+      0.25,
+      0.3325,
+      0.4,
+      0.5,
+      2.0
+    ],
+    "tol": 1e-09,
+    "tori": [
+      [
+        2,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        3
+      ]
+    ]
   },
   "sha256": "90f36e91100a11a26745f707bbddabfb139a481991f7f5d1fcbca98b84af1760",
   "source_repo": "kitaev-numerics",
+  "timestamp": "2026-11-19T16:36:00.376807+00:00",
   "unit_convention": "pauli_k_minus_one_field_111"
 }

@@ -1,0 +1,65 @@
+{
+  "candidate_sha": "3439378d4738b66efa8f0056cd83353951ccb31b",
+  "W3_gamma_80_digit_evaluation": "1.57459723755189365749469218307651969022166618075851917019369309830183118059",
+  "direct_two_angle_quadrature": [
+    {
+      "order": 32,
+      "normalization": 0.9999999999999998,
+      "W3": 1.5745972375519945,
+      "I0": 0.5449782599212386,
+      "bubble": 0.3914823931496262,
+      "chi": 0.7536203134311467,
+      "lambda_norm_over_h": 2.237565801496097,
+      "cubic_coefficient": 10.641799801482094
+    },
+    {
+      "order": 64,
+      "normalization": 1.0,
+      "W3": 1.5745972375518926,
+      "I0": 0.5449782599216154,
+      "bubble": 0.3914823931497847,
+      "chi": 0.7536203134314791,
+      "lambda_norm_over_h": 2.237565801496939,
+      "cubic_coefficient": 10.641799801488245
+    },
+    {
+      "order": 128,
+      "normalization": 1.0,
+      "W3": 1.5745972375518995,
+      "I0": 0.544978259921613,
+      "bubble": 0.39148239314978356,
+      "chi": 0.7536203134314742,
+      "lambda_norm_over_h": 2.2375658014969346,
+      "cubic_coefficient": 10.641799801488057
+    },
+    {
+      "order": 256,
+      "normalization": 1.0,
+      "W3": 1.574597237551894,
+      "I0": 0.5449782599216151,
+      "bubble": 0.3914823931497846,
+      "chi": 0.7536203134314784,
+      "lambda_norm_over_h": 2.2375658014969386,
+      "cubic_coefficient": 10.641799801488213
+    },
+    {
+      "order": 512,
+      "normalization": 1.0,
+      "W3": 1.5745972375518966,
+      "I0": 0.544978259921614,
+      "bubble": 0.39148239314978406,
+      "chi": 0.7536203134314763,
+      "lambda_norm_over_h": 2.2375658014969364,
+      "cubic_coefficient": 10.641799801488139
+    }
+  ],
+  "candidate_comparison_errors": {
+    "W3": 2.886579864025407e-15,
+    "I0": 9.992007221626409e-16,
+    "chi": 2.1094237467877974e-15,
+    "lambda_norm_over_h": 2.220446049250313e-15,
+    "cubic_coefficient": 8.171241461241152e-14
+  },
+  "conditional_scope": "quadrature checks the stated integral kernels and algebra; it does not independently derive the mean-field linearization",
+  "numpy_version": "2.5.5"
+}

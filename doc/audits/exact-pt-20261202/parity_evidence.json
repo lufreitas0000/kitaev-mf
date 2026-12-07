@@ -1,0 +1,424 @@
+{
+  "candidate_sha": "3439378d4738b66efa8f0056cd83353951ccb31b",
+  "cases": [
+    {
+      "nx": 2,
+      "ny": 2,
+      "N": 8,
+      "physical_dimension": 256,
+      "full_spectrum_max_error": 8.881784197001252e-15,
+      "max_single_site_gauge_spectrum_error": 2.6645352591003757e-15,
+      "global_ground_energy": -6.928203230275514,
+      "global_ground_count": 1,
+      "spin_first_gap": 0.4560672752759327,
+      "sector_cases": [
+        {
+          "flux_mask": 0,
+          "vison_count": 0,
+          "dimension": 32,
+          "spectrum_max_error": 7.105427357601002e-15,
+          "ground_energy": -6.472135954999581,
+          "ground_degeneracy": 3
+        },
+        {
+          "flux_mask": 3,
+          "vison_count": 2,
+          "dimension": 32,
+          "spectrum_max_error": 8.881784197001252e-15,
+          "ground_energy": -5.806423851823111,
+          "ground_degeneracy": 2
+        },
+        {
+          "flux_mask": 5,
+          "vison_count": 2,
+          "dimension": 32,
+          "spectrum_max_error": 6.217248937900877e-15,
+          "ground_energy": -5.806423851823113,
+          "ground_degeneracy": 2
+        },
+        {
+          "flux_mask": 6,
+          "vison_count": 2,
+          "dimension": 32,
+          "spectrum_max_error": 6.217248937900877e-15,
+          "ground_energy": -5.806423851823107,
+          "ground_degeneracy": 2
+        },
+        {
+          "flux_mask": 9,
+          "vison_count": 2,
+          "dimension": 32,
+          "spectrum_max_error": 4.218847493575595e-15,
+          "ground_energy": -5.806423851823106,
+          "ground_degeneracy": 2
+        },
+        {
+          "flux_mask": 10,
+          "vison_count": 2,
+          "dimension": 32,
+          "spectrum_max_error": 7.105427357601002e-15,
+          "ground_energy": -5.806423851823108,
+          "ground_degeneracy": 2
+        },
+        {
+          "flux_mask": 12,
+          "vison_count": 2,
+          "dimension": 32,
+          "spectrum_max_error": 7.549516567451064e-15,
+          "ground_energy": -5.80642385182311,
+          "ground_degeneracy": 2
+        },
+        {
+          "flux_mask": 15,
+          "vison_count": 4,
+          "dimension": 32,
+          "spectrum_max_error": 8.881784197001252e-15,
+          "ground_energy": -6.928203230275514,
+          "ground_degeneracy": 1
+        }
+      ]
+    },
+    {
+      "nx": 2,
+      "ny": 3,
+      "N": 12,
+      "physical_dimension": 4096,
+      "full_spectrum_max_error": 5.684341886080802e-14,
+      "max_single_site_gauge_spectrum_error": 0.0,
+      "global_ground_energy": -9.800282700243104,
+      "global_ground_count": 4,
+      "spin_first_gap": 0.4291672596771523,
+      "sector_cases": [
+        {
+          "flux_mask": 0,
+          "vison_count": 0,
+          "dimension": 128,
+          "spectrum_max_error": 3.019806626980426e-14,
+          "ground_energy": -9.800282700243097,
+          "ground_degeneracy": 1
+        },
+        {
+          "flux_mask": 3,
+          "vison_count": 2,
+          "dimension": 128,
+          "spectrum_max_error": 5.861977570020827e-14,
+          "ground_energy": -9.294954012911163,
+          "ground_degeneracy": 1
+        },
+        {
+          "flux_mask": 5,
+          "vison_count": 2,
+          "dimension": 128,
+          "spectrum_max_error": 3.552713678800501e-14,
+          "ground_energy": -9.294954012911235,
+          "ground_degeneracy": 1
+        },
+        {
+          "flux_mask": 6,
+          "vison_count": 2,
+          "dimension": 128,
+          "spectrum_max_error": 3.019806626980426e-14,
+          "ground_energy": -9.294954012911209,
+          "ground_degeneracy": 1
+        },
+        {
+          "flux_mask": 9,
+          "vison_count": 2,
+          "dimension": 128,
+          "spectrum_max_error": 2.842170943040401e-14,
+          "ground_energy": -8.720566232730446,
+          "ground_degeneracy": 2
+        },
+        {
+          "flux_mask": 10,
+          "vison_count": 2,
+          "dimension": 128,
+          "spectrum_max_error": 2.6645352591003757e-14,
+          "ground_energy": -9.2949540129112,
+          "ground_degeneracy": 1
+        },
+        {
+          "flux_mask": 12,
+          "vison_count": 2,
+          "dimension": 128,
+          "spectrum_max_error": 4.440892098500626e-14,
+          "ground_energy": -9.294954012911223,
+          "ground_degeneracy": 1
+        },
+        {
+          "flux_mask": 15,
+          "vison_count": 4,
+          "dimension": 128,
+          "spectrum_max_error": 3.375077994860476e-14,
+          "ground_energy": -8.977805276748464,
+          "ground_degeneracy": 2
+        },
+        {
+          "flux_mask": 17,
+          "vison_count": 2,
+          "dimension": 128,
+          "spectrum_max_error": 2.042810365310288e-14,
+          "ground_energy": -9.294954012911216,
+          "ground_degeneracy": 1
+        },
+        {
+          "flux_mask": 18,
+          "vison_count": 2,
+          "dimension": 128,
+          "spectrum_max_error": 3.197442310920451e-14,
+          "ground_energy": -8.720566232730464,
+          "ground_degeneracy": 2
+        },
+        {
+          "flux_mask": 20,
+          "vison_count": 2,
+          "dimension": 128,
+          "spectrum_max_error": 3.6415315207705135e-14,
+          "ground_energy": -9.294954012911228,
+          "ground_degeneracy": 1
+        },
+        {
+          "flux_mask": 23,
+          "vison_count": 4,
+          "dimension": 128,
+          "spectrum_max_error": 2.6645352591003757e-14,
+          "ground_energy": -8.977805276748464,
+          "ground_degeneracy": 2
+        },
+        {
+          "flux_mask": 24,
+          "vison_count": 2,
+          "dimension": 128,
+          "spectrum_max_error": 2.3092638912203256e-14,
+          "ground_energy": -9.294954012911228,
+          "ground_degeneracy": 1
+        },
+        {
+          "flux_mask": 27,
+          "vison_count": 4,
+          "dimension": 128,
+          "spectrum_max_error": 1.9539925233402755e-14,
+          "ground_energy": -9.800282700243104,
+          "ground_degeneracy": 1
+        },
+        {
+          "flux_mask": 29,
+          "vison_count": 4,
+          "dimension": 128,
+          "spectrum_max_error": 3.730349362740526e-14,
+          "ground_energy": -9.134649003487036,
+          "ground_degeneracy": 1
+        },
+        {
+          "flux_mask": 30,
+          "vison_count": 4,
+          "dimension": 128,
+          "spectrum_max_error": 2.1316282072803006e-14,
+          "ground_energy": -9.134649003487034,
+          "ground_degeneracy": 1
+        },
+        {
+          "flux_mask": 33,
+          "vison_count": 2,
+          "dimension": 128,
+          "spectrum_max_error": 3.907985046680551e-14,
+          "ground_energy": -9.294954012911186,
+          "ground_degeneracy": 1
+        },
+        {
+          "flux_mask": 34,
+          "vison_count": 2,
+          "dimension": 128,
+          "spectrum_max_error": 3.197442310920451e-14,
+          "ground_energy": -9.29495401291122,
+          "ground_degeneracy": 1
+        },
+        {
+          "flux_mask": 36,
+          "vison_count": 2,
+          "dimension": 128,
+          "spectrum_max_error": 1.7763568394002505e-14,
+          "ground_energy": -8.720566232730455,
+          "ground_degeneracy": 2
+        },
+        {
+          "flux_mask": 39,
+          "vison_count": 4,
+          "dimension": 128,
+          "spectrum_max_error": 2.4868995751603507e-14,
+          "ground_energy": -8.977805276748466,
+          "ground_degeneracy": 2
+        },
+        {
+          "flux_mask": 40,
+          "vison_count": 2,
+          "dimension": 128,
+          "spectrum_max_error": 3.019806626980426e-14,
+          "ground_energy": -9.294954012911237,
+          "ground_degeneracy": 1
+        },
+        {
+          "flux_mask": 43,
+          "vison_count": 4,
+          "dimension": 128,
+          "spectrum_max_error": 2.4868995751603507e-14,
+          "ground_energy": -9.134649003487002,
+          "ground_degeneracy": 1
+        },
+        {
+          "flux_mask": 45,
+          "vison_count": 4,
+          "dimension": 128,
+          "spectrum_max_error": 2.4868995751603507e-14,
+          "ground_energy": -9.800282700243102,
+          "ground_degeneracy": 1
+        },
+        {
+          "flux_mask": 46,
+          "vison_count": 4,
+          "dimension": 128,
+          "spectrum_max_error": 3.375077994860476e-14,
+          "ground_energy": -9.134649003487018,
+          "ground_degeneracy": 1
+        },
+        {
+          "flux_mask": 48,
+          "vison_count": 2,
+          "dimension": 128,
+          "spectrum_max_error": 3.375077994860476e-14,
+          "ground_energy": -9.294954012911218,
+          "ground_degeneracy": 1
+        },
+        {
+          "flux_mask": 51,
+          "vison_count": 4,
+          "dimension": 128,
+          "spectrum_max_error": 2.3092638912203256e-14,
+          "ground_energy": -9.134649003487029,
+          "ground_degeneracy": 1
+        },
+        {
+          "flux_mask": 53,
+          "vison_count": 4,
+          "dimension": 128,
+          "spectrum_max_error": 1.9539925233402755e-14,
+          "ground_energy": -9.134649003487,
+          "ground_degeneracy": 1
+        },
+        {
+          "flux_mask": 54,
+          "vison_count": 4,
+          "dimension": 128,
+          "spectrum_max_error": 2.6645352591003757e-14,
+          "ground_energy": -9.800282700243093,
+          "ground_degeneracy": 1
+        },
+        {
+          "flux_mask": 57,
+          "vison_count": 4,
+          "dimension": 128,
+          "spectrum_max_error": 2.4868995751603507e-14,
+          "ground_energy": -8.977805276748468,
+          "ground_degeneracy": 2
+        },
+        {
+          "flux_mask": 58,
+          "vison_count": 4,
+          "dimension": 128,
+          "spectrum_max_error": 2.1316282072803006e-14,
+          "ground_energy": -8.977805276748459,
+          "ground_degeneracy": 2
+        },
+        {
+          "flux_mask": 60,
+          "vison_count": 4,
+          "dimension": 128,
+          "spectrum_max_error": 2.398081733190338e-14,
+          "ground_energy": -8.977805276748457,
+          "ground_degeneracy": 2
+        },
+        {
+          "flux_mask": 63,
+          "vison_count": 6,
+          "dimension": 128,
+          "spectrum_max_error": 1.9539925233402755e-14,
+          "ground_energy": -8.720566232730466,
+          "ground_degeneracy": 2
+        }
+      ]
+    }
+  ],
+  "odd_torus_sign_control": {
+    "comparison": {
+      "current": {
+        "energy_per_site": -0.7939723678960657,
+        "ground_count": 3,
+        "ground_sectors": [
+          {
+            "flux_mask": 0,
+            "vison_count": 0,
+            "twist": [
+              1,
+              -1
+            ],
+            "degeneracy": 1
+          },
+          {
+            "flux_mask": 0,
+            "vison_count": 0,
+            "twist": [
+              -1,
+              1
+            ],
+            "degeneracy": 1
+          },
+          {
+            "flux_mask": 0,
+            "vison_count": 0,
+            "twist": [
+              -1,
+              -1
+            ],
+            "degeneracy": 1
+          }
+        ]
+      },
+      "omit_odd_cell_factor": {
+        "energy_per_site": -0.7939723678960657,
+        "ground_count": 3,
+        "ground_sectors": [
+          {
+            "flux_mask": 238,
+            "vison_count": 6,
+            "twist": [
+              1,
+              1
+            ],
+            "degeneracy": 1
+          },
+          {
+            "flux_mask": 371,
+            "vison_count": 6,
+            "twist": [
+              1,
+              1
+            ],
+            "degeneracy": 1
+          },
+          {
+            "flux_mask": 413,
+            "vison_count": 6,
+            "twist": [
+              1,
+              1
+            ],
+            "degeneracy": 1
+          }
+        ]
+      }
+    },
+    "independent_spin_reference_candidate": "d967ce2c48172116a98ec17bbdc28703124f5d19",
+    "independent_spin_reference_sha256": "4f4832de305900f4bb17728d4645d1e6e89c51c9c138c95f80c0804c554b5c10"
+  },
+  "numpy_version": "2.5.5"
+}
