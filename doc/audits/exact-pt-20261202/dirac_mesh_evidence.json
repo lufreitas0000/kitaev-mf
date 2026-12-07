@@ -1,0 +1,21 @@
+{
+  "candidate_sha": "3439378d4738b66efa8f0056cd83353951ccb31b",
+  "method": "existing nonlinear finite-difference diagnostic; no exceptions suppressed as successes",
+  "cases": [
+    {
+      "nk": 3,
+      "status": "nonlinear_solver_rejected",
+      "error": "scMFT failed to converge at h=0.002, nk=3"
+    },
+    {
+      "nk": 6,
+      "status": "nonlinear_solver_rejected",
+      "error": "scMFT failed to converge at h=0.002, nk=6"
+    },
+    {
+      "nk": 9,
+      "status": "nonlinear_solver_rejected",
+      "error": "scMFT failed to converge at h=0.002, nk=9"
+    }
+  ]
+}

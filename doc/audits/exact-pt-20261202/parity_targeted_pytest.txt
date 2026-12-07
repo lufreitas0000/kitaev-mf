@@ -1,0 +1,9 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/lu/Projects/research/qsl/kitaev-mf/.worktrees/audit-exact-pt-20261202
+configfile: pyproject.toml
+collected 7 items / 3 deselected / 4 selected
+
+test/unit/test_issue12_exact_pt_contracts.py ....                        [100%]
+
+======================= 4 passed, 3 deselected in 1.36s ========================
