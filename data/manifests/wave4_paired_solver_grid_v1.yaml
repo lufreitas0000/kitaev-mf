@@ -1,0 +1,17 @@
+schema_version: 1
+protocol_id: M3.4-WAVE4-LOCKED-2026-12-07
+generated_utc: '2026-12-07T18:43:52.193382+00:00'
+source_commit: 57b9c2688af926e73f52bb788d7b3892464e5fb4
+publication_status: draft
+artifacts:
+  raw_json:
+    path: data/raw/m1_6/wave4_paired_solver_grid_v1.json
+    sha256: 2b193a7af1da3284e47e9043197be48695ec2dd0ef67bded816ea3035c15458b
+    size_bytes: 9835009
+    total_runs: 5250
+  summary_dat:
+    path: data/processed/benchmarks/m1_6/wave4_paired_scorecard.dat
+    sha256: 8c03f154edbaa18f144e56a9948cccdf0a02c5117ce0f64f5c12139234353838
+    size_bytes: 2415
+heldout_max_abs_err_energy: 0.000859386814159091
+heldout_max_abs_err_magnetization: 0.0019830617123425542

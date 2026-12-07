@@ -1,0 +1,30 @@
+# Protocol: M3.4-WAVE4-LOCKED-2026-12-07
+# Generated: 2026-12-07T18:43:52.193382+00:00
+# SourceCommit: 57b9c2688af926e73f52bb788d7b3892464e5fb4 (git_dirty=False)
+# FieldUnits: componentwise_[111] h_x=h_y=h_z=h in units of |K|=1; K=-1; 16x16 BZ
+# StoppingRule: tol_correlator=1e-10, tol_gauge=1e-10, max_map_evaluations=200
+# DatasetJSONSHA256: 2b193a7af1da3284e47e9043197be48695ec2dd0ef67bded816ea3035c15458b
+# section=summary_by_segment_and_solver
+# segment_id solver n_trials n_conv p_conv wilson95_lo wilson95_hi n_target p_target med_evals_all med_evals_target
+qsl_ground_state fp 200 199 0.9950 0.9722 0.9991 199 0.9950 93.0 93.0
+qsl_ground_state picard 200 200 1.0000 0.9812 1.0000 200 1.0000 174.0 174.0
+qsl_ground_state diis 200 200 1.0000 0.9812 1.0000 200 1.0000 62.0 62.0
+qsl_ground_state broyden 200 200 1.0000 0.9812 1.0000 200 1.0000 50.0 50.0
+qsl_ground_state jfnk 200 197 0.9850 0.9568 0.9949 196 0.9800 71.0 70.0
+transition_spinodal_excluded fp 100 76 0.7600 0.6677 0.8331 76 0.7600 123.5 105.0
+transition_spinodal_excluded picard 100 47 0.4700 0.3751 0.5671 47 0.4700 200.0 192.0
+transition_spinodal_excluded diis 100 97 0.9700 0.9155 0.9897 97 0.9700 69.5 69.0
+transition_spinodal_excluded broyden 100 100 1.0000 0.9630 1.0000 100 1.0000 59.0 59.0
+transition_spinodal_excluded jfnk 100 47 0.4700 0.3751 0.5671 47 0.4700 200.0 87.0
+polarized_ground_state fp 750 729 0.9720 0.9576 0.9816 729 0.9720 65.0 64.0
+polarized_ground_state picard 750 508 0.6773 0.6430 0.7098 508 0.6773 155.0 133.0
+polarized_ground_state diis 750 748 0.9973 0.9903 0.9993 748 0.9973 31.0 31.0
+polarized_ground_state broyden 750 749 0.9987 0.9925 0.9998 749 0.9987 35.0 35.0
+polarized_ground_state jfnk 750 4 0.0053 0.0021 0.0136 4 0.0053 200.0 87.5
+# section=heldout_interpolation_report
+# h segment_id target_branch e_interp e_exact abs_err_energy m_interp m_exact abs_err_mag
+0.025 qsl_ground_state qsl_branch -0.7888016399 -0.7880905986 7.110e-04 0.03287682 0.03267552 2.013e-04
+0.075 qsl_ground_state qsl_branch -0.7945474652 -0.7937975465 7.499e-04 0.10045276 0.09970387 7.489e-04
+0.125 qsl_ground_state qsl_branch -0.8063962189 -0.8055368321 8.594e-04 0.17501205 0.17302899 1.983e-03
+0.425 polarized_ground_state polarized_branch -1.2361215932 -1.2361215932 5.107e-15 1.00000000 1.00000000 2.887e-15
+0.725 polarized_ground_state polarized_branch -1.7557368355 -1.7557368355 2.220e-15 1.00000000 1.00000000 8.882e-16
