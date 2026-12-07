@@ -34,6 +34,10 @@ __all__ = [
 ]
 
 
+class _MapBudgetExhaustedError(Exception):
+    """Internal control-flow signal when a callback reaches max_map_evaluations."""
+
+
 def compute_lehmann_dual_hessian(
     cell: UnitCell,
     params: ModelParameters,
@@ -189,6 +193,8 @@ def solve_self_consistent_mean_field(
         return u_out, v_out, lam_out, p_k
 
     for _ in range(config.max_iterations):
+        if config.max_map_evaluations is not None and total_map_evals >= config.max_map_evaluations:
+            break
         step_count += 1
         total_map_evals += 1
 
@@ -233,10 +239,20 @@ def solve_self_consistent_mean_field(
         phi_vec = np.concatenate([u_new.ravel(), v_new.ravel(), lambda_target.ravel()])
 
         # 7. Residual callback for matrix-free directional derivatives (used by JFNK)
+        callback_evals = 0
+
         def residual_callback(
             x_trial: np.ndarray,
             state_ref: MeanFieldState = curr_state,
+            evals_base: int = total_map_evals,
         ) -> np.ndarray:
+            nonlocal callback_evals
+            if (
+                config.max_map_evaluations is not None
+                and (evals_base + callback_evals) >= config.max_map_evaluations
+            ):
+                raise _MapBudgetExhaustedError
+            callback_evals += 1
             len_u = state_ref.U.size
             len_v = state_ref.V.size
             u_t = x_trial[:len_u].reshape(state_ref.U.shape)
@@ -250,8 +266,12 @@ def solve_self_consistent_mean_field(
             diff_vec = phi_t - x_trial
             return np.asarray(diff_vec, dtype=np.float64)
 
-        # 8. Acceleration proposal
-        x_next, extra_evals = accelerator.step(x_curr, phi_vec, residual_fn=residual_callback)
+        # 8. Acceleration proposal (enforcing optional map-evaluation budget across inner calls)
+        try:
+            x_next, extra_evals = accelerator.step(x_curr, phi_vec, residual_fn=residual_callback)
+        except _MapBudgetExhaustedError:
+            total_map_evals += callback_evals
+            break
         total_map_evals += extra_evals
 
         # 9. Unpack into new MeanFieldState

@@ -41,6 +41,7 @@ class SolverConfig:
     jfnk_eps: float = 1e-7
     skew_mode: Literal["raw", "symmetrize_output", "retract_step", "intrinsic"] = "retract_step"
     precondition_dual: bool = False
+    max_map_evaluations: int | None = None
 
     def __post_init__(self) -> None:
         if len(self.k_grid_shape) != 2 or any(n <= 0 for n in self.k_grid_shape):
@@ -49,6 +50,10 @@ class SolverConfig:
             )
         if self.max_iterations <= 0:
             raise ValueError(f"max_iterations must be positive, got {self.max_iterations}")
+        if self.max_map_evaluations is not None and self.max_map_evaluations <= 0:
+            raise ValueError(
+                f"max_map_evaluations must be positive when set, got {self.max_map_evaluations}"
+            )
         if self.tol_correlator <= 0.0 or self.tol_gauge <= 0.0:
             raise ValueError("Convergence tolerances must be strictly positive.")
         if not (0.0 < self.mixing_alpha <= 1.0):
