@@ -18,8 +18,8 @@ from scripts.m1_6.run_wave4_paired_campaign import run_campaign
 
 
 def _load_website_validator():
-    validator_path = (
-        Path("/home/lu/Projects/admin/personal-website/scripts/validate_kmf_solver_grid.py")
+    validator_path = Path(
+        "/home/lu/Projects/admin/personal-website/scripts/validate_kmf_solver_grid.py"
     )
     spec = importlib.util.spec_from_file_location("validate_kmf_solver_grid", validator_path)
     assert spec is not None and spec.loader is not None
