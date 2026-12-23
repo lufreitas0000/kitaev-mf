@@ -22,7 +22,7 @@ import numpy as np
 from kitaev_mf.domain.constants import G_MATRICES, N_MATRICES
 from kitaev_mf.domain.lattice import DEFAULT_D_NN
 from kitaev_mf.domain.parameters import ModelParameters
-from kitaev_mf.domain.state import InhomogeneousMeanFieldState
+from kitaev_mf.domain.state import EnergyBreakdown, InhomogeneousMeanFieldState
 from kitaev_mf.services.fixed_point import JointAndersonSolver
 from kitaev_mf.services.real_space import compute_skew_pfaffian
 
@@ -38,7 +38,22 @@ _BOND_DISPLACEMENTS: tuple[tuple[int, int, int], ...] = (
 
 @dataclass(frozen=True)
 class CylinderSolveResult:
-    """Result container for inhomogeneous real-space cylinder/ladder scMFT."""
+    """Result container for inhomogeneous real-space cylinder/ladder scMFT.
+
+    Attributes:
+        state: Final inhomogeneous mean-field state ``(U, V, lambdas)``.
+        omega: Real skew-symmetric Majorana covariance matrix ``Omega``.
+        energy_per_site: Variational Hartree-Fock Wick internal energy per site
+            ``E_MF^G / N = (E_exchange + E_field + E_multiplier) / N``, satisfying
+            ``E_MF^G = E_BdG - E_exchange`` at any self-consistent fixed point.
+        plaquette_fluxes: Wilson loop ``W_p = prod_{b in partial p} u_b`` on all active hexagons.
+        converged: Whether the fixed-point residual dropped below ``tol``.
+        iterations: Number of scMFT iterations performed.
+        residual: Final ``max(|Delta U|, |Delta V|, |Tr(G^gamma V)|)`` residual.
+        energy_breakdown: Full extensive/intensive variational Wick energy breakdown.
+        bdg_energy_per_site: Quadratic BdG expectation ``<H_quad>_G / N = E_BdG / N``
+            (before subtracting the scalar double-counting term ``E_exchange / N``).
+    """
 
     state: InhomogeneousMeanFieldState
     omega: np.ndarray
@@ -47,6 +62,8 @@ class CylinderSolveResult:
     converged: bool
     iterations: int
     residual: float
+    energy_breakdown: EnergyBreakdown | None = None
+    bdg_energy_per_site: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -137,12 +154,18 @@ class RealSpaceCylinderCluster:
         self,
         sector: FluxSector = "flux_free",
         u_amp: float = 1.0,
-        c_amp: float = 0.52,
+        c_amp: float | None = None,
+        params: ModelParameters | None = None,
     ) -> InhomogeneousMeanFieldState:
         """Construct an initial InhomogeneousMeanFieldState in a specified W_p flux sector.
 
         For ``pi_flux``, every odd column m1 % 2 == 1 flips its z-bond gauge scalar u_z -> -u_amp,
         placing W_p = -1 on every hexagonal plaquette (requires even Lx when bc_x != 'obc').
+
+        When ``c_amp`` is omitted and ``params`` is supplied, the matter-bond correlator sign is
+        automatically matched to ``params.K`` (``-0.5248657`` for ferromagnetic ``K < 0``,
+        ``+0.5248657`` for antiferromagnetic ``K >= 0``) so the initial seed lies in the correct
+        Kitaev spin-liquid basin rather than flipping all gauge links on iteration 1.
         """
         if sector == "pi_flux" and self.bc_x != "obc" and self.Lx % 2 != 0:
             raise ValueError(
@@ -158,11 +181,95 @@ class RealSpaceCylinderCluster:
                 for b_idx, (d1, d2, gamma) in enumerate(_BOND_DISPLACEMENTS):
                     if self.resolve_neighbor(m1, m2, d1, d2) is None:
                         continue
+                    if c_amp is not None:
+                        c_val = float(c_amp)
+                    elif params is not None:
+                        k_bond = (
+                            float(params.K[gamma - 1])
+                            if isinstance(params.K, tuple)
+                            else float(params.K)
+                        )
+                        c_val = -0.5248657 if k_bond < 0.0 else 0.5248657
+                    else:
+                        c_val = 0.52
                     u_sign = -1.0 if (sector == "pi_flux" and b_idx == 0 and m1 % 2 == 1) else 1.0
-                    U[c, b_idx, 0, 0] = c_amp * u_sign
+                    U[c, b_idx, 0, 0] = c_val * u_sign
                     U[c, b_idx, gamma, gamma] = u_amp * u_sign
 
         return InhomogeneousMeanFieldState(U=U, V=V, lambdas=lambdas)
+
+    def compute_gaussian_energy(
+        self,
+        state: InhomogeneousMeanFieldState,
+        params: ModelParameters,
+    ) -> EnergyBreakdown:
+        """Evaluate exact inhomogeneous variational Hartree-Fock Wick energy ``E_MF^G``.
+
+        Sums only active bonds present under ``(bc_x, bc_y)`` (excluding severed OBC bonds),
+        matching ``energetics.compute_gaussian_energy`` and
+        ``vison_binding_wave2c.compute_inhomogeneous_disordered_energy``:
+
+            E_exchange = sum_{active b=<ij>} sum_{a,b'} J_b^{a,b'}
+                         * (0.25 * m_i^a * m_j^{b'} - 0.5 * Tr((N^a)^T U_b N^{b'} U_b^T))
+            E_field = -0.5 * sum_s sum_a h^a m_s^a
+            E_multiplier = -0.25 * sum_s sum_gamma lambda_s^gamma Tr(G^gamma V_s)
+            E_total = E_exchange + E_field + E_multiplier
+
+        At any converged self-consistent fixed point (both ``T = 0`` and ``T > 0``), this obeys
+        the scalar double-counting subtraction theorem ``E_total = E_BdG - E_exchange``.
+        """
+        if state.num_cells != self.num_cells:
+            raise ValueError(
+                f"State cell count {state.num_cells} does not match cluster {self.num_cells}"
+            )
+
+        moments = np.zeros((self.num_cells, 2, 3), dtype=np.float64)
+        gauge_res = np.zeros((self.num_cells, 2, 3), dtype=np.float64)
+        for a in (1, 2, 3):
+            moments[:, :, a - 1] = np.einsum("csij,ij->cs", state.V, N_MATRICES[a])
+            gauge_res[:, :, a - 1] = np.einsum("ij,csji->cs", G_MATRICES[a], state.V)
+
+        e_exchange = 0.0
+        active_bonds = 0
+        for m2 in range(self.Ly):
+            for m1 in range(self.Lx):
+                c_a = self.cell_index(m1, m2)
+                for b_idx, (d1, d2, gamma) in enumerate(_BOND_DISPLACEMENTS):
+                    resolved = self.resolve_neighbor(m1, m2, d1, d2)
+                    if resolved is None:
+                        continue
+                    t1, t2, _bc_sign = resolved
+                    c_b = self.cell_index(t1, t2)
+                    active_bonds += 1
+                    j_mat = params.exchange_matrix(gamma)
+                    u_loc = state.U[c_a, b_idx]
+                    for a in (1, 2, 3):
+                        for b in (1, 2, 3):
+                            j_val = float(j_mat[a - 1, b - 1])
+                            if j_val == 0.0:
+                                continue
+                            contract = float(
+                                np.sum(N_MATRICES[a] * (u_loc @ N_MATRICES[b] @ u_loc.T))
+                            )
+                            e_exchange += j_val * (
+                                0.25 * moments[c_a, 0, a - 1] * moments[c_b, 1, b - 1]
+                                - 0.5 * contract
+                            )
+
+        h_vec = params.h_vec
+        e_field = -0.5 * float(np.sum(moments * h_vec[None, None, :]))
+        e_multiplier = -0.25 * float(np.sum(gauge_res * state.lambdas))
+        e_total = e_exchange + e_field + e_multiplier
+
+        return EnergyBreakdown(
+            E_exchange=float(e_exchange),
+            E_field=float(e_field),
+            E_multiplier=float(e_multiplier),
+            E_total=float(e_total),
+            num_bonds=active_bonds,
+            num_cells=self.num_cells,
+            num_sites=self.num_sites,
+        )
 
     def assemble_skew_hamiltonian(
         self,
@@ -351,6 +458,31 @@ class RealSpaceCylinderCluster:
         twisted_sub = (diag_s[:, None] * sub_omega) * diag_s[None, :]
         return compute_skew_pfaffian(twisted_sub)
 
+    def _apply_initial_bond_flips(
+        self,
+        initial_state: InhomogeneousMeanFieldState,
+        flipped_bonds: Sequence[tuple[int, int, int]] | set[tuple[int, int, int]] | None,
+    ) -> InhomogeneousMeanFieldState:
+        """Apply Z_2 branch-cut bond sign flips to a copy of the initial mean-field seed."""
+        if not flipped_bonds:
+            return initial_state
+        u_init = initial_state.U.copy()
+        for m1, m2, b_idx in set(flipped_bonds):
+            if not (0 <= m1 < self.Lx and 0 <= m2 < self.Ly and b_idx in (0, 1, 2)):
+                raise ValueError(
+                    f"flipped_bonds key {(m1, m2, b_idx)} out of bounds for "
+                    f"Lx={self.Lx}, Ly={self.Ly}"
+                )
+            d1, d2, _ = _BOND_DISPLACEMENTS[b_idx]
+            if self.resolve_neighbor(m1, m2, d1, d2) is None:
+                continue
+            u_init[self.cell_index(m1, m2), b_idx] *= -1.0
+        return InhomogeneousMeanFieldState(
+            U=u_init,
+            V=initial_state.V.copy(),
+            lambdas=initial_state.lambdas.copy(),
+        )
+
     def solve_inhomogeneous_scmft(
         self,
         params: ModelParameters,
@@ -364,11 +496,31 @@ class RealSpaceCylinderCluster:
         temperature: float = 0.0,
         flipped_bonds: Sequence[tuple[int, int, int]] | set[tuple[int, int, int]] | None = None,
     ) -> CylinderSolveResult:
-        """Solve inhomogeneous 4-Majorana scMFT on the Lx x Ly strip/cylinder."""
-        state = initial_state
+        """Solve inhomogeneous 4-Majorana scMFT on the Lx x Ly strip/cylinder.
+
+        Notes on branch cuts, convergence, and open-boundary edge modes:
+        - When ``flipped_bonds`` is supplied, those active bonds are inverted in the initial
+          seed ``U`` (producing the exact same first-step skew Hamiltonian ``A`` as
+          ``assemble_skew_hamiltonian(..., flipped_bonds=flipped_bonds)``) and then relaxed
+          self-consistently under the physical uniform-coupling Hamiltonian so that topological
+          vison pairs remain trapped without distorting the exchange sign ``J_b``.
+        - DIIS includes a residual-spike and step-norm safeguard that resets the Anderson history
+          and falls back to a damped Picard step when an extrapolation overshoots.
+        - On open-boundary strips (``bc_y='obc'`` or ``bc_x='obc'``) at nonzero Zeeman field,
+          severed boundary bonds leave dangling gauge Majoranas whose KKT gauge constraint
+          ``Tr(G^a V_s) = 0`` pins the edge doublet onto a zero-energy level crossing; finite
+          smearing ``temperature > 0`` smoothly resolves the required fractional edge occupation
+          where the strict ``T = 0`` step function ``sgn(w)`` oscillates discontinuously.
+        """
+        if max_iter < 1:
+            raise ValueError(f"max_iter must be >= 1, got {max_iter}")
+        if accelerator not in ("picard", "diis"):
+            raise ValueError(f"Unknown accelerator: {accelerator!r}")
+
+        state = self._apply_initial_bond_flips(initial_state, flipped_bonds)
         residual = float("inf")
         omega = np.zeros((self.num_majoranas, self.num_majoranas), dtype=np.float64)
-        energy = 0.0
+        energy_bdg = 0.0
         converged = False
         iterations = 0
         accel = (
@@ -389,10 +541,20 @@ class RealSpaceCylinderCluster:
             lam_arr = vec[u_size + v_size :].reshape((self.num_cells, 2, 3))
             return InhomogeneousMeanFieldState(U=u_arr, V=v_arr, lambdas=lam_arr)
 
+        def _picard_step(
+            curr: InhomogeneousMeanFieldState,
+            nxt: InhomogeneousMeanFieldState,
+            lam_t: np.ndarray,
+        ) -> InhomogeneousMeanFieldState:
+            u_next = (1.0 - mixing_alpha) * curr.U + mixing_alpha * nxt.U
+            v_next = (1.0 - mixing_alpha) * curr.V + mixing_alpha * nxt.V
+            v_next = 0.5 * (v_next - np.swapaxes(v_next, -1, -2))
+            return InhomogeneousMeanFieldState(U=u_next, V=v_next, lambdas=lam_t)
+
         for step in range(1, max_iter + 1):
             iterations = step
-            A = self.assemble_skew_hamiltonian(params, state, flipped_bonds=flipped_bonds)
-            omega, energy = self.solve_covariance(A, temperature=temperature)
+            A = self.assemble_skew_hamiltonian(params, state)
+            omega, energy_bdg = self.solve_covariance(A, temperature=temperature)
             new_state = self.extract_inhomogeneous_state(omega, current_lambdas=state.lambdas)
 
             # Gauge constraint residual: Tr(G^gamma V_s) = 0 for gamma in {1, 2, 3}
@@ -415,25 +577,39 @@ class RealSpaceCylinderCluster:
                 converged = True
                 break
 
+            if step == max_iter:
+                state = InhomogeneousMeanFieldState(
+                    U=new_state.U, V=new_state.V, lambdas=lam_target
+                )
+                break
+
             if accel is not None:
                 phi_state = InhomogeneousMeanFieldState(
                     U=new_state.U, V=new_state.V, lambdas=lam_target
                 )
-                x_next, _ = accel.step(_pack(state), _pack(phi_state))
-                state = _unpack(x_next)
+                x_curr = _pack(state)
+                x_phi = _pack(phi_state)
+                x_next, _ = accel.step(x_curr, x_phi)
+                pic_norm = float(np.linalg.norm(x_phi - x_curr))
+                diis_norm = float(np.linalg.norm(x_next - x_curr))
+                if not np.all(np.isfinite(x_next)) or diis_norm > 20.0 * max(pic_norm, 1e-12):
+                    accel.reset()
+                    state = _picard_step(state, new_state, lam_target)
+                else:
+                    state = _unpack(x_next)
             else:
-                u_next = (1.0 - mixing_alpha) * state.U + mixing_alpha * new_state.U
-                v_next = (1.0 - mixing_alpha) * state.V + mixing_alpha * new_state.V
-                v_next = 0.5 * (v_next - np.swapaxes(v_next, -1, -2))
-                state = InhomogeneousMeanFieldState(U=u_next, V=v_next, lambdas=lam_target)
+                state = _picard_step(state, new_state, lam_target)
 
         fluxes = self.compute_plaquette_fluxes(omega)
+        breakdown = self.compute_gaussian_energy(state, params)
         return CylinderSolveResult(
             state=state,
             omega=omega,
-            energy_per_site=energy / float(self.num_sites),
+            energy_per_site=breakdown.per_site,
             plaquette_fluxes=fluxes,
             converged=converged,
             iterations=iterations,
             residual=residual,
+            energy_breakdown=breakdown,
+            bdg_energy_per_site=energy_bdg / float(self.num_sites),
         )

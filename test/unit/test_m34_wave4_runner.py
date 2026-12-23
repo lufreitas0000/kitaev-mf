@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib.util
 import sys
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -17,9 +18,9 @@ from kitaev_mf.services.solver import solve_self_consistent_mean_field
 from scripts.m1_6.run_wave4_paired_campaign import run_campaign
 
 
-def _load_website_validator():
-    validator_path = (
-        Path("/home/lu/Projects/admin/personal-website/scripts/validate_kmf_solver_grid.py")
+def _load_website_validator() -> Any:
+    validator_path = Path(
+        "/home/lu/Projects/admin/personal-website/scripts/validate_kmf_solver_grid.py"
     )
     spec = importlib.util.spec_from_file_location("validate_kmf_solver_grid", validator_path)
     assert spec is not None and spec.loader is not None

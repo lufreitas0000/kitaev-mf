@@ -66,7 +66,9 @@ def target_branch_for_segment(segment_id: str, h: float) -> str:
     return "qsl_branch" if h < 0.22 else "polarized_branch"
 
 
-def solver_config_dict(method: str, *, max_map_evaluations: int = MAX_MAP_EVALUATIONS) -> dict[str, Any]:
+def solver_config_dict(
+    method: str, *, max_map_evaluations: int = MAX_MAP_EVALUATIONS
+) -> dict[str, Any]:
     """Return canonical frozen hyperparameters matching SolverConfig defaults."""
     base: dict[str, Any] = {
         "method": method,
@@ -170,7 +172,9 @@ def _build_experiment_contract(
     )
 
 
-def _state_observables(state: MeanFieldState, params: ModelParameters) -> tuple[float, float, float]:
+def _state_observables(
+    state: MeanFieldState, params: ModelParameters
+) -> tuple[float, float, float]:
     cell = make_honeycomb_2site()
     energy = float(compute_gaussian_energy(state, cell, params).per_site)
     mag_vec = state.V[:, 0, 1:4].mean(axis=0)
@@ -213,9 +217,7 @@ def _classify_failure(residuals: list[float]) -> str:
     return "iteration_cap"
 
 
-def _compute_reference_endpoints(
-    h: float, backend: TorchBackend
-) -> dict[str, Any]:
+def _compute_reference_endpoints(h: float, backend: TorchBackend) -> dict[str, Any]:
     """Compute independent unperturbed DIIS QSL & polarized reference branches at field h."""
     cell = make_honeycomb_2site()
     params = ModelParameters(K=-1.0, h=(float(h), float(h), float(h)))
@@ -227,7 +229,9 @@ def _compute_reference_endpoints(
         method="diis",
         mixing_alpha=0.5,
     )
-    qsl_st, _ = solve_self_consistent_mean_field(cell, params, make_qsl_seed(cell), ref_cfg, backend)
+    qsl_st, _ = solve_self_consistent_mean_field(
+        cell, params, make_qsl_seed(cell), ref_cfg, backend
+    )
     pol_st, _ = solve_self_consistent_mean_field(
         cell, params, make_polarized_seed(cell, "111"), ref_cfg, backend
     )
@@ -289,12 +293,12 @@ def _run_single_field_seed_task(task: tuple[Any, ...]) -> list[dict[str, Any]]:
     for method in methods:
         cfg_kwargs = solver_config_dict(method, max_map_evaluations=max_map_evals)
         cfg = SolverConfig(
-            k_grid_shape=tuple(cfg_kwargs["k_grid_shape"]),  # type: ignore[arg-type]
+            k_grid_shape=tuple(cfg_kwargs["k_grid_shape"]),
             max_iterations=cfg_kwargs["max_iterations"],
             max_map_evaluations=cfg_kwargs["max_map_evaluations"],
             tol_correlator=cfg_kwargs["tol_correlator"],
             tol_gauge=cfg_kwargs["tol_gauge"],
-            method=method,  # type: ignore[arg-type]
+            method=method,
         )
         init_state = paired_case.materialize_state()
         try:
@@ -367,7 +371,9 @@ def compute_heldout_interpolation_errors(
     """Evaluate strictly within-segment linear interpolation on converged target-branch nodes."""
     # Aggregate target-branch median energy and magnetization on primary grid points per segment
     nodes_by_seg: dict[str, list[tuple[float, float, float]]] = {}
-    grid_hs = sorted({r["h"] for r in runs if segment_for_field(r["h"]) != "transition_spinodal_excluded"})
+    grid_hs = sorted(
+        {r["h"] for r in runs if segment_for_field(r["h"]) != "transition_spinodal_excluded"}
+    )
     for h_val in grid_hs:
         seg = segment_for_field(h_val)
         tgt_branch = target_branch_for_segment(seg, h_val)
@@ -387,12 +393,16 @@ def compute_heldout_interpolation_errors(
         seg = segment_for_field(h_test)
         nodes = sorted(nodes_by_seg.get(seg, []), key=lambda item: item[0])
         if len(nodes) < 2:
-            raise RuntimeError(f"Insufficient primary nodes in segment {seg} for held-out h={h_test}")
+            raise RuntimeError(
+                f"Insufficient primary nodes in segment {seg} for held-out h={h_test}"
+            )
         hs = [it[0] for it in nodes]
         es = [it[1] for it in nodes]
         ms = [it[2] for it in nodes]
         if not (hs[0] <= h_test <= hs[-1]):
-            raise RuntimeError(f"Held-out field h={h_test} outside segment nodes [{hs[0]}, {hs[-1]}]")
+            raise RuntimeError(
+                f"Held-out field h={h_test} outside segment nodes [{hs[0]}, {hs[-1]}]"
+            )
         e_interp = float(np.interp(h_test, hs, es))
         m_interp = float(np.interp(h_test, hs, ms))
         ref = refs_by_h[h_test]
@@ -571,14 +581,18 @@ def run_campaign(
         "# segment_id solver n_trials n_conv p_conv wilson95_lo wilson95_hi n_target p_target med_evals_all med_evals_target",
     ]
     for row in summary_rows:
-        med_t = f"{row['median_evals_target']:.1f}" if row["median_evals_target"] is not None else "NA"
+        med_t = (
+            f"{row['median_evals_target']:.1f}" if row["median_evals_target"] is not None else "NA"
+        )
         dat_lines.append(
             f"{row['segment_id']} {row['solver']} {row['n_trials']} {row['n_converged']} "
             f"{row['p_conv']:.4f} {row['wilson_conv_lo']:.4f} {row['wilson_conv_hi']:.4f} "
             f"{row['n_target_branch']} {row['p_target']:.4f} {row['median_evals_all']:.1f} {med_t}"
         )
     dat_lines.append("# section=heldout_interpolation_report")
-    dat_lines.append("# h segment_id target_branch e_interp e_exact abs_err_energy m_interp m_exact abs_err_mag")
+    dat_lines.append(
+        "# h segment_id target_branch e_interp e_exact abs_err_energy m_interp m_exact abs_err_mag"
+    )
     for rep in heldout_report:
         dat_lines.append(
             f"{rep['h']:.3f} {rep['segment_id']} {rep['target_branch']} "
@@ -611,7 +625,9 @@ def run_campaign(
             },
         },
         "heldout_max_abs_err_energy": max(r["abs_err_energy"] for r in heldout_report),
-        "heldout_max_abs_err_magnetization": max(r["abs_err_magnetization"] for r in heldout_report),
+        "heldout_max_abs_err_magnetization": max(
+            r["abs_err_magnetization"] for r in heldout_report
+        ),
     }
     _atomic_write_text(out_manifest, yaml.safe_dump(manifest_doc, sort_keys=False))
     return dataset
@@ -620,7 +636,9 @@ def run_campaign(
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run locked M3.4 Wave 4 paired solver campaign")
     parser.add_argument("--workers", type=int, default=min(10, os.cpu_count() or 1))
-    parser.add_argument("--quick", action="store_true", help="Run tiny 2-seed smoke grid to temp paths")
+    parser.add_argument(
+        "--quick", action="store_true", help="Run tiny 2-seed smoke grid to temp paths"
+    )
     parser.add_argument(
         "--out-json",
         type=Path,
@@ -639,6 +657,9 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     repo_root = Path(__file__).resolve().parents[2]
 
+    h_grid: tuple[float, ...]
+    heldout: tuple[float, ...]
+    seeds: tuple[int, ...]
     if args.quick:
         h_grid = (0.0, 0.10, 0.20, 0.30, 0.60)
         heldout = (0.05, 0.45)
@@ -658,7 +679,9 @@ def main(argv: list[str] | None = None) -> int:
         workers=args.workers,
         out_json=repo_root / args.out_json if not args.out_json.is_absolute() else args.out_json,
         out_dat=repo_root / args.out_dat if not args.out_dat.is_absolute() else args.out_dat,
-        out_manifest=repo_root / args.out_manifest if not args.out_manifest.is_absolute() else args.out_manifest,
+        out_manifest=repo_root / args.out_manifest
+        if not args.out_manifest.is_absolute()
+        else args.out_manifest,
     )
     print(f"Completed Wave 4 campaign: {len(dataset['runs'])} paired runs written.")
     for rep in dataset["heldout_interpolation_report"]:
