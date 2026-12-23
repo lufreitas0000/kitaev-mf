@@ -2,17 +2,22 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 import numpy as np
 import pytest
+from scipy import sparse
+from scipy.sparse.linalg import eigsh
 
 from kitaev_mf.domain.constants import SIGMA_0, SIGMA_X, SIGMA_Y, SIGMA_Z
 from kitaev_mf.domain.lattice import make_honeycomb_2site
 from kitaev_mf.domain.parameters import ModelParameters
 from kitaev_mf.domain.state import InhomogeneousMeanFieldState, MeanFieldState
+from kitaev_mf.services import real_space_cylinder as rsc_mod
 from kitaev_mf.services.energetics import compute_gaussian_energy
+from kitaev_mf.services.fixed_point import JointAndersonSolver
 from kitaev_mf.services.real_space import RealSpaceTorusCluster
 from kitaev_mf.services.real_space_cylinder import (
-    _BOND_DISPLACEMENTS,
     BoundaryCondition,
     FluxSector,
     RealSpaceCylinderCluster,
@@ -32,21 +37,37 @@ def _independent_jw_matter_energy_per_site(
     """
     n_sites = cyl.num_sites
     m_mat = np.zeros((n_sites, n_sites), dtype=np.float64)
+    displacements = cyl.bond_displacements
     for m2 in range(cyl.Ly):
         for m1 in range(cyl.Lx):
             s_a = cyl.site_index(m1, m2, 0)
-            for b_idx, (d1, d2, _gamma) in enumerate(_BOND_DISPLACEMENTS):
+            for b_idx, (d1, d2, _gamma) in enumerate(displacements):
                 resolved = cyl.resolve_neighbor(m1, m2, d1, d2)
                 if resolved is None:
                     continue
                 t1, t2, bc_sign = resolved
                 s_b = cyl.site_index(t1, t2, 1)
-                u_sign = -1.0 if (sector == "pi_flux" and b_idx == 0 and m1 % 2 == 1) else 1.0
+                if cyl.geometry == "regular_2leg_ladder":
+                    u_sign = -1.0 if (b_idx == 0 and m1 % 2 == 1) else 1.0
+                    if sector == "pi_flux" and b_idx == 1 and m1 % 2 == 1:
+                        u_sign *= -1.0
+                else:
+                    u_sign = -1.0 if (sector == "pi_flux" and b_idx == 0 and m1 % 2 == 1) else 1.0
                 val = -2.0 * k_val * u_sign * bc_sign
                 m_mat[s_a, s_b] += val
                 m_mat[s_b, s_a] -= val
     eigvals = np.linalg.eigvalsh(1j * m_mat.astype(np.complex128))
     return -0.5 * float(np.sum(eigvals[eigvals > 1e-12])) / float(n_sites)
+
+
+def _sparse_pauli_string(n_sites: int, ops: dict[int, np.ndarray]) -> sparse.csr_matrix:
+    """Build sparse 2^N Kronecker product for local Pauli operators at specified sites."""
+    eye2 = sparse.csr_matrix(SIGMA_0)
+    out = sparse.csr_matrix([[1.0 + 0.0j]], dtype=np.complex128)
+    for site in range(n_sites):
+        mat = sparse.csr_matrix(ops[site]) if site in ops else eye2
+        out = sparse.kron(out, mat, format="csr")
+    return out
 
 
 def _independent_exact_spin_ed_energy_per_site(
@@ -56,25 +77,25 @@ def _independent_exact_spin_ed_energy_per_site(
     """Independent exact 2^N many-body Pauli spin ED ground-state energy oracle."""
     n_sites = cyl.num_sites
     paulis = {1: SIGMA_X, 2: SIGMA_Y, 3: SIGMA_Z}
-    h_spin = np.zeros((1 << n_sites, 1 << n_sites), dtype=np.complex128)
+    dim = 1 << n_sites
+    h_spin = sparse.csr_matrix((dim, dim), dtype=np.complex128)
     for m2 in range(cyl.Ly):
         for m1 in range(cyl.Lx):
             s_a = cyl.site_index(m1, m2, 0)
-            for d1, d2, gamma in _BOND_DISPLACEMENTS:
+            for d1, d2, gamma in cyl.bond_displacements:
                 resolved = cyl.resolve_neighbor(m1, m2, d1, d2)
                 if resolved is None:
                     continue
                 t1, t2, _ = resolved
                 s_b = cyl.site_index(t1, t2, 1)
-                op = np.array([[1.0]], dtype=np.complex128)
-                for site in range(n_sites):
-                    op = np.asarray(
-                        np.kron(op, paulis[gamma] if site in (s_a, s_b) else SIGMA_0),
-                        dtype=np.complex128,
-                    )
-                h_spin += k_val * op
-    eigvals = np.linalg.eigvalsh(h_spin)
-    return float(eigvals[0]) / float(n_sites)
+                h_spin = h_spin + k_val * _sparse_pauli_string(
+                    n_sites, {s_a: paulis[gamma], s_b: paulis[gamma]}
+                )
+    if dim <= 256:
+        eigvals = np.linalg.eigvalsh(h_spin.toarray())
+        return float(eigvals[0]) / float(n_sites)
+    eigvals_sp = eigsh(h_spin, k=1, which="SA", tol=1e-14, return_eigenvectors=False)
+    return float(np.real(eigvals_sp[0])) / float(n_sites)
 
 
 def test_pbc_pbc_square_cylinder_matches_torus_exactly() -> None:
@@ -394,3 +415,230 @@ def test_non_integrable_kg_field_scmft_converges_on_ladder_and_cylinder(
     assert res.energy_per_site == pytest.approx(e_sub, abs=1e-8)
     mean_wp = float(np.mean(list(res.plaquette_fluxes.values())))
     assert 0.5 < mean_wp <= 1.0 + 1e-10
+
+
+def test_regular_2leg_ladder_isomorphic_to_sorensen_two_leg_geometry_and_spin_ed() -> None:
+    """R1 oracle: regular_2leg_ladder matches arXiv:2007.07259 spectrum and 2^8 / 2^12 spin ED."""
+    paulis = {"x": SIGMA_X, "y": SIGMA_Y, "z": SIGMA_Z}
+    paulis_int = {1: SIGMA_X, 2: SIGMA_Y, 3: SIGMA_Z}
+
+    # 1. Full 2^8 = 256-state spectrum isomorphism against Sorensen alternating x/y legs + z rungs
+    for periodic in (True, False):
+        n_rungs = 4
+        n_sites = 2 * n_rungs
+        h_sorensen = sparse.csr_matrix((1 << n_sites, 1 << n_sites), dtype=np.complex128)
+        for r in range(n_rungs):
+            # Vertical z-rung between leg 0 (2*r) and leg 1 (2*r + 1)
+            h_sorensen = h_sorensen + _sparse_pauli_string(
+                n_sites, {2 * r: paulis["z"], 2 * r + 1: paulis["z"]}
+            )
+            if not periodic and r == n_rungs - 1:
+                continue
+            r_next = (r + 1) % n_rungs
+            for leg in (0, 1):
+                axis = "x" if (r + leg) % 2 == 0 else "y"
+                h_sorensen = h_sorensen + _sparse_pauli_string(
+                    n_sites, {2 * r + leg: paulis[axis], 2 * r_next + leg: paulis[axis]}
+                )
+
+        cyl = RealSpaceCylinderCluster(
+            Lx=n_rungs, Ly=1, bc_x="pbc" if periodic else "obc", geometry="regular_2leg_ladder"
+        )
+        h_armchair = sparse.csr_matrix((1 << n_sites, 1 << n_sites), dtype=np.complex128)
+        for r in range(n_rungs):
+            s_a = cyl.site_index(r, 0, 0)
+            for d1, d2, gamma in cyl.bond_displacements:
+                resolved = cyl.resolve_neighbor(r, 0, d1, d2)
+                if resolved is None:
+                    continue
+                t1, t2, _ = resolved
+                s_b = cyl.site_index(t1, t2, 1)
+                h_armchair = h_armchair + _sparse_pauli_string(
+                    n_sites, {s_a: paulis_int[gamma], s_b: paulis_int[gamma]}
+                )
+
+        w_sorensen = np.linalg.eigvalsh(h_sorensen.toarray())
+        w_armchair, v_armchair = np.linalg.eigh(h_armchair.toarray())
+        np.testing.assert_allclose(w_armchair, w_sorensen, atol=1e-12)
+
+        # Verify Eq. (30) W_p = sigma_{A_r}^y sigma_{A_{r+1}}^z sigma_{A_{r+2}}^x
+        #                        sigma_{B_r}^x sigma_{B_{r+1}}^z sigma_{B_{r+2}}^y
+        # commutes with H_K and has exact ground-state expectation +1 on all active hexagons
+        h_dense = h_armchair.toarray()
+        psi0 = v_armchair[:, 0]
+        for r, _ in cyl.active_plaquettes():
+            r1, r2 = (r + 1) % n_rungs, (r + 2) % n_rungs
+            wp_op = _sparse_pauli_string(
+                n_sites,
+                {
+                    cyl.site_index(r, 0, 0): SIGMA_Y,
+                    cyl.site_index(r1, 0, 0): SIGMA_Z,
+                    cyl.site_index(r2, 0, 0): SIGMA_X,
+                    cyl.site_index(r, 0, 1): SIGMA_X,
+                    cyl.site_index(r1, 0, 1): SIGMA_Z,
+                    cyl.site_index(r2, 0, 1): SIGMA_Y,
+                },
+            ).toarray()
+            np.testing.assert_allclose(h_dense @ wp_op - wp_op @ h_dense, 0.0, atol=1e-12)
+            assert float(np.real(np.vdot(psi0, wp_op @ psi0))) == pytest.approx(1.0, abs=1e-12)
+
+    # 2. Exact 2^8 (Lx=4, N=8) and 2^12 (Lx=6, N=12) spin-ED vs scMFT Wick energy (< 1e-12)
+    cases: list[tuple[int, BoundaryCondition, float]] = [
+        (4, "apbc", -0.8660254037844386),
+        (4, "obc", -0.7694208842938134),
+        (6, "pbc", -0.8440825170413295),
+        (6, "obc", -0.7923006791642073),
+    ]
+    for k_val in (-1.0, 1.0):
+        params = ModelParameters(K=k_val)
+        for lx, bc_x, expected_e in cases:
+            cyl = RealSpaceCylinderCluster(Lx=lx, Ly=1, bc_x=bc_x, geometry="regular_2leg_ladder")
+            e_ed = _independent_exact_spin_ed_energy_per_site(cyl, k_val)
+            assert e_ed == pytest.approx(expected_e, abs=1e-12)
+
+            seed = cyl.make_flux_sector_seed("flux_free", params=params)
+            res = cyl.solve_inhomogeneous_scmft(params, seed, max_iter=60, tol=1e-12)
+            assert res.converged, f"Failed on Lx={lx}, bc_x={bc_x}, K={k_val}: res={res.residual}"
+            assert res.energy_breakdown is not None
+            assert res.energy_per_site == pytest.approx(e_ed, abs=1e-12)
+            assert res.energy_per_site == pytest.approx(
+                _independent_jw_matter_energy_per_site(cyl, k_val, "flux_free"), abs=1e-12
+            )
+            e_sub = res.bdg_energy_per_site - (
+                res.energy_breakdown.E_exchange / float(cyl.num_sites)
+            )
+            assert res.energy_per_site == pytest.approx(e_sub, abs=1e-12)
+
+
+@pytest.mark.parametrize("bc_x", ["pbc", "apbc", "obc"])
+def test_regular_2leg_ladder_eq30_flux_sectors_and_validation(bc_x: BoundaryCondition) -> None:
+    """Verify Eq. (30) hexagon counts, W_p = +1 / -1 link & Pfaffian fluxes, and input guards."""
+    lx = 6
+    cyl = RealSpaceCylinderCluster(Lx=lx, Ly=1, bc_x=bc_x, geometry="regular_2leg_ladder")
+    expected_plaq = lx - 2 if bc_x == "obc" else lx
+    assert len(cyl.active_plaquettes()) == expected_plaq
+
+    params = ModelParameters(K=1.0)
+    sector_cases: tuple[tuple[FluxSector, float], ...] = (
+        ("flux_free", 1.0),
+        ("pi_flux", -1.0),
+    )
+    for sector, expected_wp in sector_cases:
+        seed = cyl.make_flux_sector_seed(sector=sector, params=params)
+        res = cyl.solve_inhomogeneous_scmft(params, seed, max_iter=60, tol=1e-12)
+        assert res.converged
+        assert res.pfaffian_plaquette_fluxes is not None
+        assert set(res.plaquette_fluxes.keys()) == set(cyl.active_plaquettes())
+        assert set(res.pfaffian_plaquette_fluxes.keys()) == set(cyl.active_plaquettes())
+        for p in cyl.active_plaquettes():
+            assert res.plaquette_fluxes[p] == pytest.approx(expected_wp, abs=1e-12)
+            assert res.pfaffian_plaquette_fluxes[p] == pytest.approx(expected_wp, abs=1e-12)
+
+    # Validation guards for regular_2leg_ladder
+    with pytest.raises(ValueError, match="Ly == 1"):
+        RealSpaceCylinderCluster(Lx=4, Ly=2, bc_x="pbc", geometry="regular_2leg_ladder")
+    with pytest.raises(ValueError, match="even Lx"):
+        cyl_odd = RealSpaceCylinderCluster(Lx=5, Ly=1, bc_x="pbc", geometry="regular_2leg_ladder")
+        cyl_odd.make_flux_sector_seed("pi_flux")
+    cyl_min = RealSpaceCylinderCluster(Lx=2, Ly=1, bc_x="pbc", geometry="regular_2leg_ladder")
+    assert cyl_min.active_plaquettes() == []
+    with pytest.raises(ValueError, match="incomplete"):
+        cyl_min.compute_plaquette_pfaffian_flux(
+            np.zeros((cyl_min.num_majoranas, cyl_min.num_majoranas)), (0, 0)
+        )
+
+
+@pytest.mark.parametrize("bc_x", ["pbc", "obc"])
+@pytest.mark.parametrize("phi_over_pi", [0.05, 0.95])
+def test_regular_2leg_ladder_strict_t0_non_integrable_diis_convergence(
+    bc_x: BoundaryCondition, phi_over_pi: float
+) -> None:
+    """Authentic regular_2leg_ladder converges at strict T=0 across AFM/FM KG + h_[111] sweeps."""
+    cyl = RealSpaceCylinderCluster(Lx=6, Ly=1, bc_x=bc_x, geometry="regular_2leg_ladder")
+    phi = phi_over_pi * np.pi
+    h_comp = 0.04 / np.sqrt(3.0)
+    params = ModelParameters(K=float(np.cos(phi)), Gamma=float(np.sin(phi)), h=(h_comp,) * 3)
+    seed = cyl.make_flux_sector_seed("flux_free", params=params)
+
+    res = cyl.solve_inhomogeneous_scmft(
+        params=params,
+        initial_state=seed,
+        max_iter=200,
+        tol=1e-10,
+        accelerator="diis",
+        temperature=0.0,
+    )
+    assert res.converged, (
+        f"Strict T=0 DIIS failed (bc_x={bc_x}, phi={phi_over_pi}pi): {res.residual}"
+    )
+    assert res.energy_breakdown is not None
+    assert res.pfaffian_plaquette_fluxes is not None
+    np.testing.assert_allclose(res.omega @ res.omega, -np.eye(cyl.num_majoranas), atol=1e-10)
+    e_sub = res.bdg_energy_per_site - (res.energy_breakdown.E_exchange / float(cyl.num_sites))
+    assert res.energy_per_site == pytest.approx(e_sub, abs=1e-9)
+    mean_pf = float(np.mean(list(res.pfaffian_plaquette_fluxes.values())))
+    assert 0.5 < mean_pf <= 1.0 + 1e-10
+
+
+def test_negative_temperature_validation_and_pfaffian_vs_link_flux_distinction() -> None:
+    """R2 checks: temperature < 0 raises ValueError; Pfaffian W_p diverges from link product."""
+    cyl = RealSpaceCylinderCluster(Lx=4, Ly=3, bc_x="pbc", bc_y="apbc")
+    h_comp = 0.08 / np.sqrt(3.0)
+    params = ModelParameters(K=1.0, Gamma=0.15, h=(h_comp, h_comp, h_comp))
+    seed = cyl.make_flux_sector_seed("flux_free", params=params)
+    A = cyl.assemble_skew_hamiltonian(params, seed)
+
+    for bad_t in (-1e-6, -0.1, float("nan"), float("-inf")):
+        with pytest.raises(ValueError, match="temperature"):
+            cyl.solve_covariance(A, temperature=bad_t)
+        with pytest.raises(ValueError, match="temperature"):
+            cyl.solve_inhomogeneous_scmft(params, seed, temperature=bad_t)
+
+    res = cyl.solve_inhomogeneous_scmft(params, seed, max_iter=200, tol=1e-9)
+    assert res.converged
+    assert res.pfaffian_plaquette_fluxes is not None
+    assert set(res.pfaffian_plaquette_fluxes.keys()) == set(res.plaquette_fluxes.keys())
+    mean_link = float(np.mean(list(res.plaquette_fluxes.values())))
+    mean_pf = float(np.mean(list(res.pfaffian_plaquette_fluxes.values())))
+    # At moderate (Gamma=0.15, h=0.08), 12-Majorana Pfaffian W_p exceeds factorized prod u_b (~4%)
+    assert mean_pf > mean_link + 0.02
+    assert mean_pf <= 1.0 + 1e-10
+
+
+def test_diis_residual_spike_triggers_reset_and_picard_fallback(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """R2 check: >5x residual spike after >=2 DIIS steps resets Anderson history cleanly."""
+    cyl = RealSpaceCylinderCluster(Lx=4, Ly=1, bc_x="apbc", geometry="regular_2leg_ladder")
+    h_comp = 0.04 / np.sqrt(3.0)
+    params = ModelParameters(K=1.0, Gamma=0.10, h=(h_comp, h_comp, h_comp))
+    seed = cyl.make_flux_sector_seed("flux_free", params=params)
+
+    reset_calls = 0
+    step_calls = 0
+
+    class _SpikingAnderson(JointAndersonSolver):
+        def reset(self) -> None:
+            nonlocal reset_calls
+            reset_calls += 1
+            super().reset()
+
+        def step(
+            self,
+            x: np.ndarray,
+            phi_x: np.ndarray,
+            residual_fn: Callable[[np.ndarray], np.ndarray] | None = None,
+        ) -> tuple[np.ndarray, int]:
+            nonlocal step_calls
+            step_calls += 1
+            x_next, status = super().step(x, phi_x, residual_fn=residual_fn)
+            if step_calls == 2:
+                # Inject a bounded-norm perturbation (< 20 * pic_norm) that causes a >5x spike
+                pic = phi_x - x
+                return x - 12.0 * pic, status
+            return x_next, status
+
+    monkeypatch.setattr(rsc_mod, "JointAndersonSolver", _SpikingAnderson)
+    res = cyl.solve_inhomogeneous_scmft(params, seed, max_iter=200, tol=1e-9, accelerator="diis")
+    assert reset_calls >= 1, "Residual-spike safeguard did not reset JointAndersonSolver"
+    assert res.converged, f"Solver failed to recover after DIIS reset: residual={res.residual}"

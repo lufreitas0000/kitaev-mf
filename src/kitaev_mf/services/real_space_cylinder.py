@@ -1,14 +1,19 @@
 """Generalized real-space honeycomb ladder and cylinder cluster for 4-Majorana scMFT.
 
-Supports arbitrary rectangular dimensions (Lx, Ly) with Ly >= 2 (e.g. Ly = 2, 3, 4, ...)
-and independent boundary conditions along x and y:
-- bc_x in {"pbc", "apbc", "obc"} (longitudinal leg/cylinder axis)
-- bc_y in {"obc", "pbc", "apbc"} (transverse rung/circumference axis)
-
-Special cases:
-- (Lx, Ly=2, bc_x="pbc"/"obc", bc_y="obc"): Two-leg Kitaev-Gamma honeycomb strip (arXiv:2007.07259).
-- (Lx, Ly>=2, bc_x="pbc"/"obc", bc_y="pbc"/"apbc"): YC-style periodic/antiperiodic cylinder.
-- (Lx=L, Ly=L, bc_x="pbc", bc_y="pbc"): Reduces identically to RealSpaceTorusCluster(L).
+Supports two explicit lattice geometries:
+- ``geometry="primitive"`` (default): rectangular ``Lx x Ly`` primitive honeycomb cluster
+  with ``Ly >= 2`` (``N = 2 * Lx * Ly`` sites) and independent boundary conditions
+  ``bc_x, bc_y in {"pbc", "apbc", "obc"}``.
+  - ``(Lx, Ly=2, bc_y="obc")``: open 2-cell oblique strip (``N = 4 * Lx`` sites, with
+    ``2 * Lx`` severed transverse ``x``-bonds).
+  - ``(Lx, Ly>=2, bc_y="pbc"/"apbc")``: YC-style periodic/antiperiodic cylinder.
+  - ``(Lx=L, Ly=L, bc_x="pbc", bc_y="pbc")``: reduces identically to ``RealSpaceTorusCluster(L)``.
+- ``geometry="regular_2leg_ladder"``: authentic Sorensen-Catuneanu-Gordon-Kee
+  (arXiv:2007.07259, Sec. II Fig. 1 & Appendix D Eq. 30; matching ``kitaev-vison-dynamics``
+  ``TwoLegLadderGeometry``) armchair-wrapped ``C_y = a_1 + a_2`` regular two-leg Kitaev-Gamma
+  ladder with ``Ly = 1`` and ``Lx = N_rungs`` two-site rungs (``N = 2 * Lx`` sites,
+  ``M = 8 * Lx`` Majoranas, 3-coordinated bulk with alternating ``x``/``y`` legs and ``z``-rungs,
+  and Lieb 4-cycle pi-flux ``u_z(r) = (-1)^r`` yielding ``W_p = +1`` on Eq. 30 hexagons).
 """
 
 from __future__ import annotations
@@ -28,11 +33,20 @@ from kitaev_mf.services.real_space import compute_skew_pfaffian
 
 BoundaryCondition = Literal["pbc", "apbc", "obc"]
 FluxSector = Literal["flux_free", "pi_flux"]
+ClusterGeometry = Literal["primitive", "regular_2leg_ladder"]
 
 _BOND_DISPLACEMENTS: tuple[tuple[int, int, int], ...] = (
     (0, 0, 3),  # b_idx=0: z-bond (gamma=3)
     (0, -1, 1),  # b_idx=1: x-bond (gamma=1)
     (-1, 0, 2),  # b_idx=2: y-bond (gamma=2)
+)
+
+# Armchair-wrapped C_y = a_1 + a_2 regular two-leg ladder (arXiv:2007.07259 Fig. 1):
+# Directed A_r -> B_{r+dr} bonds on Ly = 1 chain of Lx = N_rungs two-site rungs.
+_REGULAR_2LEG_BOND_DISPLACEMENTS: tuple[tuple[int, int, int], ...] = (
+    (0, 0, 3),  # b_idx=0: z-rung A_r -> B_r (gamma=3)
+    (1, 0, 1),  # b_idx=1: x-leg A_r -> B_{r+1} (gamma=1)
+    (-1, 0, 2),  # b_idx=2: y-leg A_r -> B_{r-1} (gamma=2)
 )
 
 
@@ -46,13 +60,18 @@ class CylinderSolveResult:
         energy_per_site: Variational Hartree-Fock Wick internal energy per site
             ``E_MF^G / N = (E_exchange + E_field + E_multiplier) / N``, satisfying
             ``E_MF^G = E_BdG - E_exchange`` at any self-consistent fixed point.
-        plaquette_fluxes: Wilson loop ``W_p = prod_{b in partial p} u_b`` on all active hexagons.
+        plaquette_fluxes: Factorized link-product Wilson loop ``W_p = prod_{b in partial p} u_b``
+            on all active hexagons. Exact at the pure Kitaev limit; differs from the full Wick
+            expectation by ~4-5% at moderate ``(Gamma, h)`` due to cross-bond contractions.
         converged: Whether the fixed-point residual dropped below ``tol``.
         iterations: Number of scMFT iterations performed.
         residual: Final ``max(|Delta U|, |Delta V|, |Tr(G^gamma V)|)`` residual.
         energy_breakdown: Full extensive/intensive variational Wick energy breakdown.
         bdg_energy_per_site: Quadratic BdG expectation ``<H_quad>_G / N = E_BdG / N``
             (before subtracting the scalar double-counting term ``E_exchange / N``).
+        pfaffian_plaquette_fluxes: Full 12-Majorana Gaussian Wick expectation
+            ``Pf(Omega|_{partial p})`` on all active hexagons, capturing cross-bond contractions
+            at nonzero ``Gamma, J, h``.
     """
 
     state: InhomogeneousMeanFieldState
@@ -64,14 +83,18 @@ class CylinderSolveResult:
     residual: float
     energy_breakdown: EnergyBreakdown | None = None
     bdg_energy_per_site: float = 0.0
+    pfaffian_plaquette_fluxes: dict[tuple[int, int], float] | None = None
 
 
 @dataclass(frozen=True)
 class RealSpaceCylinderCluster:
     """Generalized Lx x Ly honeycomb ladder/cylinder cluster for 4-Majorana scMFT.
 
-    Coordinates (m1, m2) run over m1 in [0, Lx) (longitudinal x-axis) and
+    Coordinates (m1, m2) run over m1 in [0, Lx) (longitudinal x-axis / rung index) and
     m2 in [0, Ly) (transverse y-axis), with sublattice 0 (A) and 1 (B) per cell.
+    Set ``geometry="regular_2leg_ladder"`` with ``Ly=1`` for the Sorensen et al.
+    (arXiv:2007.07259) two-leg regular Kitaev-Gamma ladder (``N = 2 * Lx`` sites;
+    all bonds have ``d2 = 0``, so ``bc_y`` is unused).
     """
 
     Lx: int
@@ -79,16 +102,31 @@ class RealSpaceCylinderCluster:
     bc_x: BoundaryCondition = "pbc"
     bc_y: BoundaryCondition = "obc"
     d_nn: float = DEFAULT_D_NN
+    geometry: ClusterGeometry = "primitive"
 
     def __post_init__(self) -> None:
+        if self.geometry not in ("primitive", "regular_2leg_ladder"):
+            raise ValueError(f"Invalid geometry: {self.geometry}")
         if self.Lx < 2:
             raise ValueError(f"Lx must be >= 2, got {self.Lx}")
-        if self.Ly < 2:
+        if self.geometry == "regular_2leg_ladder":
+            if self.Ly != 1:
+                raise ValueError(
+                    f"regular_2leg_ladder requires Ly == 1 (N = 2 * Lx sites), got {self.Ly}"
+                )
+        elif self.Ly < 2:
             raise ValueError(f"Ly must be >= 2 to form hexagonal plaquettes, got {self.Ly}")
         if self.bc_x not in ("pbc", "apbc", "obc"):
             raise ValueError(f"Invalid bc_x: {self.bc_x}")
         if self.bc_y not in ("pbc", "apbc", "obc"):
             raise ValueError(f"Invalid bc_y: {self.bc_y}")
+
+    @property
+    def bond_displacements(self) -> tuple[tuple[int, int, int], ...]:
+        """Directed A -> B bond displacement table ``(d1, d2, gamma)`` for active geometry."""
+        if self.geometry == "regular_2leg_ladder":
+            return _REGULAR_2LEG_BOND_DISPLACEMENTS
+        return _BOND_DISPLACEMENTS
 
     @property
     def num_cells(self) -> int:
@@ -146,9 +184,49 @@ class RealSpaceCylinderCluster:
 
     def active_plaquettes(self) -> list[tuple[int, int]]:
         """List all complete 6-site hexagonal plaquette coordinates p = (m1, m2)."""
+        if self.geometry == "regular_2leg_ladder":
+            if self.bc_x == "obc":
+                return [(r, 0) for r in range(max(0, self.Lx - 2))]
+            if self.Lx < 3:
+                return []
+            return [(r, 0) for r in range(self.Lx)]
         m1_range = range(1, self.Lx) if self.bc_x == "obc" else range(self.Lx)
         m2_range = range(self.Ly - 1) if self.bc_y == "obc" else range(self.Ly)
         return [(m1, m2) for m2 in m2_range for m1 in m1_range]
+
+    def _plaquette_bonds(self, p: tuple[int, int]) -> list[tuple[int, int, int]]:
+        """Return the 6 ordered perimeter bond specs ``(m1, m2, b_idx)`` for hexagon ``p``."""
+        m1, m2 = p
+        if self.geometry == "regular_2leg_ladder":
+            if m2 != 0 or not (0 <= m1 < self.Lx):
+                raise ValueError(
+                    f"Plaquette {p} out of bounds for regular_2leg_ladder Lx={self.Lx}"
+                )
+            if (self.bc_x == "obc" and m1 + 2 >= self.Lx) or (self.bc_x != "obc" and self.Lx < 3):
+                raise ValueError(
+                    f"Plaquette {p} is incomplete under regular_2leg_ladder bc_x={self.bc_x!r}, "
+                    f"Lx={self.Lx}"
+                )
+            r1 = (m1 + 1) % self.Lx
+            r2 = (m1 + 2) % self.Lx
+            return [
+                (m1, 0, 0),
+                (r1, 0, 2),
+                (r1, 0, 1),
+                (r2, 0, 0),
+                (r2, 0, 2),
+                (m1, 0, 1),
+            ]
+        m1_prev = (m1 - 1) % self.Lx
+        m2_next = (m2 + 1) % self.Ly
+        return [
+            (m1, m2, 0),
+            (m1, m2_next, 1),
+            (m1, m2_next, 2),
+            (m1_prev, m2_next, 0),
+            (m1_prev, m2_next, 1),
+            (m1, m2, 2),
+        ]
 
     def make_flux_sector_seed(
         self,
@@ -159,8 +237,15 @@ class RealSpaceCylinderCluster:
     ) -> InhomogeneousMeanFieldState:
         """Construct an initial InhomogeneousMeanFieldState in a specified W_p flux sector.
 
-        For ``pi_flux``, every odd column m1 % 2 == 1 flips its z-bond gauge scalar u_z -> -u_amp,
-        placing W_p = -1 on every hexagonal plaquette (requires even Lx when bc_x != 'obc').
+        For ``geometry="primitive"``, ``flux_free`` sets uniform ``u_b = +u_amp`` and ``pi_flux``
+        flips every odd-column z-bond ``m1 % 2 == 1``, placing ``W_p = -1`` on every hexagon
+        (requires even ``Lx`` when ``bc_x != 'obc'``).
+
+        For ``geometry="regular_2leg_ladder"``, ``flux_free`` seeds Lieb's 4-cycle pi-flux /
+        6-hexagon 0-flux ground sector (``W_p = +1`` on all Eq. 30 hexagons for OBC or even
+        periodic ``Lx``) via ``u_z(r) = (-1)^r`` on z-rungs with ``u_x = u_y = +1``; ``pi_flux``
+        additionally flips odd x-bonds (``b_idx == 1`` and ``r % 2 == 1``, requiring even ``Lx``
+        when ``bc_x != 'obc'``) to place ``W_p = -1`` on every Eq. 30 hexagon.
 
         When ``c_amp`` is omitted and ``params`` is supplied, the matter-bond correlator sign is
         automatically matched to ``params.K`` (``-0.5248657`` for ferromagnetic ``K < 0``,
@@ -174,11 +259,12 @@ class RealSpaceCylinderCluster:
         U = np.zeros((self.num_cells, 3, 4, 4), dtype=np.float64)
         V = np.zeros((self.num_cells, 2, 4, 4), dtype=np.float64)
         lambdas = np.zeros((self.num_cells, 2, 3), dtype=np.float64)
+        displacements = self.bond_displacements
 
         for m2 in range(self.Ly):
             for m1 in range(self.Lx):
                 c = self.cell_index(m1, m2)
-                for b_idx, (d1, d2, gamma) in enumerate(_BOND_DISPLACEMENTS):
+                for b_idx, (d1, d2, gamma) in enumerate(displacements):
                     if self.resolve_neighbor(m1, m2, d1, d2) is None:
                         continue
                     if c_amp is not None:
@@ -192,7 +278,14 @@ class RealSpaceCylinderCluster:
                         c_val = -0.5248657 if k_bond < 0.0 else 0.5248657
                     else:
                         c_val = 0.52
-                    u_sign = -1.0 if (sector == "pi_flux" and b_idx == 0 and m1 % 2 == 1) else 1.0
+                    if self.geometry == "regular_2leg_ladder":
+                        u_sign = -1.0 if (b_idx == 0 and m1 % 2 == 1) else 1.0
+                        if sector == "pi_flux" and b_idx == 1 and m1 % 2 == 1:
+                            u_sign *= -1.0
+                    else:
+                        u_sign = (
+                            -1.0 if (sector == "pi_flux" and b_idx == 0 and m1 % 2 == 1) else 1.0
+                        )
                     U[c, b_idx, 0, 0] = c_val * u_sign
                     U[c, b_idx, gamma, gamma] = u_amp * u_sign
 
@@ -231,10 +324,11 @@ class RealSpaceCylinderCluster:
 
         e_exchange = 0.0
         active_bonds = 0
+        displacements = self.bond_displacements
         for m2 in range(self.Ly):
             for m1 in range(self.Lx):
                 c_a = self.cell_index(m1, m2)
-                for b_idx, (d1, d2, gamma) in enumerate(_BOND_DISPLACEMENTS):
+                for b_idx, (d1, d2, gamma) in enumerate(displacements):
                     resolved = self.resolve_neighbor(m1, m2, d1, d2)
                     if resolved is None:
                         continue
@@ -307,13 +401,14 @@ class RealSpaceCylinderCluster:
                     A[sl, sl] = b_s
 
         # 2. Neighbor Hartree shifts and directed bond hopping blocks (respecting bc_x, bc_y)
+        displacements = self.bond_displacements
         for m2 in range(self.Ly):
             for m1 in range(self.Lx):
                 c = self.cell_index(m1, m2)
                 s_A = self.site_index(m1, m2, 0)
                 sl_A = self.majorana_slice(s_A)
 
-                for b_idx, (d1, d2, gamma) in enumerate(_BOND_DISPLACEMENTS):
+                for b_idx, (d1, d2, gamma) in enumerate(displacements):
                     resolved = self.resolve_neighbor(m1, m2, d1, d2)
                     if resolved is None:
                         continue
@@ -351,6 +446,8 @@ class RealSpaceCylinderCluster:
         temperature: float = 0.0,
     ) -> tuple[np.ndarray, float]:
         """Compute covariance Omega = i tanh(i A / (2 T)) (or i sgn(i A) at T=0) and BdG energy."""
+        if not np.isfinite(temperature) or temperature < 0.0:
+            raise ValueError(f"temperature must be finite and >= 0.0, got {temperature}")
         H_c = 1j * A.astype(np.complex128)
         w, v = np.linalg.eigh(H_c)
         if temperature > 0.0:
@@ -371,12 +468,13 @@ class RealSpaceCylinderCluster:
     ) -> InhomogeneousMeanFieldState:
         """Extract local bond (U) and on-site (V) correlators, undoing APBC twist signs."""
         U_out = np.zeros((self.num_cells, 3, 4, 4), dtype=np.float64)
+        displacements = self.bond_displacements
         for m2 in range(self.Ly):
             for m1 in range(self.Lx):
                 c = self.cell_index(m1, m2)
                 s_A = self.site_index(m1, m2, 0)
                 sl_A = self.majorana_slice(s_A)
-                for b_idx, (d1, d2, _) in enumerate(_BOND_DISPLACEMENTS):
+                for b_idx, (d1, d2, _) in enumerate(displacements):
                     resolved = self.resolve_neighbor(m1, m2, d1, d2)
                     if resolved is None:
                         continue
@@ -404,7 +502,7 @@ class RealSpaceCylinderCluster:
 
     def _bond_gauge_scalar(self, omega: np.ndarray, m1: int, m2: int, b_idx: int) -> float:
         """Gauge-link expectation u_b = bc_sign * Omega_{4 s_A + gamma, 4 s_B + gamma}."""
-        d1, d2, gamma = _BOND_DISPLACEMENTS[b_idx]
+        d1, d2, gamma = self.bond_displacements[b_idx]
         resolved = self.resolve_neighbor(m1, m2, d1, d2)
         if resolved is None:
             raise ValueError(f"Bond {(m1, m2, b_idx)} crosses an open boundary")
@@ -414,37 +512,23 @@ class RealSpaceCylinderCluster:
         return float(bc_sign * omega[4 * s_A + gamma, 4 * s_B + gamma])
 
     def compute_plaquette_fluxes(self, omega: np.ndarray) -> dict[tuple[int, int], float]:
-        """Compute Wilson loops W_p = prod_{b in partial p} u_b on all active hexagons."""
+        """Compute factorized link-product Wilson loops W_p = prod_{b in partial p} u_b."""
         fluxes: dict[tuple[int, int], float] = {}
-        for m1, m2 in self.active_plaquettes():
-            m1_prev = (m1 - 1) % self.Lx
-            m2_next = (m2 + 1) % self.Ly
-            ub1 = self._bond_gauge_scalar(omega, m1, m2, 0)
-            ub2 = self._bond_gauge_scalar(omega, m1, m2_next, 1)
-            ub3 = self._bond_gauge_scalar(omega, m1, m2_next, 2)
-            ub4 = self._bond_gauge_scalar(omega, m1_prev, m2_next, 0)
-            ub5 = self._bond_gauge_scalar(omega, m1_prev, m2_next, 1)
-            ub6 = self._bond_gauge_scalar(omega, m1, m2, 2)
-            fluxes[(m1, m2)] = ub1 * ub2 * ub3 * ub4 * ub5 * ub6
+        for p in self.active_plaquettes():
+            prod = 1.0
+            for bm1, bm2, b_idx in self._plaquette_bonds(p):
+                prod *= self._bond_gauge_scalar(omega, bm1, bm2, b_idx)
+            fluxes[p] = prod
         return fluxes
 
     def compute_plaquette_pfaffian_flux(self, omega: np.ndarray, p: tuple[int, int]) -> float:
         """Compute exact 12-Majorana Pfaffian Wilson loop W_p = Pf(Omega|_{partial p}) with BC signs."""
-        m1, m2 = p
-        m1_prev = (m1 - 1) % self.Lx
-        m2_next = (m2 + 1) % self.Ly
-        bond_specs = [
-            (m1, m2, 0),
-            (m1, m2_next, 1),
-            (m1, m2_next, 2),
-            (m1_prev, m2_next, 0),
-            (m1_prev, m2_next, 1),
-            (m1, m2, 2),
-        ]
+        bond_specs = self._plaquette_bonds(p)
+        displacements = self.bond_displacements
         indices: list[int] = []
         signs: list[float] = []
         for bm1, bm2, b_idx in bond_specs:
-            d1, d2, gamma = _BOND_DISPLACEMENTS[b_idx]
+            d1, d2, gamma = displacements[b_idx]
             resolved = self.resolve_neighbor(bm1, bm2, d1, d2)
             if resolved is None:
                 raise ValueError(f"Plaquette {p} is incomplete under bc=({self.bc_x}, {self.bc_y})")
@@ -458,6 +542,12 @@ class RealSpaceCylinderCluster:
         twisted_sub = (diag_s[:, None] * sub_omega) * diag_s[None, :]
         return compute_skew_pfaffian(twisted_sub)
 
+    def compute_all_plaquette_pfaffian_fluxes(
+        self, omega: np.ndarray
+    ) -> dict[tuple[int, int], float]:
+        """Compute exact 12-Majorana Pfaffian Wilson loops Pf(Omega|_{partial p}) on all hexagons."""
+        return {p: self.compute_plaquette_pfaffian_flux(omega, p) for p in self.active_plaquettes()}
+
     def _apply_initial_bond_flips(
         self,
         initial_state: InhomogeneousMeanFieldState,
@@ -467,13 +557,14 @@ class RealSpaceCylinderCluster:
         if not flipped_bonds:
             return initial_state
         u_init = initial_state.U.copy()
+        displacements = self.bond_displacements
         for m1, m2, b_idx in set(flipped_bonds):
             if not (0 <= m1 < self.Lx and 0 <= m2 < self.Ly and b_idx in (0, 1, 2)):
                 raise ValueError(
                     f"flipped_bonds key {(m1, m2, b_idx)} out of bounds for "
                     f"Lx={self.Lx}, Ly={self.Ly}"
                 )
-            d1, d2, _ = _BOND_DISPLACEMENTS[b_idx]
+            d1, d2, _ = displacements[b_idx]
             if self.resolve_neighbor(m1, m2, d1, d2) is None:
                 continue
             u_init[self.cell_index(m1, m2), b_idx] *= -1.0
@@ -516,9 +607,13 @@ class RealSpaceCylinderCluster:
             raise ValueError(f"max_iter must be >= 1, got {max_iter}")
         if accelerator not in ("picard", "diis"):
             raise ValueError(f"Unknown accelerator: {accelerator!r}")
+        if not np.isfinite(temperature) or temperature < 0.0:
+            raise ValueError(f"temperature must be finite and >= 0.0, got {temperature}")
 
         state = self._apply_initial_bond_flips(initial_state, flipped_bonds)
         residual = float("inf")
+        prev_residual = float("inf")
+        diis_steps = 0
         omega = np.zeros((self.num_majoranas, self.num_majoranas), dtype=np.float64)
         energy_bdg = 0.0
         converged = False
@@ -584,23 +679,33 @@ class RealSpaceCylinderCluster:
                 break
 
             if accel is not None:
-                phi_state = InhomogeneousMeanFieldState(
-                    U=new_state.U, V=new_state.V, lambdas=lam_target
-                )
-                x_curr = _pack(state)
-                x_phi = _pack(phi_state)
-                x_next, _ = accel.step(x_curr, x_phi)
-                pic_norm = float(np.linalg.norm(x_phi - x_curr))
-                diis_norm = float(np.linalg.norm(x_next - x_curr))
-                if not np.all(np.isfinite(x_next)) or diis_norm > 20.0 * max(pic_norm, 1e-12):
+                if diis_steps >= 2 and residual > 5.0 * prev_residual:
                     accel.reset()
+                    diis_steps = 0
                     state = _picard_step(state, new_state, lam_target)
                 else:
-                    state = _unpack(x_next)
+                    phi_state = InhomogeneousMeanFieldState(
+                        U=new_state.U, V=new_state.V, lambdas=lam_target
+                    )
+                    x_curr = _pack(state)
+                    x_phi = _pack(phi_state)
+                    x_next, _ = accel.step(x_curr, x_phi)
+                    pic_norm = float(np.linalg.norm(x_phi - x_curr))
+                    diis_norm = float(np.linalg.norm(x_next - x_curr))
+                    if not np.all(np.isfinite(x_next)) or diis_norm > 20.0 * max(pic_norm, 1e-12):
+                        accel.reset()
+                        diis_steps = 0
+                        state = _picard_step(state, new_state, lam_target)
+                    else:
+                        diis_steps += 1
+                        state = _unpack(x_next)
             else:
                 state = _picard_step(state, new_state, lam_target)
 
+            prev_residual = residual
+
         fluxes = self.compute_plaquette_fluxes(omega)
+        pfaffian_fluxes = self.compute_all_plaquette_pfaffian_fluxes(omega)
         breakdown = self.compute_gaussian_energy(state, params)
         return CylinderSolveResult(
             state=state,
@@ -612,4 +717,5 @@ class RealSpaceCylinderCluster:
             residual=residual,
             energy_breakdown=breakdown,
             bdg_energy_per_site=energy_bdg / float(self.num_sites),
+            pfaffian_plaquette_fluxes=pfaffian_fluxes,
         )
