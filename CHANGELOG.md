@@ -8,6 +8,17 @@ for the SemVer policy and tag-based release procedure.
 
 ## [Unreleased]
 
+### [2026-12-26] [WAVE3-CYLINDER / UOW-KMF-01..03] [Actor: qsl-blue] — Issue `#55` Cylinder/2-Leg Ladder scMFT, `kitaev-vison-dynamics#2` ACID Handoff & `real_space.py` Modular Split
+#### Ideas & Contracts Evolved
+- **Resolved `KMF-B1` (`UOW-KMF-01`):** Fixed exact $2\times$ BdG energy double-counting in `RealSpaceCylinderCluster` via the variational Hartree–Fock Wick functional (`E_MF^G = E_BdG - E_exchange`), verified to `< 1e-12` against `energetics.py`, independent 1-Majorana Jordan–Wigner, and $2^8$ spin-ED across PBC/APBC/OBC and $T \ge 0$; added authentic Sorensen (`arXiv:2007.07259`) armchair `regular_2leg_ladder` geometry ($C_y = a_1 + a_2$, Lieb 4-cycle $\pi$-flux $u_z(r) = (-1)^r$, Eq. 30 hexagons), negative-temperature validation, DIIS `>5x` residual-spike reset, and Pfaffian plaquette flux diagnostics (`W5` PASS `532a738`).
+- **Two-Leg Ladder Multi-Sector Phase-Diagram Engine (`UOW-KMF-02`, `#55`):** Added `ladder_phase_diagram.py` (`898 <= 900` LOC) and `scripts/wave3/run_ladder_phase_diagram.py` with exact `conventions-v3.0` spin-$1/2 \leftrightarrow$ Pauli equivalence (`< 1e-15`), untwisted/seam-twisted $\mathbb{Z}_2$ longitudinal leg-holonomy competition restoring `<= 5.55e-16` parity across $L_x \in \{4, 6, 8\}$ PBC/APBC, exact 2-site Gutzwiller Pfaffian weight $\eta=-1$ ghost-dimer flagging, and Sorensen Eq. (3) susceptibility stencils (`W5` PASS `d307276`).
+- **Pinned `kitaev-vison-dynamics#2` ACID Handoff & Modular Split (`UOW-KMF-03`, `NW-1`/`NW-2`):** Split legacy grandfathered `src/kitaev_mf/services/real_space.py` (`940 -> 844 <= 900` LOC) by extracting `src/kitaev_mf/services/real_space_purification.py` (`251` LOC) with zero public API breakage; exported pinned `git_dirty: false` ACID `.dat` + `.meta.json` datasets for the full `Lx=8` PBC AFM (`130` rows, `44 KB`) and FM (`90` rows, `31 KB`) sweeps (`660/660` sector solves & `220/220` winners converged, `max_dc_err <= 3.31e-10`, `max_gauge_res <= 1.25e-10`) embedding explicit `NW-1`/`NW-2` consumer guidance (`delta_e_pi_minus_0` `ret_ff==1 & ret_pi==1` filtering, `phase_tag` vs `winner_sector` semantics, `bdg_gap_aux` auxiliary caveat, $\phi=-0.15\pi$ $\eta=-1$ ghost collapse, and $\phi=+0.85\pi$ unprojected $z$-rung dimer vs entangled $A\Gamma$ $\langle W_p\rangle_{\mathrm{ED}} < 0$); synchronized `KNOWLEDGE_MAP.md`, `LOG_DISCOVERY_AND_PIVOTS.md`, and `CHANGELOG.md`.
+
+#### Code & Artifacts Changed
+- Split `src/kitaev_mf/services/real_space.py` (`844` LOC) and added `src/kitaev_mf/services/real_space_purification.py` (`251` LOC).
+- Hardened `scripts/wave3/run_ladder_phase_diagram.py` with `handoff_target`, `downstream_hypotheses`, and `consumer_guidance` (`NW-1`/`NW-2`), and exported `data/processed/benchmarks/wave3/issue55_ladder_2007_07259_{afm,fm}_lx8_pbc.{dat,meta.json}`.
+- Added committed handoff integrity & `ret_ff & ret_pi` filtering regression tests in `test/unit/test_ladder_phase_diagram.py`, and updated `KNOWLEDGE_MAP.md`, `LOG_DISCOVERY_AND_PIVOTS.md`, `CHANGELOG.md`, and `governance/info_telemetry.jsonl`.
+
 *(Release candidate `v0.3.0` metadata synchronized in `pyproject.toml` per Rule 04; formal Git tag `v0.3.0` and GitHub release will be cut on `main` only after `UOW-08` W5-Inner, Cross-Vendor W5-Release, and PI merge.)*
 
 ### [2026-11-26] [M2.2-WAVE2-RC / UOW-07] [Actor: blue-lead] — Release-Prep & CI Blocker Fix (`W5-06 F1+F4`) toward `v0.3.0`

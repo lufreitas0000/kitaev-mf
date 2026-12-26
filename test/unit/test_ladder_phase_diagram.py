@@ -612,3 +612,68 @@ def test_mini_afm_and_fm_sweep_and_acid_export_roundtrip(tmp_path: Path) -> None
 
     with pytest.raises(SystemExit):
         cli_mod.main(["--window", "both", "--phi-grid", "0.0,0.05"])
+
+
+def test_committed_issue55_kvd2_acid_handoff_datasets() -> None:
+    """Verify committed Issue #55 Lx=8 PBC AFM/FM ACID handoff tables and NW-1 filtering."""
+    wave3_dir = Path(__file__).resolve().parents[2] / "data" / "processed" / "benchmarks" / "wave3"
+    expected = [
+        ("issue55_ladder_2007_07259_afm_lx8_pbc", 130, 3),
+        ("issue55_ladder_2007_07259_fm_lx8_pbc", 90, 0),
+    ]
+    for stem, n_rows, expected_ghosts in expected:
+        dat_path = wave3_dir / f"{stem}.dat"
+        meta_path = wave3_dir / f"{stem}.meta.json"
+        assert dat_path.is_file(), f"Missing ACID benchmark: {dat_path}"
+        assert meta_path.is_file(), f"Missing ACID sidecar: {meta_path}"
+        assert dat_path.stat().st_size < 100_000, f"{dat_path.name} exceeds 100 KB L1 cap"
+
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        assert meta["schema_version"] == 2
+        assert meta["conventions_version"] == "conventions-v3.0"
+        assert meta["source_repo"] == "kitaev-mf"
+        assert meta["git_dirty"] is False
+        assert len(meta["git_sha"]) == 40
+        assert meta["n_rows"] == n_rows
+        assert meta["sha256"] == hashlib.sha256(dat_path.read_bytes()).hexdigest()
+
+        params = meta["parameters"]
+        assert params["handoff_target"] == "lufreitas0000/kitaev-vison-dynamics#2"
+        assert params["downstream_hypotheses"] == ["HC-KVD-01", "HC-KVD-02"]
+        guidance = params["consumer_guidance"]
+        assert "ret_ff==1 & ret_pi==1" in guidance["delta_e_pi_minus_0"]
+        assert "phase_tag" in guidance["phase_classification"]
+        assert "auxiliary_bdg_quasiparticle_only" in guidance["bdg_gap_aux"]
+
+        conv = params["convergence_summary"]
+        assert conv["winner_converged"] == n_rows
+        assert conv["sector_converged"] == {
+            "flux_free": n_rows,
+            "pi_flux": n_rows,
+            "inhomogeneous": n_rows,
+        }
+        assert conv["max_double_counting_err"] < 1e-9
+        assert conv["max_gauge_residual"] < 1e-9
+        assert conv["unprojected_dimer_ghost_points"] == expected_ghosts
+
+        lines = [
+            ln
+            for ln in dat_path.read_text(encoding="utf-8").splitlines()
+            if ln.strip() and not ln.startswith("#")
+        ]
+        cols = lines[0].split()
+        rows = [ln.split() for ln in lines[1:]]
+        assert len(rows) == n_rows
+        idx = {name: i for i, name in enumerate(cols)}
+        retained = [
+            r
+            for r in rows
+            if r[idx["conv_ff"]] == "1"
+            and r[idx["conv_pi"]] == "1"
+            and r[idx["ret_ff"]] == "1"
+            and r[idx["ret_pi"]] == "1"
+        ]
+        assert len(retained) > 0
+        assert all(float(r[idx["delta_e_pi_minus_0"]]) > 0.0 for r in retained)
+        ghosts = [r for r in rows if r[idx["ghost_dimer_flag"]] == "1"]
+        assert len(ghosts) == expected_ghosts
