@@ -141,7 +141,9 @@ def export_sweep_acid(
             f"Issue #55 arXiv:2007.07259 regular_2leg_ladder ({sweep.window_name.upper()} window, "
             f"Lx={sweep.Lx}, N={2 * sweep.Lx}, bc_x={sweep.bc_x}, T={sweep.temperature:.1e}, "
             f"n_eq30_hexagons={sweep.n_eq30_hexagons}, n_squares={sweep.n_four_site_squares}) "
-            f"multi-sector 4-Majorana scMFT sweep (bdg_gap_aux is auxiliary_bdg_quasiparticle_only)"
+            f"multi-sector 4-Majorana scMFT sweep for kitaev-vison-dynamics#2 "
+            f"(filter delta_e_pi_minus_0 on conv_ff==1 & conv_pi==1 & ret_ff==1 & ret_pi==1; "
+            f"use phase_tag for physical symmetry class; bdg_gap_aux is auxiliary_bdg_quasiparticle_only)"
         ),
         columns=SWEEP_COLUMNS,
         rows=format_sweep_rows(sweep),
@@ -150,6 +152,8 @@ def export_sweep_acid(
             f"n_eq30_hexagons={sweep.n_eq30_hexagons}, n_squares={sweep.n_four_site_squares})"
         ),
         parameters={
+            "handoff_target": "lufreitas0000/kitaev-vison-dynamics#2",
+            "downstream_hypotheses": ["HC-KVD-01", "HC-KVD-02"],
             "window": sweep.window_name,
             "Lx": sweep.Lx,
             "N_sites": 2 * sweep.Lx,
@@ -160,6 +164,26 @@ def export_sweep_acid(
             "phi_over_pi_grid": list(sweep.phi_over_pi_grid),
             "h_spin12_grid": list(sweep.h_spin12_grid),
             "convergence_summary": sweep.convergence_summary(),
+            "consumer_guidance": {
+                "delta_e_pi_minus_0": (
+                    "Raw channel energy difference (e_pi_flux - e_flux_free) even when uniform "
+                    "flux sectors melt; downstream consumers MUST filter on "
+                    "conv_ff==1 & conv_pi==1 & ret_ff==1 & ret_pi==1 for physical vison-sector splittings."
+                ),
+                "phase_classification": (
+                    "Use phase_tag for physical symmetry/phase classification; winner_sector reports "
+                    "'inhomogeneous' whenever both uniform flux sectors melt (wp_pf_mean <= 0.2, "
+                    "e.g., polarized_111 or intermediate_crossover)."
+                ),
+                "bdg_gap_aux": "auxiliary_bdg_quasiparticle_only (X-02); not a physical spin or vison gap.",
+                "ghost_and_dimer_caveats": (
+                    "ghost_dimer_flag==1 flags unprojected eta=-1 zero-weight (w=0) decoupled dimer "
+                    "artifacts (e.g., AFM phi=-0.15*pi low-h where unprojected E_MF < E_ED); at FM "
+                    "phi=+0.85*pi, unprojected scMFT decouples into physical (w_2>=0.50) z-rung dimers "
+                    "keeping Wp_pf>+0.87 with Wp_link=0, whereas entangled spin-ED gives <W_p>_ED<0 in "
+                    "Sorensen's A_Gamma phase."
+                ),
+            },
         },
         repo_root=repo_root,
     )

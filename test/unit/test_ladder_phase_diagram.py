@@ -589,6 +589,13 @@ def test_mini_afm_and_fm_sweep_and_acid_export_roundtrip(tmp_path: Path) -> None
     meta = json.loads(meta_path.read_text(encoding="utf-8"))
     assert meta["conventions_version"] == "conventions-v3.0"
     assert meta["n_rows"] == 9
+    assert meta["parameters"]["handoff_target"] == "lufreitas0000/kitaev-vison-dynamics#2"
+    assert meta["parameters"]["downstream_hypotheses"] == ["HC-KVD-01", "HC-KVD-02"]
+    guidance = meta["parameters"]["consumer_guidance"]
+    assert "ret_ff==1 & ret_pi==1" in guidance["delta_e_pi_minus_0"]
+    assert "phase_tag" in guidance["phase_classification"]
+    assert "auxiliary_bdg_quasiparticle_only" in guidance["bdg_gap_aux"]
+    assert "phi=+0.85*pi" in guidance["ghost_and_dimer_caveats"]
     assert meta["parameters"]["n_eq30_hexagons"] == 6
     assert meta["parameters"]["n_four_site_squares"] == 6
     assert meta["sha256"] == hashlib.sha256(dat_path.read_bytes()).hexdigest()

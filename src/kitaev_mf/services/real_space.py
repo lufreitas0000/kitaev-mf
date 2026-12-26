@@ -18,12 +18,15 @@ from kitaev_mf.domain.constants import G_MATRICES, N_MATRICES
 from kitaev_mf.domain.lattice import DEFAULT_D_NN, make_honeycomb_2site
 from kitaev_mf.domain.parameters import ModelParameters
 from kitaev_mf.domain.state import InhomogeneousMeanFieldState, MeanFieldState
-from kitaev_mf.services.fixed_point import JointAndersonSolver, LimitedMemoryBroydenSolver
 from kitaev_mf.services.hamiltonian import (
     build_bond_hopping_matrices,
     build_on_site_matrices,
 )
-from kitaev_mf.services.purification import purify_newton_schulz
+from kitaev_mf.services.real_space_purification import (
+    run_torus_purification_loop,
+    solve_homogeneous_torus_purification,
+    solve_inhomogeneous_torus_purification,
+)
 
 _StateT = TypeVar("_StateT", MeanFieldState, InhomogeneousMeanFieldState)
 
@@ -729,82 +732,30 @@ class RealSpaceTorusCluster:
         bond_disorder: dict[tuple[int, int, int], float] | None,
         site_vacancies: set[int] | None,
     ) -> tuple[np.ndarray, _StateT, dict[str, Any]]:
-        """Shared outer fixed-point purification loop for homogeneous and inhomogeneous states."""
-        if max_iter < 1:
-            raise ValueError(f"max_iter must be >= 1, got {max_iter}")
-        if accelerator not in ("picard", "diis", "lbroyden"):
-            raise ValueError(f"Unknown accelerator: {accelerator!r}")
-
-        curr_state = initial_state
-        prev_omega: np.ndarray | None = None
-        total_gemm = 0
-        total_purify_iter = 0
-        history_res: list[float] = []
-        converged = False
-
-        accel_engine: Any = None
-        if accelerator == "diis":
-            accel_engine = JointAndersonSolver(history_depth=diis_history_depth, beta=mixing_alpha)
-        elif accelerator == "lbroyden":
-            accel_engine = LimitedMemoryBroydenSolver(
-                history_size=lbroyden_history_size, alpha=mixing_alpha
-            )
-
-        for _it in range(max_iter):
-            A = self.assemble_skew_hamiltonian(
-                params,
-                curr_state,
-                flipped_bonds=flipped_bonds,
-                bond_disorder=bond_disorder,
-                site_vacancies=site_vacancies,
-            )
-
-            warm_arg = prev_omega if warm_start else None
-            omega_next, p_met = purify_newton_schulz(
-                A, warm_start=warm_arg, tol=purify_tol, max_iter=purify_max_iter
-            )
-            total_gemm += p_met.gemm_calls
-            total_purify_iter += p_met.iterations
-            prev_omega = omega_next
-
-            state_next_raw = extract_fn(omega_next, curr_state.lambdas)
-            g_res = gauge_res_fn(state_next_raw.V)
-            lambda_target = curr_state.lambdas - lambda_step * g_res
-
-            diff_u = float(np.max(np.abs(state_next_raw.U - curr_state.U)))
-            diff_v = float(np.max(np.abs(state_next_raw.V - curr_state.V)))
-            max_g = float(np.max(np.abs(g_res)))
-            total_res = max(diff_u, diff_v, max_g)
-            history_res.append(total_res)
-
-            if total_res < tol:
-                converged = True
-                curr_state = build_state_fn(state_next_raw.U, state_next_raw.V, lambda_target)
-                break
-
-            if accel_engine is not None:
-                x_curr = pack_fn(curr_state)
-                phi_curr = pack_fn(
-                    build_state_fn(state_next_raw.U, state_next_raw.V, lambda_target)
-                )
-                x_next, _ = accel_engine.step(x_curr, phi_curr)
-                curr_state = unpack_fn(x_next)
-            else:
-                u_mixed = (1.0 - mixing_alpha) * curr_state.U + mixing_alpha * state_next_raw.U
-                v_mixed = (1.0 - mixing_alpha) * curr_state.V + mixing_alpha * state_next_raw.V
-                v_mixed = 0.5 * (v_mixed - np.swapaxes(v_mixed, -1, -2))
-                curr_state = build_state_fn(u_mixed, v_mixed, lambda_target)
-
-        assert prev_omega is not None
-        metrics: dict[str, Any] = {
-            "converged": converged,
-            "iterations": len(history_res),
-            "final_residual": history_res[-1] if history_res else 1.0,
-            "total_gemm_calls": total_gemm,
-            "total_purify_iterations": total_purify_iter,
-            "residual_history": history_res,
-        }
-        return prev_omega, curr_state, metrics
+        """Delegate outer fixed-point purification loop to ``real_space_purification``."""
+        return run_torus_purification_loop(
+            cluster=self,
+            params=params,
+            initial_state=initial_state,
+            extract_fn=extract_fn,
+            gauge_res_fn=gauge_res_fn,
+            build_state_fn=build_state_fn,
+            pack_fn=pack_fn,
+            unpack_fn=unpack_fn,
+            max_iter=max_iter,
+            tol=tol,
+            accelerator=accelerator,
+            mixing_alpha=mixing_alpha,
+            lambda_step=lambda_step,
+            diis_history_depth=diis_history_depth,
+            lbroyden_history_size=lbroyden_history_size,
+            warm_start=warm_start,
+            purify_tol=purify_tol,
+            purify_max_iter=purify_max_iter,
+            flipped_bonds=flipped_bonds,
+            bond_disorder=bond_disorder,
+            site_vacancies=site_vacancies,
+        )
 
     def solve_real_space_purification(
         self,
@@ -831,38 +782,10 @@ class RealSpaceTorusCluster:
             Omega_{k+1} = purify_newton_schulz(A_k)
         without calculating any eigenvectors or invoking complex Hermitian routines.
         """
-
-        def _gauge_res(v_tensor: np.ndarray) -> np.ndarray:
-            g_res = np.zeros((2, 3), dtype=np.float64)
-            for sub in (0, 1):
-                v_s = v_tensor[sub]
-                for gamma in (1, 2, 3):
-                    g_res[sub, gamma - 1] = float(np.trace(G_MATRICES[gamma] @ v_s))
-            return g_res
-
-        def _build(u_arr: np.ndarray, v_arr: np.ndarray, lam_arr: np.ndarray) -> MeanFieldState:
-            return MeanFieldState(U=u_arr, V=v_arr, lambdas=lam_arr)
-
-        def _pack(st: MeanFieldState) -> np.ndarray:
-            return np.concatenate([st.U.ravel(), st.V.ravel(), st.lambdas.ravel()])
-
-        def _unpack(vec: np.ndarray) -> MeanFieldState:
-            len_u = initial_state.U.size
-            len_v = initial_state.V.size
-            u_n = vec[:len_u].reshape(initial_state.U.shape)
-            v_n = vec[len_u : len_u + len_v].reshape(initial_state.V.shape)
-            v_n = 0.5 * (v_n - np.swapaxes(v_n, -1, -2))
-            lam_n = vec[len_u + len_v :].reshape(initial_state.lambdas.shape)
-            return MeanFieldState(U=u_n, V=v_n, lambdas=lam_n)
-
-        return self._run_purification_loop(
+        return solve_homogeneous_torus_purification(
+            cluster=self,
             params=params,
             initial_state=initial_state,
-            extract_fn=self.extract_mean_field_state,
-            gauge_res_fn=_gauge_res,
-            build_state_fn=_build,
-            pack_fn=_pack,
-            unpack_fn=_unpack,
             max_iter=max_iter,
             tol=tol,
             accelerator=accelerator,
@@ -901,29 +824,10 @@ class RealSpaceTorusCluster:
         Maintains the full D = 86 * L^2 parameter space without spatial averaging, allowing
         unpinned vortices, branch cuts, and local disorder configurations to relax faithfully.
         """
-
-        def _gauge_res(v_tensor: np.ndarray) -> np.ndarray:
-            g_res = np.zeros((self.num_cells, 2, 3), dtype=np.float64)
-            for c in range(self.num_cells):
-                for sub in (0, 1):
-                    v_s = v_tensor[c, sub]
-                    for gamma in (1, 2, 3):
-                        g_res[c, sub, gamma - 1] = float(np.trace(G_MATRICES[gamma] @ v_s))
-            return g_res
-
-        def _build(
-            u_arr: np.ndarray, v_arr: np.ndarray, lam_arr: np.ndarray
-        ) -> InhomogeneousMeanFieldState:
-            return InhomogeneousMeanFieldState(U=u_arr, V=v_arr, lambdas=lam_arr)
-
-        return self._run_purification_loop(
+        return solve_inhomogeneous_torus_purification(
+            cluster=self,
             params=params,
             initial_state=initial_state,
-            extract_fn=self.extract_inhomogeneous_state,
-            gauge_res_fn=_gauge_res,
-            build_state_fn=_build,
-            pack_fn=lambda st: st.flatten(),
-            unpack_fn=lambda vec: InhomogeneousMeanFieldState.from_flattened(vec, self.num_cells),
             max_iter=max_iter,
             tol=tol,
             accelerator=accelerator,
